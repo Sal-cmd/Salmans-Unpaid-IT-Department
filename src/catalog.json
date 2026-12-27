@@ -1,0 +1,470 @@
+{
+  "groups": [
+    {
+      "en": "Check my PC",
+      "ar": "فحص الجهاز"
+    },
+    {
+      "en": "Space & repairs",
+      "ar": "المساحة والإصلاح"
+    },
+    {
+      "en": "Apps & backups",
+      "ar": "البرامج والنسخ الاحتياطي"
+    }
+  ],
+  "tools": [
+    {
+      "id": "check",
+      "group": 0,
+      "level": "view",
+      "nav": {
+        "en": "My PC specs",
+        "ar": "مواصفات جهازي"
+      },
+      "title": {
+        "en": "What’s in my PC?",
+        "ar": "وش مواصفات جهازي؟"
+      },
+      "desc": {
+        "en": "See your processor, memory, graphics card, screen refresh rate and free space.",
+        "ar": "شوف نوع المعالج وحجم الذاكرة وكرت الشاشة وتردد الشاشة والمساحة الفاضية."
+      },
+      "scope": {
+        "en": "View only",
+        "ar": "عرض فقط"
+      },
+      "action": {
+        "en": "Show my specs",
+        "ar": "اعرض المواصفات"
+      },
+      "tip": {
+        "en": "New here? Start with this check. It reads your PC details without changing any settings.",
+        "ar": "أول مرة تستخدم البرنامج؟ ابدأ بهذا الفحص. يعرض لك معلومات جهازك بدون ما يغيّر أي إعداد."
+      },
+      "after": {
+        "en": "Read the results on screen. If the refresh rate looks low, check each monitor in Settings → System → Display → Advanced display.",
+        "ar": "بتظهر المواصفات على الشاشة. إذا التردد أقل من المتوقع، افتح إعدادات ويندوز ثم النظام ثم جهاز العرض ثم العرض المتقدم، واختر شاشتك."
+      },
+      "helpText": {
+        "en": "Open Settings → System → About to check your processor and memory.",
+        "ar": "افتح إعدادات ويندوز ثم النظام ثم «حول» لمراجعة المعالج والذاكرة."
+      }
+    },
+    {
+      "id": "ping",
+      "group": 0,
+      "level": "view",
+      "nav": {
+        "en": "High ping or lag",
+        "ar": "البنق مرتفع"
+      },
+      "title": {
+        "en": "Why am I lagging?",
+        "ar": "ليش البنق مرتفع؟"
+      },
+      "desc": {
+        "en": "Compare the delay to your router with the delay to the internet. The test also checks whether your PC can find the Steam store online.",
+        "ar": "قارن التأخير بين جهازك والراوتر بالتأخير على الإنترنت. يفحص البرنامج أيضاً إذا جهازك يقدر يلقى عنوان متجر ستيم."
+      },
+      "scope": {
+        "en": "Uses internet",
+        "ar": "يستخدم الإنترنت"
+      },
+      "action": {
+        "en": "Test my connection",
+        "ar": "افحص الاتصال"
+      },
+      "tip": {
+        "en": "Run this while the game lags. It checks your connection to Cloudflare, so the number in your game can be different.",
+        "ar": "جرّب الفحص وقت التقطيع. الاختبار يقيس الاتصال بخادم كلاودفلير، فممكن يختلف البنق عن اللي تشوفه في اللعبة."
+      },
+      "after": {
+        "en": "Look at the router result first. If it jumps around, try a cable and test again. If only one game lags, check its server region.",
+        "ar": "شوف نتيجة الراوتر أولاً. إذا الأرقام تتفاوت كثير، جرّب كيبل الشبكة وأعد الفحص. إذا المشكلة في لعبة وحدة، راجع منطقة السيرفر داخل اللعبة."
+      },
+      "helpText": {
+        "en": "Check you can open a website, then run the test again.",
+        "ar": "تأكد أن المواقع تفتح عندك ثم أعد الفحص."
+      }
+    },
+    {
+      "id": "crashes",
+      "group": 0,
+      "level": "view",
+      "nav": {
+        "en": "Crashes & restarts",
+        "ar": "تهنيج وإعادة تشغيل"
+      },
+      "title": {
+        "en": "Did a game or PC crash?",
+        "ar": "اللعبة علّقت أو الجهاز طفى؟"
+      },
+      "desc": {
+        "en": "See up to seven days of app crashes, frozen programs, display issues and unexpected restarts recorded by Windows.",
+        "ar": "شوف الأعطال اللي سجّلها ويندوز خلال آخر سبعة أيام، مثل توقف الألعاب ومشاكل الشاشة وإعادة التشغيل المفاجئة."
+      },
+      "scope": {
+        "en": "View only",
+        "ar": "عرض فقط"
+      },
+      "action": {
+        "en": "Show recent crashes",
+        "ar": "اعرض الأعطال"
+      },
+      "tip": {
+        "en": "Think of when the problem happened. A restart entry tells you when the PC stopped, but it can have several causes.",
+        "ar": "حاول تتذكر متى صارت المشكلة. السجل يوضح وقت إعادة التشغيل، وقد يكون لها أكثر من سبب."
+      },
+      "after": {
+        "en": "Match the time to your crash. If the same game keeps appearing, use the game launcher to verify its files.",
+        "ar": "قارن التوقيت بوقت المشكلة. إذا تكرر اسم لعبة، افتح مشغّل اللعبة واختر التحقق من سلامة ملفاتها."
+      },
+      "helpText": {
+        "en": "Look for “View reliability history” in the Windows Start menu.",
+        "ar": "ابحث عن «عرض محفوظات الموثوقية» في قائمة ابدأ."
+      }
+    },
+    {
+      "id": "report",
+      "group": 0,
+      "level": "save",
+      "nav": {
+        "en": "Save a PC report",
+        "ar": "حفظ تقرير الجهاز"
+      },
+      "title": {
+        "en": "Need to show someone your specs?",
+        "ar": "تبي ترسل مواصفات جهازك؟"
+      },
+      "desc": {
+        "en": "Save a text file with your PC parts, Windows version, display drivers and disk details.",
+        "ar": "احفظ ملف نصي فيه مواصفات الجهاز وإصدار ويندوز وتعريف كرت الشاشة ومعلومات الأقراص."
+      },
+      "scope": {
+        "en": "Saves a file",
+        "ar": "يحفظ ملفاً"
+      },
+      "action": {
+        "en": "Choose where to save",
+        "ar": "اختر مكان الحفظ"
+      },
+      "tip": {
+        "en": "The report stays on your PC. Read it before you send it to anyone.",
+        "ar": "التقرير يبقى عندك والبرنامج ما يرسله لأحد. راجعه قبل ما تشاركه."
+      },
+      "after": {
+        "en": "Pick a folder you can find again, such as Documents. Open the new text file to check the details.",
+        "ar": "اختر مجلد سهل تلقاه مثل «المستندات». افتح الملف النصي الجديد وراجع المعلومات."
+      },
+      "helpText": {
+        "en": "Try saving to a folder you own, such as Documents.",
+        "ar": "جرّب الحفظ في مجلد «المستندات» في حسابك."
+      }
+    },
+    {
+      "id": "clean",
+      "group": 1,
+      "level": "care",
+      "nav": {
+        "en": "Free up space",
+        "ar": "تفريغ مساحة"
+      },
+      "title": {
+        "en": "Running out of space?",
+        "ar": "المساحة قربت تخلص؟"
+      },
+      "desc": {
+        "en": "Open the Windows cleanup tool. You choose which types of files to remove.",
+        "ar": "افتح أداة تنظيف القرص في ويندوز واختر بنفسك أنواع الملفات اللي تبي تحذفها."
+      },
+      "scope": {
+        "en": "Can delete files",
+        "ar": "قد يحذف ملفات"
+      },
+      "action": {
+        "en": "Review cleanup options",
+        "ar": "راجع خيارات التنظيف"
+      },
+      "tip": {
+        "en": "Windows may tick boxes for you. Clear the Recycle Bin checkbox if you might need anything in it. If unsure, choose Cancel.",
+        "ar": "ويندوز ممكن يحدد بعض الخيارات تلقائياً. شِل علامة الصح عن سلة المحذوفات إذا ممكن تحتاج شي منها. إذا مو متأكد، اختر «إلغاء»."
+      },
+      "after": {
+        "en": "Review every checked box before confirming deletion in Windows. You can cancel the cleanup and keep all your files.",
+        "ar": "راجع كل خيار عليه علامة صح قبل تأكيد الحذف في ويندوز. تقدر تلغي التنظيف وتحتفظ بكل الملفات."
+      },
+      "helpText": {
+        "en": "Open Settings → System → Storage to review the cleanup options.",
+        "ar": "افتح إعدادات ويندوز ثم النظام ثم التخزين وراجع خيارات التنظيف."
+      }
+    },
+    {
+      "id": "storage",
+      "group": 1,
+      "level": "view",
+      "nav": {
+        "en": "Find big files",
+        "ar": "أكبر الملفات"
+      },
+      "title": {
+        "en": "What’s taking up space?",
+        "ar": "وش اللي ماخذ المساحة؟"
+      },
+      "desc": {
+        "en": "Choose one folder to see its biggest files, subfolders and any Steam game folders inside it.",
+        "ar": "اختر مجلد وشوف أكبر الملفات والمجلدات وألعاب ستيم الموجودة داخله."
+      },
+      "scope": {
+        "en": "View only",
+        "ar": "عرض فقط"
+      },
+      "action": {
+        "en": "Choose a folder",
+        "ar": "اختر مجلد للفحص"
+      },
+      "tip": {
+        "en": "Try Downloads or your Steam library first. The scan leaves files where they are. It skips links and files stored only online.",
+        "ar": "ابدأ بمجلد التنزيلات أو مكتبة ستيم. الفحص ما يحذف شي ويتخطى الروابط والملفات الموجودة على السحابة فقط."
+      },
+      "after": {
+        "en": "Look at the largest items first. To remove a Steam game, uninstall it through Steam so its files are handled correctly.",
+        "ar": "شوف أكبر الملفات أولاً. إذا قررت تحذف لعبة من ستيم، احذفها من داخل ستيم عشان ما تحذف ملفات ثانية بالغلط."
+      },
+      "helpText": {
+        "en": "Try a smaller folder on this PC that you can open yourself.",
+        "ar": "جرّب مجلد أصغر على جهازك وتأكد أنك تقدر تفتحه."
+      }
+    },
+    {
+      "id": "startup",
+      "group": 1,
+      "level": "view",
+      "nav": {
+        "en": "Apps at startup",
+        "ar": "برامج تفتح تلقائياً"
+      },
+      "title": {
+        "en": "Too many apps at startup?",
+        "ar": "برامج كثيرة تفتح مع ويندوز؟"
+      },
+      "desc": {
+        "en": "See programs that may open when you sign in. You can open Windows Settings to turn individual apps off.",
+        "ar": "شوف البرامج اللي ممكن تفتح أول ما تسجّل الدخول. تقدر توقف تشغيل أي برنامج تلقائياً من إعدادات ويندوز."
+      },
+      "scope": {
+        "en": "You choose",
+        "ar": "أنت تختار"
+      },
+      "action": {
+        "en": "Show startup apps",
+        "ar": "اعرض البرامج"
+      },
+      "tip": {
+        "en": "Leave security tools and unfamiliar items alone. Changing a startup switch only affects future sign-ins.",
+        "ar": "خلّ برامج الحماية وأي برنامج ما تعرفه مثل ما هو. التغيير يأثر على تسجيل الدخول الجاي."
+      },
+      "after": {
+        "en": "If you want to check the list first, choose No when asked to open Settings. In Startup Apps, turn off only apps you recognize.",
+        "ar": "إذا تبي تشوف القائمة أولاً، اختر «لا» عند سؤال فتح الإعدادات. في تطبيقات بدء التشغيل، أوقف بس البرامج اللي تعرفها وما تحتاجها وقت الدخول."
+      },
+      "helpText": {
+        "en": "Open Settings → Apps → Startup to review the switches yourself.",
+        "ar": "افتح إعدادات ويندوز ثم التطبيقات ثم بدء التشغيل لمراجعة الخيارات."
+      }
+    },
+    {
+      "id": "repair",
+      "group": 1,
+      "level": "care",
+      "nav": {
+        "en": "Repair Windows",
+        "ar": "إصلاح ويندوز"
+      },
+      "title": {
+        "en": "Is Windows itself acting up?",
+        "ar": "ويندوز نفسه فيه مشكلة؟"
+      },
+      "desc": {
+        "en": "Windows can check and repair damaged system files. You will see a confirmation and a request for administrator permission.",
+        "ar": "يقدر ويندوز يفحص ملفات النظام ويصلح التالف منها. بيطلب البرنامج تأكيدك ثم موافقة المسؤول."
+      },
+      "scope": {
+        "en": "Changes system files",
+        "ar": "يعدّل ملفات النظام"
+      },
+      "action": {
+        "en": "Review repair steps",
+        "ar": "راجع خطوات الإصلاح"
+      },
+      "tip": {
+        "en": "Save your work, finish updates and restart first. If only one game crashes, check its game files first. Repair may use the internet.",
+        "ar": "احفظ شغلك وكمّل التحديثات وأعد تشغيل الجهاز أولاً. إذا المشكلة في لعبة وحدة، افحص ملفاتها أولاً. الإصلاح ممكن يحتاج الإنترنت."
+      },
+      "after": {
+        "en": "If you approve, keep the repair window open. Read the last message before pressing a key. Restart if Windows repaired files.",
+        "ar": "إذا وافقت، خلّ نافذة الإصلاح مفتوحة. اقرأ آخر رسالة قبل ما تضغط أي زر. أعد التشغيل إذا ويندوز صلّح ملفات."
+      },
+      "helpText": {
+        "en": "Read the last Windows message before retrying. If you are unsure, stop and ask for help.",
+        "ar": "راجع آخر رسالة من ويندوز قبل إعادة المحاولة. إذا مو متأكد، توقّف واطلب المساعدة."
+      }
+    },
+    {
+      "id": "apps",
+      "group": 2,
+      "level": "care",
+      "nav": {
+        "en": "Install gaming apps",
+        "ar": "تثبيت برامج الألعاب"
+      },
+      "title": {
+        "en": "Setting up a gaming PC?",
+        "ar": "تجهّز جهازك للألعاب؟"
+      },
+      "desc": {
+        "en": "Choose Steam, Discord, OBS Studio or 7-Zip. The NVIDIA option opens its official download page.",
+        "ar": "اختر البرامج اللي تحتاجها مثل ستيم وديسكورد وOBS Studio و7-Zip. خيار NVIDIA يفتح صفحة التحميل الرسمية."
+      },
+      "scope": {
+        "en": "Installs with approval",
+        "ar": "التثبيت بموافقتك"
+      },
+      "action": {
+        "en": "Choose apps",
+        "ar": "اختر البرامج"
+      },
+      "tip": {
+        "en": "Select only the apps you want. Review your choices before confirming installation.",
+        "ar": "ما فيه أي برنامج محدد مسبقاً. حط علامة صح على اللي تحتاجه وراجع القائمة قبل الموافقة."
+      },
+      "after": {
+        "en": "Choose “Review selection” and check the names. After you approve, follow the installer prompts. Download the NVIDIA App manually if you chose it.",
+        "ar": "اضغط «راجع اختياراتك» وتأكد من الأسماء. إذا وافقت، اتبع تعليمات التثبيت. إذا اخترت تطبيق NVIDIA، حمّله بنفسك من الصفحة اللي تفتح."
+      },
+      "helpText": {
+        "en": "Check your internet connection and update App Installer in Microsoft Store.",
+        "ar": "تأكد من اتصال الإنترنت وحدّث تطبيق App Installer من متجر مايكروسوفت."
+      }
+    },
+    {
+      "id": "drivers",
+      "group": 2,
+      "level": "care",
+      "nav": {
+        "en": "Driver manager",
+        "ar": "إدارة التعريفات"
+      },
+      "title": {
+        "en": "Check and update drivers",
+        "ar": "فحص التعريفات وتحديثها"
+      },
+      "desc": {
+        "en": "Check audio, graphics, Wi-Fi and other devices. See installed versions, missing drivers and updates offered by Windows.",
+        "ar": "افحص تعريفات الصوت وكرت الشاشة والواي فاي وباقي الأجهزة. شوف الإصدارات المثبّتة والتعريفات الناقصة والتحديثات المتاحة من ويندوز."
+      },
+      "scope": {
+        "en": "Install with approval",
+        "ar": "التثبيت بموافقتك"
+      },
+      "action": {
+        "en": "Scan drivers",
+        "ar": "افحص التعريفات"
+      },
+      "tip": {
+        "en": "Scanning installs nothing. Before updating, save your work, plug in your laptop and leave several GB free for a driver backup.",
+        "ar": "الفحص ما يثبّت أي شي. قبل التحديث احفظ شغلك ووصل اللابتوب بالشاحن وخلّ عدة جيجابايت فاضية لنسخة التعريفات."
+      },
+      "after": {
+        "en": "Open My devices and search for “audio” to see your sound drivers. Needs attention lists problems. Code 28 means a driver is missing.",
+        "ar": "افتح «أجهزتي» وابحث عن «صوت» عشان تشوف تعريفات الصوت. في «تحتاج انتباهك» بتلقى المشاكل. رمز 28 يعني أن التعريف ناقص."
+      },
+      "helpText": {
+        "en": "If the scan fails, check your connection and scan again. If a driver is missing, check your device maker’s support page. Firmware and items marked Manual stay out of Update All. If backup fails, check free space.",
+        "ar": "إذا تعذّر الفحص، تأكد من الاتصال وأعد الفحص. للتعريفات الناقصة راجع صفحة الدعم لشركة جهازك. «تحديث الكل» يستثني البرامج الثابتة والتحديثات اليدوية. إذا فشل النسخ تأكد من المساحة الفاضية."
+      },
+      "review": {
+        "en": "Under Updates, choose Update All if available. Approve the Windows prompt to review the list. Untick any driver you want to skip.",
+        "ar": "افتح «التحديثات» واضغط «تحديث الكل» إذا ظهر لك. وافق على طلب ويندوز عشان تراجع القائمة. شِل علامة الصح عن أي تعريف ما تبيه."
+      },
+      "install": {
+        "en": "Choose Back up & install. The app checks a backup of third-party driver packages first. Keep the backup folder and restart if prompted.",
+        "ar": "اضغط «نسخ احتياطي وتثبيت». البرنامج يتحقق أولاً من نسخة حزم التعريفات الخارجية. احتفظ بمجلد النسخة وأعد التشغيل إذا طلب منك."
+      }
+    },
+    {
+      "id": "driverbackup",
+      "group": 2,
+      "level": "save",
+      "nav": {
+        "en": "Back up drivers",
+        "ar": "نسخ التعريفات"
+      },
+      "title": {
+        "en": "Reinstalling Windows soon?",
+        "ar": "ناوي تفرمت الجهاز؟"
+      },
+      "desc": {
+        "en": "Save a copy of the drivers supplied by hardware makers. This needs administrator approval.",
+        "ar": "احفظ نسخة من تعريفات الشركات المصنّعة للقطع. ويندوز بيطلب موافقة المسؤول."
+      },
+      "scope": {
+        "en": "Needs permission",
+        "ar": "يتطلب موافقة المسؤول"
+      },
+      "action": {
+        "en": "Choose backup location",
+        "ar": "اختر مكان النسخة"
+      },
+      "tip": {
+        "en": "Pick a different drive with free space. This copies drivers only. Back up your personal files, apps and settings separately.",
+        "ar": "اختر قرص ثاني فيه مساحة كافية. هذه نسخة للتعريفات فقط. احفظ ملفاتك وبرامجك وإعداداتك بشكل منفصل."
+      },
+      "after": {
+        "en": "Confirm the location and wait for the file count. Check the new folder for .inf files. A folder ending in .partial is incomplete.",
+        "ar": "تأكد من المكان وانتظر ظهور عدد الملفات. تأكد أن المجلد الجديد فيه ملفات بامتداد ‎.inf‎. إذا اسمه ينتهي بـ ‎.partial‎ فالنسخة ناقصة."
+      },
+      "helpText": {
+        "en": "Check the available space and permissions. Keep the original files until you have a complete copy.",
+        "ar": "راجع المساحة والصلاحيات. احتفظ بالأصل إلى أن تتأكد أن النسخة كاملة."
+      }
+    },
+    {
+      "id": "saves",
+      "group": 2,
+      "level": "save",
+      "nav": {
+        "en": "Back up game saves",
+        "ar": "حفظ تقدّم الألعاب"
+      },
+      "title": {
+        "en": "Want to keep your game progress?",
+        "ar": "تبي تحفظ تقدّمك في اللعبة؟"
+      },
+      "desc": {
+        "en": "Choose the folder with your game saves. The app copies it to a new location and checks every file against the original.",
+        "ar": "اختر المجلد اللي فيه تخزينات اللعبة. البرنامج ينسخ الملفات لمكان جديد ويتأكد أن كل ملف يطابق الأصل."
+      },
+      "scope": {
+        "en": "Copies files",
+        "ar": "ينسخ الملفات"
+      },
+      "action": {
+        "en": "Choose game saves",
+        "ar": "اختر مجلد التخزينات"
+      },
+      "tip": {
+        "en": "Close the game and wait for cloud sync. Find its actual save folder first. This tool only backs up the folder you pick.",
+        "ar": "سكّر اللعبة وانتظر لين تخلص المزامنة. تأكد وين اللعبة تحفظ تقدّمك، لأن البرنامج ينسخ المجلد اللي تختاره فقط."
+      },
+      "after": {
+        "en": "Choose the save folder first, then a folder on another drive. Review both locations, confirm and check the copied files before formatting.",
+        "ar": "اختر مجلد التخزينات أولاً ثم مكان النسخة على قرص ثاني. راجع المكانين ووافق وتأكد من الملفات المنسوخة قبل الفورمات."
+      },
+      "helpText": {
+        "en": "Check the game is closed and use a different drive. Keep the original. A .partial folder is incomplete.",
+        "ar": "تأكد أن اللعبة مقفلة واختر قرص ثاني. لا تحذف الأصل. أي مجلد ينتهي بـ ‎.partial‎ نسخة ناقصة."
+      }
+    }
+  ]
+}
