@@ -1,0 +1,89 @@
+name: Publish the verified v1.0 ZIP
+on:
+  push:
+    branches: ['release/v1.0']
+    paths: ['.github/workflows/publish-v1.0.yml']
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'Sal-cmd/Salmans-Unpaid-IT-Department' && github.event.before == '0d1f97872f9dd5ec351348e1f4b15468def4dae1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    env:
+      REV: '0d1f97872f9dd5ec351348e1f4b15468def4dae1'
+      ASSET: 'Salmans-Unpaid-IT-Department-Mint-v1.0.zip'
+      EXPECTED: 'bc2210809a47261833e0cbb5dca1d25f93f43c9c53b84beea46f3bf9a133d98d'
+    steps:
+      - name: Check out the exact commit that passed Windows offline checks
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ env.REV }}
+          persist-credentials: false
+      - name: Package the Windows files and compare the ZIP to the verified build
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REV"
+          python3 - <<'PY'
+          import os, zipfile
+          from pathlib import Path
+          asset = os.environ['ASSET']
+          files = [Path(name) for name in ['START-HERE.cmd','README.md','README.ar.md','LICENSE','VERSION']]
+          for folder in ['src','docs','tests']:
+              files += sorted(p for p in Path(folder).rglob('*') if p.is_file())
+          assert len(files) == 18 and Path('VERSION').read_text().strip() == '1.0'
+          with zipfile.ZipFile(asset, 'x') as bundle:
+              for p in files:
+                  item = zipfile.ZipInfo(p.as_posix(), (2026, 12, 28, 0, 0, 0))
+                  item.create_system = 0
+                  item.external_attr = 32
+                  bundle.writestr(item, p.read_bytes())
+          with zipfile.ZipFile(asset) as bundle:
+              assert bundle.testzip() is None
+              assert all(bundle.read(p.as_posix()) == p.read_bytes() for p in files)
+          print('Verified all 18 packaged files, including the launcher and both guides.')
+          PY
+          echo "$EXPECTED  $ASSET" | sha256sum -c -
+      - name: Publish v1.0 and verify the downloaded asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$REV"
+          tag_count=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v1.0" --jq '[.[] | select(.ref == "refs/tags/v1.0")] | length')
+          test "$tag_count" = 0
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          *Unfortunately, still free.*
+
+          **[Download for Windows 11](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/releases/download/v1.0/Salmans-Unpaid-IT-Department-Mint-v1.0.zip)** · **[تحميل لويندوز ١١](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/releases/download/v1.0/Salmans-Unpaid-IT-Department-Mint-v1.0.zip)**
+
+          12 tools for your gaming PC, from checking high ping and finding big files to reviewing driver updates and backing up game saves. The app opens in English.
+
+          1. Right-click the ZIP and select **Extract All**.
+          2. Open the extracted folder. Keep the files together and double-click `START-HERE.cmd`.
+          3. Try **My PC specs** first. To switch languages, select **العربية** at the top.
+
+          This version is unsigned. Review the [files](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/tree/v1.0) before running. [Windows offline checks](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/actions/runs/52189110145) passed. Driver tests used simulations. Live driver installations and Windows repairs were not tested.
+
+          ---
+
+          ### قسم سلمان للدعم الفني بدون راتب
+
+          *للأسف، للحين ببلاش.*
+
+          ١٢ أداة تساعدك تعرف سبب ارتفاع البنق، وتلقى الملفات الكبيرة، وتراجع تحديثات التعريفات، وتحفظ نسخة من تقدّمك في الألعاب.
+
+          1. اضغط بزر الفأرة الأيمن على ملف ZIP واختر **استخراج الكل**.
+          2. افتح المجلد الجديد وخلّ الملفات مع بعض. اضغط مرتين على `START-HERE.cmd`.
+          3. اضغط **العربية** أعلى النافذة، وجرّب **مواصفات جهازي** أول شي.
+
+          هذه النسخة غير موقّعة رقميًا. راجع [الملفات](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/tree/v1.0) قبل التشغيل. نجحت اختبارات ويندوز باستخدام محاكاة لتحديث التعريفات. ما جرّبنا تثبيت تعريفات فعلية أو إصلاح ويندوز على جهاز حقيقي.
+          NOTES
+          gh release create v1.0 "$ASSET" --repo "$GITHUB_REPOSITORY" --target "$REV" --latest \
+            --title 'Salman’s Unpaid IT Department v1.0' --notes-file "$RUNNER_TEMP/notes.md"
+          gh release download v1.0 --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir "$RUNNER_TEMP/published"
+          cmp "$ASSET" "$RUNNER_TEMP/published/$ASSET"
+          echo "Verified v1.0 ZIP after download."
