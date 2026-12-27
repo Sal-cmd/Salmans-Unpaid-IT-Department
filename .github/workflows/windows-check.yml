@@ -1,0 +1,25 @@
+name: Windows offline checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check both languages and all 12 tools in the guide
+        shell: powershell
+        run: node .\tests\Guide.cjs
+      - name: Test Windows PowerShell, bilingual UI and disposable save data
+        shell: powershell
+        if: ${{ !cancelled() }}
+        run: |
+          powershell.exe -NoProfile -STA -File .\tests\Smoke.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
