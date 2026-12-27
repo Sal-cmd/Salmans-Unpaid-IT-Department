@@ -1,0 +1,8 @@
+*.zip
+*.log
+*.partial
+*-Report-*
+*-Saves-*
+*-Drivers-*
+Thumbs.db
+.DS_Store
