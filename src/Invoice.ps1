@@ -138,8 +138,14 @@ function Show-Invoice($Ticket,[switch]$CheckLayout) {
     })
     Paint-Ticket
     if ($CheckLayout) {
-        $bill.Measure([Windows.Size]::new(620,740))
-        $bill.Arrange([Windows.Rect]::new(0,0,620,740))
+        # Window starts Collapsed. Create its presentation source before measuring the scroll content.
+        $bill.ShowInTaskbar=$false
+        $bill.ShowActivated=$false
+        $bill.WindowStartupLocation='Manual'
+        $bill.Left=-10000
+        $bill.Top=-10000
+        $bill.Height=500
+        $bill.Show()
         $bill.UpdateLayout()
         $seen=@()
         foreach ($star in $c.Stars.Children) {
@@ -151,8 +157,15 @@ function Show-Invoice($Ticket,[switch]$CheckLayout) {
         if ($seen.Count -ne 5 -or !$Ticket.Coffee -or $c.Coffee.IsEnabled -or $c.Closed.Visibility -ne 'Visible' -or $c.Total.Text -ne '0.00 QAR') { throw 'Invoice check failed.' }
         $tmp=Join-Path ([IO.Path]::GetTempPath()) ((New-BackupName 'MockInvoice')+'.png')
         try {
+            $bill.UpdateLayout()
             Save-ReceiptPicture $c.Receipt $tmp
             if ((Get-Item -LiteralPath $tmp).Length -lt 1500) { throw 'Invoice picture missing.' }
+            $bytes=[IO.File]::ReadAllBytes($tmp)
+            $inStream=[IO.MemoryStream]::new($bytes)
+            try {
+                $frame=[Windows.Media.Imaging.BitmapFrame]::Create($inStream,'PreservePixelFormat','OnLoad')
+                if ($frame.PixelHeight -le (2*$c.Scroller.ViewportHeight) -or $frame.PixelWidth -lt 500) { throw 'Receipt lost its offscreen rows.' }
+            } finally { $inStream.Dispose() }
         } finally { if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) } }
         $bill.Close()
         return

@@ -157,10 +157,15 @@ function Show-LiveWindow([switch]$TestUI) {
     if ($TestUI) {
         $model.Tracks=@((New-PingTrack ''),(New-PingTrack '1.1.1.1'))
         foreach ($sample in 8,11,-1,60) { Add-PingReading $model.Tracks[1] $sample }
-        $view.Measure([Windows.Size]::new(780,650))
-        $view.Arrange([Windows.Rect]::new(0,0,780,650))
+        $view.ShowInTaskbar=$false
+        $view.ShowActivated=$false
+        $view.WindowStartupLocation='Manual'
+        $view.Left=-10000
+        $view.Top=-10000
+        $view.Show()
+        $view.UpdateLayout()
         Draw-Live
-        if ($v.Minutes.Items.Count -ne 4 -or $v.WebStats.Text -notmatch '60' -or $poll.IsEnabled) { throw 'Live monitor layout failed.' }
+        if ($v.WebPlot.Children.Count -ne 4 -or $v.Minutes.Items.Count -ne 4 -or $v.WebStats.Text -notmatch '60' -or $poll.IsEnabled) { throw 'Live monitor layout failed.' }
         $view.Close()
         return
     }

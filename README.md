@@ -14,7 +14,7 @@ Select a picture to enlarge it. The Windows and app illustrations use sample dat
 
 | Download from GitHub | Unblock the ZIP if needed | Extract and open |
 | :--: | :--: | :--: |
-| [![Open Sal-cmd on GitHub, choose the project and check the version under Releases before downloading the Windows ZIP.](docs/walkthrough/01-GitHub.png)](docs/walkthrough/01-GitHub.png) | [![Only for a reviewed, trusted ZIP where allowed. Right-click it, select Properties, General, Unblock if shown, Apply and OK.](docs/walkthrough/Windows-ZIP-Help.png)](docs/walkthrough/Windows-ZIP-Help.png) | [![Choose Extract All and then Extract. Open the new folder and double-click START-HERE.cmd.](docs/walkthrough/02-Windows.png)](docs/walkthrough/02-Windows.png) |
+| [![Open Sal-cmd on GitHub, choose the project, switch to release/v1.1 and select Code then Download ZIP.](docs/walkthrough/01-GitHub.png)](docs/walkthrough/01-GitHub.png) | [![Only for a reviewed, trusted ZIP where allowed. Right-click it, select Properties, General, Unblock if shown, Apply and OK.](docs/walkthrough/Windows-ZIP-Help.png)](docs/walkthrough/Windows-ZIP-Help.png) | [![Choose Extract All and then Extract. Open the new folder and double-click START-HERE.cmd.](docs/walkthrough/02-Windows.png)](docs/walkthrough/02-Windows.png) |
 
 | Your first PC check | Explore all 17 tools |
 | :--: | :--: |
@@ -40,7 +40,7 @@ Select a picture to enlarge it. The Windows and app illustrations use sample dat
 
 Open **[Salmans-IT-Guide-Mint-v1.1.html](docs/Salmans-IT-Guide-Mint-v1.1.html)** in your browser for the exact buttons to press. The guide works offline and cannot run anything on your computer.
 
-> This build still needs a native Windows test. Keep an independent copy of important files. Check every backup before formatting a drive.
+> This preview still needs hands-on testing on a Windows 11 PC. Keep an independent copy of important files. Check every backup before formatting a drive.
 
 ## Your free invoice
 
@@ -150,7 +150,7 @@ From a reviewed local checkout on Windows, run the following in Windows PowerShe
 powershell.exe -NoProfile -STA -File .\tests\Smoke.ps1
 ```
 
-The suite tests driver selection, missing devices, backup failures, interrupted downloads and mixed installation results with simulated data. It parses the PowerShell scripts, loads both desktop layouts, checks task names, cancellation and ping calculations, then uses disposable files to exercise scanning, backup, changed sources, Unicode paths and overwrite prevention. It avoids live installations, repairs, network probes and disk cleanup. The manual **Windows offline checks** workflow in GitHub Actions runs this suite. The optional `node tests/Guide.cjs` test simulates the guide controls without opening a browser.
+The suite tests driver selection, missing devices, backup failures, interrupted downloads and mixed installation results with simulated data. It parses the PowerShell scripts, loads both desktop layouts, checks task names, cancellation and ping calculations, then uses disposable files to exercise scanning, backup, changed sources, Unicode paths and overwrite prevention. It avoids live installations, repairs, network probes and disk cleanup. The **Windows offline checks** workflow in GitHub Actions runs this suite, including checks for dashboard states, snapshot comparison, report privacy, star ratings, receipt PNG export and the ping graph using sample data. The optional `node tests/Guide.cjs` test simulates the guide controls without opening a browser.
 
 See [the release checklist](docs/TESTING.md) before publishing a stable build.
 
