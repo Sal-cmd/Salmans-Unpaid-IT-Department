@@ -67,7 +67,18 @@ new vm.Script(script).runInNewContext(vm.createContext(sandbox),{timeout:1000});
    els.select.value=a.id;els.select.onchange();assert.equal(els.command.textContent,expected);
    assert.equal(btn.filter(b=>b.attr['aria-pressed']==='true').length,1);
   }
-  els.setup.onclick();assert(els.instructions.visible);assert.equal(els.steps.children.length,4);
+  els.setup.onclick();assert(els.instructions.visible);assert.equal(els.steps.children.length,5);
+  const startup=els.steps.children[0].innerHTML;
+  assert(startup.includes('HelpDesk.ps1') && startup.includes('Unblock'));
+  assert(startup.includes('walkthrough/Windows-ZIP-Help.png'));
+  assert(startup.includes(lang==='en'?'Properties':'خصائص'));
+  assert(els.steps.children[1].innerHTML.includes('Extract All'));
+  assert(els.steps.children[1].innerHTML.includes(lang==='en'?'new folder':'مجلد جديد'));
+  assert.equal(els.setupPictures.innerHTML,els.pictureList.innerHTML);
+  const sources=Array.from(els.pictureList.innerHTML.matchAll(/src="(walkthrough\/[^"]+\.png)"/g),m=>m[1]);
+  assert.equal(sources.length,5);
+  assert.equal(sources[1],'walkthrough/Windows-ZIP-Help.png');
+  for(const pic of sources) assert(fs.existsSync('docs/'+pic),pic);
   console.log(lang,'12 tools passed navigation / command / simulated clipboard / next / mobile selector / setup tests');
  }
 })().catch(ex=>{console.error(ex);process.exitCode=1})

@@ -145,12 +145,14 @@ dialog{padding:20px}dialog li{font-size:14px;margin-bottom:10px}dialog h2{font-s
 }
 @media(max-width:390px){.wrap{padding-inline:15px}.lang{padding:7px 9px}.lang svg{display:none}.identity{gap:8px}.mark{width:34px;height:34px}.meta{gap:8px}.label{font-size:10px}.mobileLabel,.mobile .start{font-size:13px}.file{font-size:.87em}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.pictures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 14px 16px}
+.pictures{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:0 14px 16px}
 .pictures a{display:block;min-width:0;text-decoration:none;color:var(--ink);font-size:13px;line-height:1.5;font-weight:600;border-radius:8px}
 .pictures img{display:block;width:100%;height:auto;aspect-ratio:4/5;border:1px solid var(--outline);border-radius:8px;margin-block-end:6px}
 .pictures a:hover{color:var(--mint)}
 .pictures a:hover img{border-color:var(--mint)}
 .pictures a:focus-visible{outline-offset:3px}
+.pictures a:nth-child(2),.setupHelp{color:var(--mint)}
+.setupHelp{font-weight:600;text-underline-offset:3px}
 #instructions .pictures{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
 #instructions #openPictures{min-height:42px;padding:0;font-weight:600;color:var(--mint)}
 #instructions details{border:none;background:none;margin:6px 0 12px}
@@ -311,11 +313,11 @@ function draw(){
   $('next').innerHTML='<span>'+tr('Next · '+next.nav.en,'التالي · '+next.nav.ar)+'</span>'+icon(14);
   clearTimeout(reset);copyLabel();
 }
-// The four pictures live beside this offline guide in the walkthrough folder.
-const walkthroughFiles=["01-GitHub.png","02-Windows.png","03-First-Check.png","04-Tools.png"];
+// The walkthrough pictures live beside this offline guide in the walkthrough folder.
+const walkthroughFiles=["01-GitHub.png","Windows-ZIP-Help.png","02-Windows.png","03-First-Check.png","04-Tools.png"];
 function renderPictures(){
-  const captions=tr(["Download from GitHub","Extract and open","Your first PC check","Explore all 12 tools"],["التحميل من جيت هب","فكّ الضغط وتشغيل البرنامج","أول فحص للجهاز","دليل الأدوات الـ١٢"]);
-  const descriptions=tr(["On the Sal-cmd profile, choose Salmans-Unpaid-IT-Department, open the latest release and click Download for Windows 11.","Right-click the ZIP, select Extract All, click Extract, then open START-HERE.cmd in the new folder.","Choose My PC specs and Show my specs to see your processor, memory, graphics, refresh rate and storage.","In docs, open Salmans-IT-Guide-Mint-v1.0.html and choose a tool to see the steps."],["من حساب Sal-cmd افتح مشروع Salmans-Unpaid-IT-Department واختر أحدث إصدار ثم اضغط على رابط التحميل لويندوز ١١.","اضغط بالزر الأيمن على الملف واختر استخراج الكل ثم استخراج. افتح ملف START-HERE.cmd من المجلد الجديد.","اختر مواصفات جهازي ثم اعرض المواصفات لمراجعة المعالج والذاكرة وكرت الشاشة وتردد الشاشة والتخزين.","من مجلد docs افتح ملف Salmans-IT-Guide-Mint-v1.0.html واختر أداة لعرض خطواتها."]);
+  const captions=tr(["Download from GitHub","If Windows blocks startup","Extract and open","Your first PC check","Explore all 12 tools"],["التحميل من جيت هب","إذا منع ويندوز التشغيل","فكّ الضغط وتشغيل البرنامج","أول فحص للجهاز","دليل الأدوات الـ١٢"]);
+  const descriptions=tr(["On the Sal-cmd profile, choose Salmans-Unpaid-IT-Department, open the latest release and click Download for Windows 11.","Right-click the original ZIP, open Properties, then select Unblock on the General tab if shown. Apply the change and extract to a new folder.","Right-click the ZIP, select Extract All, click Extract, then open START-HERE.cmd in the new folder.","Choose My PC specs and Show my specs to see your processor, memory, graphics, refresh rate and storage.","In docs, open Salmans-IT-Guide-Mint-v1.0.html and choose a tool to see the steps."],["من حساب Sal-cmd افتح مشروع Salmans-Unpaid-IT-Department واختر أحدث إصدار ثم اضغط على رابط التحميل لويندوز ١١.","اضغط بالزر الأيمن على ملف ZIP الأصلي وافتح خصائص. في تبويب عام، حدّد إلغاء الحظر إذا ظهر، ثم اضغط تطبيق وفكّ الضغط في مجلد جديد.","اضغط بالزر الأيمن على الملف واختر استخراج الكل ثم استخراج. افتح ملف START-HERE.cmd من المجلد الجديد.","اختر مواصفات جهازي ثم اعرض المواصفات لمراجعة المعالج والذاكرة وكرت الشاشة وتردد الشاشة والتخزين.","من مجلد docs افتح ملف Salmans-IT-Guide-Mint-v1.0.html واختر أداة لعرض خطواتها."]);
   const label=tr('Picture walkthrough','الشرح بالصور');
   const hint=tr('Select a picture to open it full size in a new tab. The PC results are examples.','اضغط على أي صورة لفتحها بالحجم الكامل في علامة تبويب جديدة. نتائج الجهاز مجرد مثال.');
   const gallery=walkthroughFiles.map((name,i)=>
@@ -359,12 +361,14 @@ function render(){
   $('intro').textContent=tr('This page is a guide. To check your PC, use the full ZIP on a Windows 11 computer. No commands needed.','هذه الصفحة دليل فقط. تحتاج الملف المضغوط الكامل على جهاز ويندوز 11. ما تحتاج تكتب أي أمر.');
   $('steps').replaceChildren();
   for(const html of tr([
-    'Find <bdi dir="ltr">Salmans-Unpaid-IT-Department-Mint-v1.0.zip</bdi> in Downloads. Right-click it and choose <b>Extract All</b>, then <b>Extract</b>.',
+    '<b>If PowerShell says <bdi dir="ltr">HelpDesk.ps1</bdi> is not digitally signed</b>, review the files and source. Only if you trust the ZIP and your device permits it, right-click the original ZIP in Downloads and open <b>Properties → General</b>. If <b>Unblock</b> appears, tick it, then choose <b>Apply → OK</b>. <a class="setupHelp" href="walkthrough/Windows-ZIP-Help.png" target="_blank" rel="noopener">See the picture</a>.',
+    'In Downloads, right-click <bdi dir="ltr">Salmans-Unpaid-IT-Department-Mint-v1.0.zip</bdi> and choose <b>Extract All</b>. Choose a <b>new folder</b> if you extracted it earlier, then click <b>Extract</b>.',
     'Open the extracted folder. Keep the files together. Review the scripts and README. If Windows blocks the app, check its source and follow your device policy.',
     'Double-click <bdi dir="ltr">START-HERE.cmd</bdi>. Windows may show it as <bdi dir="ltr">START-HERE</bdi>. Leave the black window open while the app runs.',
     'Choose <b>My PC specs</b>, then <b>Show my specs</b>. This first check only displays information. Choose <b lang="ar" dir="rtl">العربية</b> for Arabic.'
   ],[
-    'في «التنزيلات»، اضغط بزر الفأرة الأيمن على ملف <bdi dir="ltr">Salmans-Unpaid-IT-Department-Mint-v1.0.zip</bdi> واختر <b>استخراج الكل</b> (<bdi dir="ltr">Extract All</bdi>) ثم <b>استخراج</b>.',
+    '<b>إذا ظهرت رسالة إن ملف <bdi dir="ltr">HelpDesk.ps1</bdi> غير موقّع رقميًا</b>، راجع الملفات ومصدرها أولًا. إذا تثق بالملف وسياسة جهازك تسمح، اضغط بالزر الأيمن على ملف <bdi dir="ltr">ZIP</bdi> الأصلي في «التنزيلات» واختر <b>خصائص</b> ثم <b>عام</b>. إذا ظهر <b>إلغاء الحظر</b> (<bdi dir="ltr">Unblock</bdi>)، حدّده واضغط <b>تطبيق</b> ثم <b>موافق</b>. <a class="setupHelp" href="walkthrough/Windows-ZIP-Help.png" target="_blank" rel="noopener">شوف الخطوة بالصور</a>.',
+    'في «التنزيلات»، اضغط بالزر الأيمن على ملف <bdi dir="ltr">Salmans-Unpaid-IT-Department-Mint-v1.0.zip</bdi> واختر <b>استخراج الكل</b> (<bdi dir="ltr">Extract All</bdi>). إذا سبق وفكّيت الضغط، اختر <b>مجلد جديد</b>، ثم اضغط <b>استخراج</b>.',
     'افتح المجلد الجديد وخلّ الملفات مع بعض. راجع السكربتات وملف <bdi dir="ltr">README.ar.md</bdi>. إذا منع ويندوز التشغيل، تأكد من المصدر والتزم بسياسة جهازك.',
     'اضغط مرتين على <bdi dir="ltr">START-HERE.cmd</bdi>. ممكن يظهر لك باسم <bdi dir="ltr">START-HERE</bdi> فقط. خلّ النافذة السوداء مفتوحة طول ما تستخدم البرنامج.',
     'اضغط <b>العربية</b> أعلى الشاشة ثم اختر <b>«مواصفات جهازي»</b> واضغط <b>«اعرض المواصفات»</b>. الفحص يعرض معلوماتك بدون ما يغيّر شي.'

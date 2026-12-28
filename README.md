@@ -10,6 +10,13 @@ One menu for 12 common gaming PC tasks on Windows 11. The app opens in English. 
 
 **[Download for Windows 11](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/releases/download/v1.0/Salmans-Unpaid-IT-Department-Mint-v1.0.zip)** · [GitHub profile](https://github.com/Sal-cmd) · [Release notes](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/releases/tag/v1.0)
 
+<details>
+<summary><strong>If Windows blocks HelpDesk.ps1, see the extra step before extracting the ZIP</strong></summary>
+
+<a href="docs/walkthrough/Windows-ZIP-Help.png"><img src="docs/walkthrough/Windows-ZIP-Help.png" alt="Right-click the original ZIP, open Properties, then select Unblock on the General tab if shown. Apply the change and extract to a new folder." width="540"></a>
+
+</details>
+
 Select a picture to enlarge it. The Windows and app illustrations use sample data. For offline viewing, open `docs/walkthrough` in the extracted folder.
 
 | Download from GitHub | Extract and open |
@@ -20,10 +27,11 @@ Select a picture to enlarge it. The Windows and app illustrations use sample dat
 
 ## First run
 
-1. Right-click **Salmans-Unpaid-IT-Department-Mint-v1.0.zip**, select **Extract All**, then select **Extract**. Open the new folder and keep the files together.
-2. Check the source and review the included scripts. Double-click **START-HERE.cmd** from your usual account. Windows may hide the extension and show **START-HERE**. Leave the black window open while using the app.
-3. Select **My PC specs** and click **Show my specs**. This displays information without changing your PC.
-4. Pick a different task from the side menu whenever you like. Selecting a task only shows its instructions. Read them before clicking the mint-colored action button.
+1. **If PowerShell says `HelpDesk.ps1` is not digitally signed**, review the files and their source first. Only if you trust the download and your device permits it, right-click the original ZIP in Downloads and open **Properties → General**. If **Unblock** appears, tick it, then choose **Apply → OK**. [See the picture](docs/walkthrough/Windows-ZIP-Help.png).
+2. Right-click **Salmans-Unpaid-IT-Department-Mint-v1.0.zip** and select **Extract All**. If you extracted it before, choose a **new folder**. Click **Extract**. Open the new folder and keep the files together.
+3. Check the source and review the included scripts. Double-click **START-HERE.cmd** from your usual account. Windows may hide the extension and show **START-HERE**. Leave the black window open while using the app.
+4. Select **My PC specs** and click **Show my specs**. This displays information without changing your PC.
+5. Pick a different task from the side menu whenever you like. Selecting a task only shows its instructions. Read them before clicking the mint-colored action button.
 
 Open **[Salmans-IT-Guide-Mint-v1.0.html](docs/Salmans-IT-Guide-Mint-v1.0.html)** in your browser for the exact buttons to press. The guide works offline and cannot run anything on your computer.
 
