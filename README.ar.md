@@ -10,19 +10,14 @@
 
 **[تحميل لويندوز ١١](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/releases/download/v1.0/Salmans-Unpaid-IT-Department-Mint-v1.0.zip)** · [حساب جيت هب](https://github.com/Sal-cmd) · [تفاصيل الإصدار](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/releases/tag/v1.0)
 
-<details>
-<summary><strong>إذا منع ويندوز تشغيل البرنامج، شوف الخطوة الإضافية قبل فكّ الضغط</strong></summary>
-
-<a href="docs/walkthrough/Windows-ZIP-Help.png"><img src="docs/walkthrough/Windows-ZIP-Help.png" alt="اضغط بالزر الأيمن على ملف ZIP الأصلي وافتح خصائص. في تبويب عام، حدّد إلغاء الحظر إذا ظهر، ثم اضغط تطبيق وفكّ الضغط في مجلد جديد." width="540"></a>
-
-</details>
-
 اضغط على أي صورة لتكبيرها. صور ويندوز والبرنامج توضيحية والنتائج مجرد مثال. تقدر تفتح الصور بدون إنترنت من مجلد `docs/walkthrough` بعد فك الضغط.
 
-| التحميل من جيت هب | فكّ الضغط وتشغيل البرنامج |
+| التحميل من جيت هب | إلغاء الحظر عند الحاجة | فكّ الضغط وتشغيل البرنامج |
+| :--: | :--: | :--: |
+| [![من حساب Sal-cmd افتح مشروع Salmans-Unpaid-IT-Department واختر أحدث إصدار ثم اضغط على رابط التحميل لويندوز ١١.](docs/walkthrough/01-GitHub.png)](docs/walkthrough/01-GitHub.png) | [![اضغط بالزر الأيمن على ملف ZIP الأصلي وافتح خصائص. في تبويب عام، حدّد إلغاء الحظر إذا ظهر، ثم اضغط تطبيق وفكّ الضغط في مجلد جديد.](docs/walkthrough/Windows-ZIP-Help.png)](docs/walkthrough/Windows-ZIP-Help.png) | [![اضغط بالزر الأيمن على الملف واختر استخراج الكل ثم استخراج. افتح ملف START-HERE.cmd من المجلد الجديد.](docs/walkthrough/02-Windows.png)](docs/walkthrough/02-Windows.png) |
+
+| أول فحص للجهاز | دليل الأدوات الـ١٢ |
 | :--: | :--: |
-| [![من حساب Sal-cmd افتح مشروع Salmans-Unpaid-IT-Department واختر أحدث إصدار ثم اضغط على رابط التحميل لويندوز ١١.](docs/walkthrough/01-GitHub.png)](docs/walkthrough/01-GitHub.png) | [![اضغط بالزر الأيمن على الملف واختر استخراج الكل ثم استخراج. افتح ملف START-HERE.cmd من المجلد الجديد.](docs/walkthrough/02-Windows.png)](docs/walkthrough/02-Windows.png) |
-| **أول فحص للجهاز** | **دليل الأدوات الـ١٢** |
 | [![اختر مواصفات جهازي ثم اعرض المواصفات لمراجعة المعالج والذاكرة وكرت الشاشة وتردد الشاشة والتخزين.](docs/walkthrough/03-First-Check.png)](docs/walkthrough/03-First-Check.png) | [![من مجلد docs افتح ملف Salmans-IT-Guide-Mint-v1.0.html واختر أداة لعرض خطواتها.](docs/walkthrough/04-Tools.png)](docs/walkthrough/04-Tools.png) |
 
 ## أول مرة تستخدم البرنامج؟

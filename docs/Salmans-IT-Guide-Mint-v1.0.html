@@ -218,7 +218,7 @@ dialog{padding:20px}dialog li{font-size:14px;margin-bottom:10px}dialog h2{font-s
       </ol>
     </section>
     <div class="detailsBlock">
-      <details id="walkthrough">
+      <details id="walkthrough" open>
         <summary id="walkthroughLabel"></summary>
         <p id="walkthroughHint"></p>
         <div class="pictures" id="pictureList"></div>
@@ -239,7 +239,7 @@ dialog{padding:20px}dialog li{font-size:14px;margin-bottom:10px}dialog h2{font-s
 <dialog id="instructions" aria-labelledby="dialogTitle">
   <h2 id="dialogTitle" tabindex="-1" autofocus></h2>
   <p id="intro"></p>
-  <details id="introWalkthrough">
+  <details id="introWalkthrough" open>
     <summary id="openPictures"></summary>
     <p id="pictureHint"></p>
     <div class="pictures" id="setupPictures"></div>
@@ -316,7 +316,7 @@ function draw(){
 // The walkthrough pictures live beside this offline guide in the walkthrough folder.
 const walkthroughFiles=["01-GitHub.png","Windows-ZIP-Help.png","02-Windows.png","03-First-Check.png","04-Tools.png"];
 function renderPictures(){
-  const captions=tr(["Download from GitHub","If Windows blocks startup","Extract and open","Your first PC check","Explore all 12 tools"],["التحميل من جيت هب","إذا منع ويندوز التشغيل","فكّ الضغط وتشغيل البرنامج","أول فحص للجهاز","دليل الأدوات الـ١٢"]);
+  const captions=tr(["Download from GitHub","Unblock the ZIP if needed","Extract and open","Your first PC check","Explore all 12 tools"],["التحميل من جيت هب","إلغاء الحظر عند الحاجة","فكّ الضغط وتشغيل البرنامج","أول فحص للجهاز","دليل الأدوات الـ١٢"]);
   const descriptions=tr(["On the Sal-cmd profile, choose Salmans-Unpaid-IT-Department, open the latest release and click Download for Windows 11.","Right-click the original ZIP, open Properties, then select Unblock on the General tab if shown. Apply the change and extract to a new folder.","Right-click the ZIP, select Extract All, click Extract, then open START-HERE.cmd in the new folder.","Choose My PC specs and Show my specs to see your processor, memory, graphics, refresh rate and storage.","In docs, open Salmans-IT-Guide-Mint-v1.0.html and choose a tool to see the steps."],["من حساب Sal-cmd افتح مشروع Salmans-Unpaid-IT-Department واختر أحدث إصدار ثم اضغط على رابط التحميل لويندوز ١١.","اضغط بالزر الأيمن على ملف ZIP الأصلي وافتح خصائص. في تبويب عام، حدّد إلغاء الحظر إذا ظهر، ثم اضغط تطبيق وفكّ الضغط في مجلد جديد.","اضغط بالزر الأيمن على الملف واختر استخراج الكل ثم استخراج. افتح ملف START-HERE.cmd من المجلد الجديد.","اختر مواصفات جهازي ثم اعرض المواصفات لمراجعة المعالج والذاكرة وكرت الشاشة وتردد الشاشة والتخزين.","من مجلد docs افتح ملف Salmans-IT-Guide-Mint-v1.0.html واختر أداة لعرض خطواتها."]);
   const label=tr('Picture walkthrough','الشرح بالصور');
   const hint=tr('Select a picture to open it full size in a new tab. The PC results are examples.','اضغط على أي صورة لفتحها بالحجم الكامل في علامة تبويب جديدة. نتائج الجهاز مجرد مثال.');

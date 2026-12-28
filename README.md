@@ -10,19 +10,14 @@ One menu for 12 common gaming PC tasks on Windows 11. The app opens in English. 
 
 **[Download for Windows 11](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/releases/download/v1.0/Salmans-Unpaid-IT-Department-Mint-v1.0.zip)** · [GitHub profile](https://github.com/Sal-cmd) · [Release notes](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/releases/tag/v1.0)
 
-<details>
-<summary><strong>If Windows blocks HelpDesk.ps1, see the extra step before extracting the ZIP</strong></summary>
-
-<a href="docs/walkthrough/Windows-ZIP-Help.png"><img src="docs/walkthrough/Windows-ZIP-Help.png" alt="Right-click the original ZIP, open Properties, then select Unblock on the General tab if shown. Apply the change and extract to a new folder." width="540"></a>
-
-</details>
-
 Select a picture to enlarge it. The Windows and app illustrations use sample data. For offline viewing, open `docs/walkthrough` in the extracted folder.
 
-| Download from GitHub | Extract and open |
+| Download from GitHub | Unblock the ZIP if needed | Extract and open |
+| :--: | :--: | :--: |
+| [![On the Sal-cmd profile, choose Salmans-Unpaid-IT-Department, open the latest release and click Download for Windows 11.](docs/walkthrough/01-GitHub.png)](docs/walkthrough/01-GitHub.png) | [![Right-click the original ZIP, open Properties, then select Unblock on the General tab if shown. Apply the change and extract to a new folder.](docs/walkthrough/Windows-ZIP-Help.png)](docs/walkthrough/Windows-ZIP-Help.png) | [![Right-click the ZIP, select Extract All, click Extract, then open START-HERE.cmd in the new folder.](docs/walkthrough/02-Windows.png)](docs/walkthrough/02-Windows.png) |
+
+| Your first PC check | Explore all 12 tools |
 | :--: | :--: |
-| [![On the Sal-cmd profile, choose Salmans-Unpaid-IT-Department, open the latest release and click Download for Windows 11.](docs/walkthrough/01-GitHub.png)](docs/walkthrough/01-GitHub.png) | [![Right-click the ZIP, select Extract All, click Extract, then open START-HERE.cmd in the new folder.](docs/walkthrough/02-Windows.png)](docs/walkthrough/02-Windows.png) |
-| **Your first PC check** | **Explore all 12 tools** |
 | [![Choose My PC specs and Show my specs to see your processor, memory, graphics, refresh rate and storage.](docs/walkthrough/03-First-Check.png)](docs/walkthrough/03-First-Check.png) | [![In docs, open Salmans-IT-Guide-Mint-v1.0.html and choose a tool to see the steps.](docs/walkthrough/04-Tools.png)](docs/walkthrough/04-Tools.png) |
 
 ## First run

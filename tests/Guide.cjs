@@ -1,5 +1,14 @@
 const vm = require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('docs/Salmans-IT-Guide-Mint-v1.0.html','utf8');
+// Visitors should see all five pictures without expanding a section.
+for(const id of ['walkthrough','introWalkthrough']) assert(html.includes(`<details id="${id}" open>`),id);
+for(const name of ['README.md','README.ar.md']){
+ const readme=fs.readFileSync(name,'utf8');
+ const gallery=readme.split('\n## ')[1];
+ assert(!gallery.includes('<details'),name);
+ const pictures=Array.from(gallery.matchAll(/!\[[^\]]+\]\(docs\/walkthrough\/([^)]+)\)/g),m=>m[1]);
+ assert.deepEqual(pictures,['01-GitHub.png','Windows-ZIP-Help.png','02-Windows.png','03-First-Check.png','04-Tools.png'],name);
+}
 const catalog=JSON.parse(fs.readFileSync('src/catalog.json','utf8'));
 class El{
  constructor(tag){this.tag=tag;this.content='';this.children=[];this.attr={}}
