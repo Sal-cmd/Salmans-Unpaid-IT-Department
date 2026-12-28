@@ -58,7 +58,6 @@ function Set-CommandLabel {
 
 function Reset-Panel {
     $ui.Status.ToolTip=$null
-    $ui.Status.ToolTip=$null
     $ui.Extra.Visibility='Collapsed'
     $ui.CardScroll.Visibility='Collapsed'
     $ui.Output.Visibility='Visible'

@@ -27,6 +27,11 @@ foreach ($locale in 'en','ar') {
     Verify-Feature ($text.Contains('Sample processor') -and $text.Contains('Example graphics') -and $text.Contains('26000') -and $text -notmatch 'SECRET|10\.1\.1\.2|Users') 'Share report field whitelist'
     $bad.Cpu="SECRET"+[Environment]::NewLine+'another line'
     Verify-Feature ((New-SupportText $bad) -notmatch 'SECRET') 'Multiline report field'
+    $bad.Cpu='Example CPU @ 2.60GHz'
+    $bad.Cards=@('SECRET@example.org','10.2.3.4', 'C:\Users\SECRET\file','Example graphics · 32.0.15.7000')
+    $bad.Rates=@(144,'SECRET',-1)
+    $report=New-SupportText $bad
+    Verify-Feature ($report.Contains('Example CPU') -and $report.Contains('2.60GHz') -and $report.Contains('32.0.15.7000') -and $report.Contains('144 Hz') -and $report -notmatch 'SECRET|10\.2\.3\.4|Users') 'Report hardware and contact filtering'
     $diff=(Compare-Inventory $before $after) -join ' '
     Verify-Feature ($diff -match 'Notes 1.0' -and $diff -match 'Notes 2.0' -and $diff -notmatch 'KB123|Audio 1|Game') 'Diff or missing input handling'
     $track=New-PingTrack 'test'

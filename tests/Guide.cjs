@@ -86,6 +86,7 @@ new vm.Script(script).runInNewContext(vm.createContext(sandbox),{timeout:1000});
   assert.equal(els.setupPictures.innerHTML,els.pictureList.innerHTML);
   const sources=Array.from(els.pictureList.innerHTML.matchAll(/src="(walkthrough\/[^"]+\.png)"/g),m=>m[1]);
   assert.equal(sources.length,10);
+  assert(els.pictureList.innerHTML.includes('release/v1.1') && els.pictureList.innerHTML.includes('Download ZIP'));
   assert(els.invoiceTip.textContent.includes(lang==='en'?'coffee':'قهوتك'));
   assert.equal(sources[1],'walkthrough/Windows-ZIP-Help.png');
   for(const pic of sources) assert(fs.existsSync('docs/'+pic),pic);

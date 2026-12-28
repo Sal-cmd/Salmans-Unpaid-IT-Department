@@ -166,6 +166,14 @@ function Show-LiveWindow([switch]$TestUI) {
         $view.UpdateLayout()
         Draw-Live
         if ($v.WebPlot.Children.Count -ne 4 -or $v.Minutes.Items.Count -ne 4 -or $v.WebStats.Text -notmatch '60' -or $poll.IsEnabled) { throw 'Live monitor layout failed.' }
+        # Simulate a completed request at the time limit. No sender exists or is needed.
+        $source=[System.Threading.Tasks.TaskCompletionSource[object]]::new()
+        $source.SetResult([pscustomobject]@{Status='Success'; RoundtripTime=23})
+        $model.Tracks[1].Pending=$source.Task
+        $model.Active=$true
+        $model.Limit=0
+        Step-Live
+        if ($model.Active -or $poll.IsEnabled -or $model.Tracks[1].Last -ne 23 -or $v.WebPlot.Children.Count -ne 5) { throw 'Monitor timed stop failed.' }
         $view.Close()
         return
     }

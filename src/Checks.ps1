@@ -141,15 +141,19 @@ function New-SupportText($Reading) {
         if ([string]::IsNullOrWhiteSpace($s) -or $s.Length -gt 300 -or $s -match '[\\/@\r\n]|(?<!\d)(?:\d{1,3}\.){3}\d{1,3}\b' ) { return $unavailable }
         return $s.Trim()
     }
+    # A CPU model may end with a clock speed such as " @ 2.60GHz".
+    # Normalize only that suffix before rejecting addresses and paths.
+    $processor=([string]$Reading.Cpu) -replace ' +@ +(?=\d+(?:[.,]\d+)? *(?:G|M)Hz *$)','  '
     $values=@((Get-Text 'Salman''s Unpaid IT Department · v1.1' 'قسم سلمان للدعم الفني بدون راتب · 1.1')
         (Get-Text 'What happened? [add a short description]' 'وش صار؟ [اكتب وصف قصير]')
         (Get-Text 'When did it start? [add a time]' 'متى بدأت المشكلة؟ [اكتب الوقت]')
         ''
         ('Windows    ' + (Field $Reading.Windows))
-        ('CPU    ' + (Field $Reading.Cpu)))
+        ('CPU    ' + (Field $processor)))
     if ($Reading.MemoryGB -gt 0) { $values += 'RAM    {0:N1} GiB' -f $Reading.MemoryGB }
     if ($null -ne $Reading.FreeGB) { $values += (Get-Text 'Free space' 'المساحة المتاحة') + ('    {0:N1} GiB' -f $Reading.FreeGB) }
     foreach ($gpu in $Reading.Cards) { $values += 'GPU    ' + (Field $gpu) }
-    if (@($Reading.Rates).Count) { $values += (Get-Text 'Refresh' 'تردد الشاشة') + '    ' + ($Reading.Rates -join ' / ') + ' Hz' }
+    $rates=@($Reading.Rates | Where-Object { $_ -is [int] -and $_ -gt 1 -and $_ -lt 1000 })
+    if ($rates.Count) { $values += (Get-Text 'Refresh' 'تردد الشاشة') + '    ' + ($rates -join ' / ') + ' Hz' }
     $values -join [Environment]::NewLine
 }
