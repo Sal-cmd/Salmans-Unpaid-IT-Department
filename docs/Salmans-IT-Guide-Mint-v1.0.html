@@ -145,6 +145,18 @@ dialog{padding:20px}dialog li{font-size:14px;margin-bottom:10px}dialog h2{font-s
 }
 @media(max-width:390px){.wrap{padding-inline:15px}.lang{padding:7px 9px}.lang svg{display:none}.identity{gap:8px}.mark{width:34px;height:34px}.meta{gap:8px}.label{font-size:10px}.mobileLabel,.mobile .start{font-size:13px}.file{font-size:.87em}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.pictures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 14px 16px}
+.pictures a{display:block;min-width:0;text-decoration:none;color:var(--ink);font-size:13px;line-height:1.5;font-weight:600;border-radius:8px}
+.pictures img{display:block;width:100%;height:auto;aspect-ratio:4/5;border:1px solid var(--outline);border-radius:8px;margin-block-end:6px}
+.pictures a:hover{color:var(--mint)}
+.pictures a:hover img{border-color:var(--mint)}
+.pictures a:focus-visible{outline-offset:3px}
+#instructions .pictures{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+#instructions #openPictures{min-height:42px;padding:0;font-weight:600;color:var(--mint)}
+#instructions details{border:none;background:none;margin:6px 0 12px}
+#instructions #intro{margin-block-end:4px}
+#instructions #pictureHint{padding:0 0 12px}
+@media(max-width:670px){.pictures{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -204,6 +216,11 @@ dialog{padding:20px}dialog li{font-size:14px;margin-bottom:10px}dialog h2{font-s
       </ol>
     </section>
     <div class="detailsBlock">
+      <details id="walkthrough">
+        <summary id="walkthroughLabel"></summary>
+        <p id="walkthroughHint"></p>
+        <div class="pictures" id="pictureList"></div>
+      </details>
       <details id="trouble"><summary id="stuckLabel"></summary><p id="stuck"></p></details>
       <details id="advanced">
         <summary id="advancedLabel"></summary>
@@ -219,7 +236,13 @@ dialog{padding:20px}dialog li{font-size:14px;margin-bottom:10px}dialog h2{font-s
 </main>
 <dialog id="instructions" aria-labelledby="dialogTitle">
   <h2 id="dialogTitle" tabindex="-1" autofocus></h2>
-  <p id="intro"></p><ol id="steps"></ol>
+  <p id="intro"></p>
+  <details id="introWalkthrough">
+    <summary id="openPictures"></summary>
+    <p id="pictureHint"></p>
+    <div class="pictures" id="setupPictures"></div>
+  </details>
+  <ol id="steps"></ol>
   <form method="dialog"><button class="primary" id="close"></button></form>
 </dialog>
 <noscript>This offline guide needs JavaScript. You can also read README.md or README.ar.md in the ZIP. يتطلب هذا الدليل تشغيل جافاسكربت. تقدر تقرأ ملف التعليمات العربي داخل المجلد.</noscript>
@@ -288,6 +311,21 @@ function draw(){
   $('next').innerHTML='<span>'+tr('Next · '+next.nav.en,'التالي · '+next.nav.ar)+'</span>'+icon(14);
   clearTimeout(reset);copyLabel();
 }
+// The four pictures live beside this offline guide in the walkthrough folder.
+const walkthroughFiles=["01-GitHub.png","02-Windows.png","03-First-Check.png","04-Tools.png"];
+function renderPictures(){
+  const captions=tr(["Download from GitHub","Extract and open","Your first PC check","Explore all 12 tools"],["التحميل من جيت هب","فكّ الضغط وتشغيل البرنامج","أول فحص للجهاز","دليل الأدوات الـ١٢"]);
+  const descriptions=tr(["On the Sal-cmd profile, choose Salmans-Unpaid-IT-Department, open the latest release and click Download for Windows 11.","Right-click the ZIP, select Extract All, click Extract, then open START-HERE.cmd in the new folder.","Choose My PC specs and Show my specs to see your processor, memory, graphics, refresh rate and storage.","In docs, open Salmans-IT-Guide-Mint-v1.0.html and choose a tool to see the steps."],["من حساب Sal-cmd افتح مشروع Salmans-Unpaid-IT-Department واختر أحدث إصدار ثم اضغط على رابط التحميل لويندوز ١١.","اضغط بالزر الأيمن على الملف واختر استخراج الكل ثم استخراج. افتح ملف START-HERE.cmd من المجلد الجديد.","اختر مواصفات جهازي ثم اعرض المواصفات لمراجعة المعالج والذاكرة وكرت الشاشة وتردد الشاشة والتخزين.","من مجلد docs افتح ملف Salmans-IT-Guide-Mint-v1.0.html واختر أداة لعرض خطواتها."]);
+  const label=tr('Picture walkthrough','الشرح بالصور');
+  const hint=tr('Select a picture to open it full size in a new tab. The PC results are examples.','اضغط على أي صورة لفتحها بالحجم الكامل في علامة تبويب جديدة. نتائج الجهاز مجرد مثال.');
+  const gallery=walkthroughFiles.map((name,i)=>
+    '<a href="walkthrough/'+name+'" target="_blank" rel="noopener"><img width="1800" height="2250" src="walkthrough/'+name+'" alt="'+descriptions[i]+'">'+captions[i]+'</a>'
+  ).join('');
+  $('walkthroughLabel').innerHTML=icon(15,17)+label;
+  $('openPictures').textContent=label;
+  $('walkthroughHint').textContent=$('pictureHint').textContent=hint;
+  $('pictureList').innerHTML=$('setupPictures').innerHTML=gallery;
+}
 function render(){
   document.documentElement.lang=lang;
   document.documentElement.dir=tr('ltr','rtl');
@@ -316,6 +354,7 @@ function render(){
       options.append(new Option(a.nav[lang],a.id));
     });
   });
+  renderPictures();
   $('dialogTitle').textContent=tr('Open the app for the first time','كيف تفتح البرنامج أول مرة؟');
   $('intro').textContent=tr('This page is a guide. To check your PC, use the full ZIP on a Windows 11 computer. No commands needed.','هذه الصفحة دليل فقط. تحتاج الملف المضغوط الكامل على جهاز ويندوز 11. ما تحتاج تكتب أي أمر.');
   $('steps').replaceChildren();

@@ -6,6 +6,18 @@
 
 في البرنامج ١٢ أداة لويندوز ١١. يفتح بالإنجليزي. اضغط **العربية** في أعلى النافذة عشان تتحوّل الواجهة للعربي. اضغط **English** إذا تبي ترجع للإنجليزي.
 
+## الشرح بالصور
+
+**[تحميل لويندوز ١١](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/releases/download/v1.0/Salmans-Unpaid-IT-Department-Mint-v1.0.zip)** · [حساب جيت هب](https://github.com/Sal-cmd) · [تفاصيل الإصدار](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/releases/tag/v1.0)
+
+اضغط على أي صورة لتكبيرها. صور ويندوز والبرنامج توضيحية والنتائج مجرد مثال. تقدر تفتح الصور بدون إنترنت من مجلد `docs/walkthrough` بعد فك الضغط.
+
+| التحميل من جيت هب | فكّ الضغط وتشغيل البرنامج |
+| :--: | :--: |
+| [![من حساب Sal-cmd افتح مشروع Salmans-Unpaid-IT-Department واختر أحدث إصدار ثم اضغط على رابط التحميل لويندوز ١١.](docs/walkthrough/01-GitHub.png)](docs/walkthrough/01-GitHub.png) | [![اضغط بالزر الأيمن على الملف واختر استخراج الكل ثم استخراج. افتح ملف START-HERE.cmd من المجلد الجديد.](docs/walkthrough/02-Windows.png)](docs/walkthrough/02-Windows.png) |
+| **أول فحص للجهاز** | **دليل الأدوات الـ١٢** |
+| [![اختر مواصفات جهازي ثم اعرض المواصفات لمراجعة المعالج والذاكرة وكرت الشاشة وتردد الشاشة والتخزين.](docs/walkthrough/03-First-Check.png)](docs/walkthrough/03-First-Check.png) | [![من مجلد docs افتح ملف Salmans-IT-Guide-Mint-v1.0.html واختر أداة لعرض خطواتها.](docs/walkthrough/04-Tools.png)](docs/walkthrough/04-Tools.png) |
+
 ## أول مرة تستخدم البرنامج؟
 
 1. اضغط بزر الفأرة الأيمن على ملف `Salmans-Unpaid-IT-Department-Mint-v1.0.zip` واختر **استخراج الكل** (Extract All) ثم **استخراج** (Extract). افتح المجلد الجديد وخلّ الملفات مع بعض.
