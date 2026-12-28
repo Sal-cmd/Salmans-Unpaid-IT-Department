@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Mint · v1.0 · Driver manager" Background="#0C1724" Foreground="#F3F8FC"
+        Title="Mint · v1.1 · Driver manager" Background="#0C1724" Foreground="#F3F8FC"
         FontFamily="Segoe UI" FontSize="15" Width="880" Height="714"
         MinWidth="670" MinHeight="490" WindowStartupLocation="CenterScreen"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">

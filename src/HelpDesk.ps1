@@ -20,6 +20,8 @@ if ($Tool -ne 'menu') {
     return
 }
 
+. $engine -Task functions -Language $Language
+. (Join-Path $PSScriptRoot 'Invoice.ps1')
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
 [xml]$layout = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Window.xaml') -Encoding UTF8 -Raw
 $reader = [Xml.XmlNodeReader]::new($layout)
@@ -28,11 +30,12 @@ $desktop = [Windows.SystemParameters]::WorkArea
 $window.Height = [Math]::Min($window.Height, $desktop.Height)
 $window.Width = [Math]::Min($window.Width, $desktop.Width)
 $ui = @{}
-foreach ($element in @('Lang','Brand','Tagline','ToolNav','Scope','Heading','Description','Run','Status','PanelLabel','Busy','Output','CopyResult','ShowTips','More','CommandBox','Command','CopyCommand')) {
+foreach ($element in @('Lang','Invoice','Guide','CardScroll','CardList','Extra','Brand','Tagline','ToolNav','Scope','Heading','Description','Run','Status','PanelLabel','Busy','Output','CopyResult','ShowTips','More','CommandBox','Command','CopyCommand')) {
     $ui[$element] = $window.FindName($element)
     if ($null -eq $ui[$element]) { throw ('Missing control ' + $element) }
 }
 $state = @{
+    Ticket=(New-Ticket); Cards=@{}; CanShare=$false; PendingSnapshot=$null
     Lang=$Language; Current=$catalog.tools[0]; Running=$false; Buttons=@{}
     Job=$null; Pipe=$null; Space=$null; Watch=$null; Results=@{}; LastLang=@{}
 }
@@ -53,7 +56,30 @@ function Set-CommandLabel {
     }
 }
 
+function Reset-Panel {
+    $ui.Status.ToolTip=$null
+    $ui.Extra.Visibility='Collapsed'
+    $ui.CardScroll.Visibility='Collapsed'
+    $ui.Output.Visibility='Visible'
+    $ui.CopyResult.Content=Get-UiText 'Copy results' 'نسخ النتائج'
+}
+
 function Set-Result([string]$Text) {
+    Reset-Panel
+    $id=$state.Current.id
+    if ($state.Cards.ContainsKey($id)) {
+        $ui.CardList.ItemsSource=$state.Cards[$id]
+        $ui.Output.Visibility='Collapsed'
+        $ui.CardScroll.Visibility='Visible'
+        $ui.CardScroll.ScrollToHome()
+    } elseif ($id -eq 'share' -and $state.CanShare) {
+        $ui.CopyResult.Content=Get-UiText 'Copy report' 'انسخ التقرير'
+        $ui.Extra.Content=Get-UiText 'Save report' 'احفظ التقرير'
+        $ui.Extra.Visibility='Visible'
+    } elseif ($id -eq 'changes' -and $state.PendingSnapshot) {
+        $ui.Extra.Content=Get-UiText 'Save new snapshot' 'احفظ لقطة جديدة'
+        $ui.Extra.Visibility='Visible'
+    }
     $ui.PanelLabel.Text = Get-UiText 'Results' 'النتائج'
     $ui.Output.FontFamily = 'Segoe UI'
     $ui.Output.Text = $Text
@@ -64,6 +90,7 @@ function Set-Result([string]$Text) {
 }
 
 function Show-Instructions {
+    Reset-Panel
     $item = $state.Current
     $lang = $state.Lang
     $ui.Status.Text = ''
@@ -125,8 +152,12 @@ function Show-Language {
     $lang = $state.Lang
     $window.FlowDirection = Get-UiText 'LeftToRight' 'RightToLeft'
     $ui.Brand.Text = Get-UiText "Salman’s Unpaid IT Department" 'قسم سلمان للدعم الفني بدون راتب'
-    $window.Title = 'Mint · v1.0 · ' + $ui.Brand.Text
-    $ui.Tagline.Text = Get-UiText 'Unfortunately, still free.' 'للأسف، للحين ببلاش.'
+    $window.Title = 'Mint · v1.1 · ' + $ui.Brand.Text
+    $ui.Tagline.Text = Get-UiText 'Ticket closed. Coffee pending.' 'أغلقنا الطلب. القهوة للحين بذمّتك.'
+    $script:Language=$lang
+    $ui.Invoice.Content=Get-UiText 'Invoice · 0 QAR' 'الفاتورة · ٠ ريال'
+    $ui.Invoice.ToolTip=Get-UiText 'Rate the service or save a free invoice picture.' 'قيّم الخدمة أو احفظ صورة الفاتورة المجانية.'
+    $ui.Guide.Content=Get-UiText 'Picture guide' 'الشرح بالصور'
     $ui.Lang.Content = Get-UiText 'العربية' 'English'
     $ui.Lang.FlowDirection = Get-UiText 'RightToLeft' 'LeftToRight'
     $ui.CopyResult.Content = Get-UiText 'Copy results' 'نسخ النتائج'
@@ -170,6 +201,7 @@ function Show-Language {
 function Set-Busy([bool]$Value) {
     $state.Running = $Value
     $ui.ToolNav.IsEnabled = !$Value
+    $ui.Invoice.IsEnabled = !$Value
     $ui.Run.IsEnabled = !$Value
     $ui.Lang.IsEnabled = !$Value
     $ui.Busy.IsIndeterminate = $Value
@@ -183,7 +215,18 @@ function Close-Worker {
     Set-Busy $false
 }
 
-function Save-Result([string]$Text,[bool]$Failed) {
+function Save-Result([string]$Text,[bool]$Failed,[bool]$Cancelled=$false,$Model=$null) {
+    $id=$state.Current.id
+    $state.Cards.Remove($id)
+    if ($id -eq 'share') { $state.CanShare=!$Failed -and !$Cancelled }
+    if ($id -eq 'changes') { $state.PendingSnapshot=$null }
+    if (!$Failed -and !$Cancelled) {
+        if ($Model.Kind -eq 'Dashboard') {
+            $state.Cards[$id]=$Model.Cards
+            $Text=(Format-CheckCards $Model.Cards) -join [Environment]::NewLine
+        } elseif ($Model.Kind -eq 'Inventory') { $state.PendingSnapshot=$Model.Snapshot }
+        $state.Ticket=Add-TicketEntry $state.Ticket $id
+    }
     if ($Failed) {
         $lang = $state.Lang
         $details = Get-UiText 'Details' 'التفاصيل'
@@ -193,12 +236,15 @@ function Save-Result([string]$Text,[bool]$Failed) {
     $state.LastLang[$state.Current.id] = $state.Lang
     Set-Result $Text
     if ($Failed) { $ui.Status.Text = Get-UiText 'Could not finish' 'تعذّر الإكمال' }
+    elseif ($Cancelled) { $ui.Status.Text=Get-UiText 'Cancelled' 'تم الإلغاء' }
+    elseif ($id -eq 'share') { $ui.Status.Text=Get-UiText 'Review before copying. Nothing sent.' 'راجع قبل النسخ. ما أرسلنا شي.' }
     else { $ui.Status.Text = Get-UiText 'Review results below' 'راجع النتائج أدناه' }
 }
 
 function Start-Worker {
     if ($state.Running) { return }
     Set-Busy $true
+    Reset-Panel
     $ui.ShowTips.Visibility = 'Collapsed'
     $ui.Status.Text = Get-UiText 'Working…' 'جارٍ التنفيذ…'
     $ui.PanelLabel.Text = Get-UiText 'In progress' 'قيد التنفيذ'
@@ -207,6 +253,9 @@ function Start-Worker {
     $waitText = Get-UiText 'Keep this window open. Check for a separate Windows question or folder picker.' 'خلّ البرنامج مفتوح وانتبه لو ظهرت نافذة من ويندوز للموافقة أو لاختيار مجلد.'
     if ($state.Current.id -eq 'drivers') {
         $waitText = Get-UiText 'Use the Driver manager window. Close it to return here.' 'كمّل في نافذة إدارة التعريفات. أغلقها عشان ترجع هنا.'
+    }
+    if ($state.Current.id -eq 'live') {
+        $waitText = Get-UiText 'Use the monitor window. Close it to return here.' 'استخدم نافذة المراقبة. أغلقها عشان ترجع هنا.'
     }
     $ui.Output.Text = @($state.Current.after.$lang, '', $waitText) -join [Environment]::NewLine
     $ui.CopyResult.Visibility = 'Collapsed'
@@ -218,7 +267,7 @@ function Start-Worker {
         $state.Space.Open()
         $state.Pipe = [System.Management.Automation.PowerShell]::Create()
         $state.Pipe.Runspace = $state.Space
-        [void]$state.Pipe.AddCommand($engine).AddParameter('Task',$state.Current.id).AddParameter('Language',$state.Lang)
+        [void]$state.Pipe.AddCommand($engine).AddParameter('Task',$state.Current.id).AddParameter('Language',$state.Lang).AddParameter('AsUI',$true)
         $state.Watch = [Diagnostics.Stopwatch]::StartNew()
         $state.Job = $state.Pipe.BeginInvoke()
         $timer.Start()
@@ -235,11 +284,14 @@ $timer.Add_Tick({
         return
     }
     try {
-        $lines = @($state.Pipe.EndInvoke($state.Job) | ForEach-Object { [string]$_ })
+        $outputItems=@($state.Pipe.EndInvoke($state.Job))
+        $model=$outputItems | Where-Object { $_.Kind -in @('Dashboard','Inventory') } | Select-Object -First 1
+        $lines=@($outputItems | Where-Object { $_.Kind -notin @('Dashboard','Inventory') } | ForEach-Object { [string]$_ })
+        $cancelled=@($state.Pipe.Streams.Information | Where-Object { $_.Tags -contains 'SalmanCancelled' }).Count -gt 0
         if ($state.Pipe.Streams.Error.Count -gt 0) {
             $lines += @($state.Pipe.Streams.Error | ForEach-Object { $_.Exception.Message })
         }
-        Save-Result ($lines -join [Environment]::NewLine) ($state.Pipe.Streams.Error.Count -gt 0)
+        Save-Result ($lines -join [Environment]::NewLine) ($state.Pipe.Streams.Error.Count -gt 0) $cancelled $model
     } catch {
         Save-Result ($_.Exception.GetBaseException().Message) $true
     } finally { Close-Worker }
@@ -270,6 +322,36 @@ $ui.More.Add_Click({
 $ui.CopyResult.Add_Click({ Copy-ToClipboard $ui.Output.Text })
 $ui.CopyCommand.Add_Click({ Copy-ToClipboard $ui.Command.Text })
 $ui.Run.Add_Click({ Start-Worker })
+$ui.Invoice.Add_Click({
+    try { Show-Invoice $state.Ticket }
+    catch { $ui.Status.Text=(Get-UiText 'Invoice unavailable. ' 'تعذّر عرض الفاتورة. ')+$_.Exception.Message }
+})
+$ui.Guide.Add_Click({
+    try {
+        $guide=Join-Path (Split-Path $PSScriptRoot -Parent) 'docs\Salmans-IT-Guide-Mint-v1.1.html'
+        Start-Process -FilePath $guide -ErrorAction Stop
+    } catch { $ui.Status.Text=Get-UiText 'Open the HTML guide in the docs folder.' 'افتح دليل HTML من مجلد docs.' }
+})
+$ui.Extra.Add_Click({
+    if ($state.Running) { return }
+    try {
+        if ($state.Current.id -eq 'share' -and $state.CanShare) {
+            $folder=Pick-Folder (Get-UiText 'Where should the report go?' 'وين نحفظ التقرير؟') $true
+            if (!$folder) { return }
+            $saved=Join-Path $folder ((New-BackupName 'Support')+'.txt')
+            Write-NewText $saved $state.Results['share']
+        } elseif ($state.Current.id -eq 'changes' -and $state.PendingSnapshot) {
+            if (!(Confirm-Task (Get-UiText 'Use this scan as your new baseline? Earlier snapshots stay on this PC.' 'تبي تعتمد هالفحص للمقارنة الجاية؟ اللقطات السابقة بتبقى على جهازك.'))) { return }
+            $saved=Save-Inventory $state.PendingSnapshot (Get-HistoryFolder)
+            $state.PendingSnapshot=$null
+            $ui.Extra.Visibility='Collapsed'
+            $state.Results['changes']+=( [Environment]::NewLine + (Get-UiText 'New baseline saved.' 'حفظنا اللقطة الجديدة.') )
+            Set-Result $state.Results['changes']
+        } else { return }
+        $ui.Status.Text=Get-UiText 'Saved to your chosen folder.' 'تم الحفظ في المجلد المختار.'
+        $ui.Status.ToolTip=$saved
+    } catch { $ui.Status.Text=Get-UiText 'Could not save. Check your local folder and free space.' 'تعذّر الحفظ. تأكد من المجلد والمساحة.' }
+})
 $ui.Lang.Add_Click({
     if (!$state.Running) {
         $state.Lang = Get-UiText 'ar' 'en'
@@ -301,11 +383,12 @@ if ($TestUI) {
             if ($ui.Heading.Text -ne $item.title.$locale -or $ui.Run.Content -ne $item.action.$locale) { throw ('Invalid layout ' + $item.id) }
             if ($ui.CommandBox.Visibility -ne 'Collapsed') { throw 'Commands should be optional.' }
             if ($ui.Output.Text -notlike ('*' + $item.after.$locale + '*')) { throw 'Missing next step.' }
-            if ($window.Title -ne ('Mint · v1.0 · ' + $ui.Brand.Text) -or $ui.Brand.Text -eq '') { throw 'Check the brand.' }
+            if ($window.Title -ne ('Mint · v1.1 · ' + $ui.Brand.Text) -or $ui.Brand.Text -eq '') { throw 'Check the brand.' }
             $want = '.\START-HERE.cmd ' + $item.id + (Get-UiText '' ' ar')
             if ($ui.Command.Text -ne $want) { throw 'The command must match the language and tool.' }
         }
     }
+    & (Join-Path (Split-Path $PSScriptRoot -Parent) 'tests\Desktop.ps1')
     Save-Result 'Example' $false
     $state.Lang = 'en'
     Show-Language
@@ -319,4 +402,3 @@ if ($TestUI) {
     return
 }
 [void]$window.ShowDialog()
-

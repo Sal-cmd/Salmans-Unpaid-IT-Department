@@ -1,13 +1,13 @@
 const vm = require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-const html=fs.readFileSync('docs/Salmans-IT-Guide-Mint-v1.0.html','utf8');
-// Visitors should see all five pictures without expanding a section.
+const html=fs.readFileSync('docs/Salmans-IT-Guide-Mint-v1.1.html','utf8');
+// Visitors should see all ten pictures without expanding a section.
 for(const id of ['walkthrough','introWalkthrough']) assert(html.includes(`<details id="${id}" open>`),id);
 for(const name of ['README.md','README.ar.md']){
  const readme=fs.readFileSync(name,'utf8');
  const gallery=readme.split('\n## ')[1];
  assert(!gallery.includes('<details'),name);
  const pictures=Array.from(gallery.matchAll(/!\[[^\]]+\]\(docs\/walkthrough\/([^)]+)\)/g),m=>m[1]);
- assert.deepEqual(pictures,['01-GitHub.png','Windows-ZIP-Help.png','02-Windows.png','03-First-Check.png','04-Tools.png'],name);
+ assert.deepEqual(pictures,["01-GitHub.png","Windows-ZIP-Help.png","02-Windows.png","03-First-Check.png","04-Tools.png","05-Readiness.png","06-Live-Ping.png","07-Changes.png","08-Share.png","09-Invoice.png"],name);
 }
 const catalog=JSON.parse(fs.readFileSync('src/catalog.json','utf8'));
 class El{
@@ -37,8 +37,8 @@ new vm.Script(script).runInNewContext(vm.createContext(sandbox),{timeout:1000});
   if(lang==='ar') els.toggle.onclick();
   assert.equal(doc.documentElement.lang,lang);
   assert.equal(doc.documentElement.dir,lang==='en'?'ltr':'rtl');
-  let btn=doc.querySelectorAll('.navBtn');assert.equal(btn.length,12);
-  assert(doc.title.startsWith('Mint · v1.0 · '));
+  let btn=doc.querySelectorAll('.navBtn');assert.equal(btn.length,17);
+  assert(doc.title.startsWith('Mint · v1.1 · '));
   assert(html.includes('.group,.sectionPicker button{color:var(--mint);background:var(--band)}'));
   assert(!html.includes('data-section'));
   const tabs=els.sectionPicker.children;
@@ -72,7 +72,7 @@ new vm.Script(script).runInNewContext(vm.createContext(sandbox),{timeout:1000});
    els.advanced.open=true; assert.equal(els.command.textContent,expected);
    assert.equal(els.title.textContent,a.title[lang]);assert.equal(els.tip.textContent,a.tip[lang]);assert.equal(els.select.value,a.id);
    await els.copy.onclick();assert.equal(copied,expected);
-   els.next.onclick();assert.equal(els.title.textContent,catalog.tools[(i+1)%12].title[lang]);
+   els.next.onclick();assert.equal(els.title.textContent,catalog.tools[(i+1)%17].title[lang]);
    els.select.value=a.id;els.select.onchange();assert.equal(els.command.textContent,expected);
    assert.equal(btn.filter(b=>b.attr['aria-pressed']==='true').length,1);
   }
@@ -85,9 +85,10 @@ new vm.Script(script).runInNewContext(vm.createContext(sandbox),{timeout:1000});
   assert(els.steps.children[1].innerHTML.includes(lang==='en'?'new folder':'مجلد جديد'));
   assert.equal(els.setupPictures.innerHTML,els.pictureList.innerHTML);
   const sources=Array.from(els.pictureList.innerHTML.matchAll(/src="(walkthrough\/[^"]+\.png)"/g),m=>m[1]);
-  assert.equal(sources.length,5);
+  assert.equal(sources.length,10);
+  assert(els.invoiceTip.textContent.includes(lang==='en'?'coffee':'قهوتك'));
   assert.equal(sources[1],'walkthrough/Windows-ZIP-Help.png');
   for(const pic of sources) assert(fs.existsSync('docs/'+pic),pic);
-  console.log(lang,'12 tools passed navigation / command / simulated clipboard / next / mobile selector / setup tests');
+  console.log(lang,'17 tools passed navigation / command / simulated clipboard / next / mobile selector / setup tests');
  }
 })().catch(ex=>{console.error(ex);process.exitCode=1})

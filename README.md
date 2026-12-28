@@ -1,36 +1,65 @@
-# Salman’s Unpaid IT Department · v1.0
+# Salman’s Unpaid IT Department · v1.1
 
-*Unfortunately, still free.*
+*Ticket closed. Coffee pending.*
 
-[العربية](README.ar.md) · [Step-by-step guide](docs/Salmans-IT-Guide-Mint-v1.0.html) · [Testing](#testing) · [License](LICENSE)
+[العربية](README.ar.md) · [Step-by-step guide](docs/Salmans-IT-Guide-Mint-v1.1.html) · [Testing](#testing) · [License](LICENSE)
 
-One menu for 12 common gaming PC tasks on Windows 11. The app opens in English. Select **العربية** at the top for Arabic. You can switch back with **English**.
+One menu for 17 common gaming PC tasks on Windows 11. The app opens in English. Select **العربية** at the top for Arabic. You can switch back with **English**.
 
 ## Picture walkthrough
 
-**[Download for Windows 11](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/releases/download/v1.0/Salmans-Unpaid-IT-Department-Mint-v1.0.zip)** · [GitHub profile](https://github.com/Sal-cmd) · [Release notes](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/releases/tag/v1.0)
+**[Download v1.1 preview for Windows 11](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/archive/refs/heads/release/v1.1.zip)** · [GitHub profile](https://github.com/Sal-cmd) · [Release notes](docs/RELEASE.md)
 
 Select a picture to enlarge it. The Windows and app illustrations use sample data. For offline viewing, open `docs/walkthrough` in the extracted folder.
 
 | Download from GitHub | Unblock the ZIP if needed | Extract and open |
 | :--: | :--: | :--: |
-| [![On the Sal-cmd profile, choose Salmans-Unpaid-IT-Department, open the latest release and click Download for Windows 11.](docs/walkthrough/01-GitHub.png)](docs/walkthrough/01-GitHub.png) | [![Right-click the original ZIP, open Properties, then select Unblock on the General tab if shown. Apply the change and extract to a new folder.](docs/walkthrough/Windows-ZIP-Help.png)](docs/walkthrough/Windows-ZIP-Help.png) | [![Right-click the ZIP, select Extract All, click Extract, then open START-HERE.cmd in the new folder.](docs/walkthrough/02-Windows.png)](docs/walkthrough/02-Windows.png) |
+| [![Open Sal-cmd on GitHub, choose the project and check the version under Releases before downloading the Windows ZIP.](docs/walkthrough/01-GitHub.png)](docs/walkthrough/01-GitHub.png) | [![Only for a reviewed, trusted ZIP where allowed. Right-click it, select Properties, General, Unblock if shown, Apply and OK.](docs/walkthrough/Windows-ZIP-Help.png)](docs/walkthrough/Windows-ZIP-Help.png) | [![Choose Extract All and then Extract. Open the new folder and double-click START-HERE.cmd.](docs/walkthrough/02-Windows.png)](docs/walkthrough/02-Windows.png) |
 
-| Your first PC check | Explore all 12 tools |
+| Your first PC check | Explore all 17 tools |
 | :--: | :--: |
-| [![Choose My PC specs and Show my specs to see your processor, memory, graphics, refresh rate and storage.](docs/walkthrough/03-First-Check.png)](docs/walkthrough/03-First-Check.png) | [![In docs, open Salmans-IT-Guide-Mint-v1.0.html and choose a tool to see the steps.](docs/walkthrough/04-Tools.png)](docs/walkthrough/04-Tools.png) |
+| [![Choose My PC specs, then Show my specs. Click العربية for Arabic.](docs/walkthrough/03-First-Check.png)](docs/walkthrough/03-First-Check.png) | [![Use Picture guide in the top bar. Select a tool for instructions or open the guide in docs.](docs/walkthrough/04-Tools.png)](docs/walkthrough/04-Tools.png) |
+
+| PC health and gaming | Live ping monitor | What changed? |
+| :--: | :--: | :--: |
+| [![Select PC health and Check health. Choose Gaming readiness and Check before playing. Read the advice under each colored card.](docs/walkthrough/05-Readiness.png)](docs/walkthrough/05-Readiness.png) | [![Open monitor, select a duration and press Start. Compare router and internet graphs. Stop and Close to read the summary.](docs/walkthrough/06-Live-Ping.png)](docs/walkthrough/06-Live-Ping.png) | [![Choose Save or compare. Say Yes to save the first snapshot, then run it again later to review the differences.](docs/walkthrough/07-Changes.png)](docs/walkthrough/07-Changes.png) |
+
+| Send this to Salman | Invoice and coffee |
+| :--: | :--: |
+| [![Preview report, check the text, then copy or save it. Paste into your chat and choose the recipient yourself.](docs/walkthrough/08-Share.png)](docs/walkthrough/08-Share.png) | [![After a check select Invoice, pick a star and click I owe you a coffee. Save invoice writes a PNG into a folder you choose.](docs/walkthrough/09-Invoice.png)](docs/walkthrough/09-Invoice.png) |
 
 ## First run
 
+**Preview download** — Use the ZIP above while v1.1 is in testing. The GitHub branch ZIP may have a different filename and an extra outer folder. Open the folder containing `START-HERE.cmd`.
+
 1. **If PowerShell says `HelpDesk.ps1` is not digitally signed**, review the files and their source first. Only if you trust the download and your device permits it, right-click the original ZIP in Downloads and open **Properties → General**. If **Unblock** appears, tick it, then choose **Apply → OK**. [See the picture](docs/walkthrough/Windows-ZIP-Help.png).
-2. Right-click **Salmans-Unpaid-IT-Department-Mint-v1.0.zip** and select **Extract All**. If you extracted it before, choose a **new folder**. Click **Extract**. Open the new folder and keep the files together.
+2. Right-click **Salmans-Unpaid-IT-Department-Mint-v1.1.zip** and select **Extract All**. If you extracted it before, choose a **new folder**. Click **Extract**. Open the new folder and keep the files together.
 3. Check the source and review the included scripts. Double-click **START-HERE.cmd** from your usual account. Windows may hide the extension and show **START-HERE**. Leave the black window open while using the app.
 4. Select **My PC specs** and click **Show my specs**. This displays information without changing your PC.
 5. Pick a different task from the side menu whenever you like. Selecting a task only shows its instructions. Read them before clicking the mint-colored action button.
 
-Open **[Salmans-IT-Guide-Mint-v1.0.html](docs/Salmans-IT-Guide-Mint-v1.0.html)** in your browser for the exact buttons to press. The guide works offline and cannot run anything on your computer.
+Open **[Salmans-IT-Guide-Mint-v1.1.html](docs/Salmans-IT-Guide-Mint-v1.1.html)** in your browser for the exact buttons to press. The guide works offline and cannot run anything on your computer.
 
 > This build still needs a native Windows test. Keep an independent copy of important files. Check every backup before formatting a drive.
+
+## Your free invoice
+
+1. Try **My PC specs → Show my specs**, then select **Invoice · 0 QAR** at the top. Before the first task you can open a sample.
+2. Pick any of the five stars for a reply from Salman. Try a different star whenever you like.
+3. Select **I owe you a coffee** to close the ticket. Choose **Save invoice** and pick a folder for a new PNG. Save before the next task starts a fresh ticket.
+
+Each tool appears once per ticket. A tool name records a visit, not proof of a repair or an installation. Ratings and coffee are local jokes. No money, messages or reviews leave the app. The ticket disappears when you close the app unless you save its picture.
+
+## Five new tools and startup help
+
+Open **New in 1.1** in the side menu. Pick a tool and press the mint button. Choosing a tool alone makes no changes.
+
+- **PC health** shows free memory and Windows disk space, two common restart flags and the physical drive status Windows reports. General reminders turn yellow below 4 GiB of free RAM or 20 GiB of disk space, red below 1 GiB or 5 GiB. Grey means a reading is missing. Keep a separate backup even when the indicators are green.
+- **Gaming readiness** also checks power, reported refresh rates and three of the largest apps by memory in your session. A 60 Hz or lower reading is a reminder to check the right monitor. Nothing closes and no settings change.
+- **Live ping monitor** starts only after you choose **Start**. Pick 5, 10, 15 or 30 minutes. The two graphs share a scale and show the last 60 samples. Figures cover the complete run. Jitter is the mean difference between consecutive replies. A missing reply can reflect filtering. Stop early and close the monitor to see the summary.
+- **What changed?** asks before saving your first list of Windows builds, desktop apps, drivers and fixes under `%LOCALAPPDATA%\SalmanIT\Snapshots`. Run **Save or compare** again after a change. An updated version shows both the previous and new entry. Choose **Save new snapshot** only if you want a new baseline. Older lists remain in that folder. They can reveal installed software, so keep them private. Missing Windows entries are possible.
+- **Send this to Salman** prepares a short report. Check the preview, copy and paste it into the chat of your choice, fill in what happened and when it started, then check the recipient. **Save report** creates a new local text file. The app never sends it for you.
+- **Startup help** opens [illustrated instructions](docs/Startup-Help.html) on a failed double-click launch when the guide is present. For missing files, extract the full ZIP. On a managed device or when a signature is required, follow your administrator’s instructions. The launcher never unblocks files.
 
 ### Optional commands
 
@@ -51,6 +80,11 @@ No typing is required. If you already use Terminal, open it in the extracted fol
 | High ping or lag | `.\START-HERE.cmd ping` | Compares 10 router probes with 10 probes to Cloudflare and checks DNS resolution for the Steam store. |
 | Crashes & restarts | `.\START-HERE.cmd crashes` | Groups recent failures and restarts from Windows event logs, with suggestions for each event type. |
 | Save a PC report | `.\START-HERE.cmd report` | Saves a new text file with hardware, Windows build, uptime, display and disk information. |
+| PC health | `.\START-HERE.cmd health` | Check available memory, free space, Windows restart requests and drive health. |
+| Gaming readiness | `.\START-HERE.cmd ready` | Check refresh rate, available RAM, disk space, restarts, power and the apps using the most memory. |
+| Live ping monitor | `.\START-HERE.cmd live` | Watch separate graphs for your router and Cloudflare while you play. |
+| What changed? | `.\START-HERE.cmd changes` | Compare Windows, desktop apps, drivers and installed fixes with a snapshot you save on this PC. |
+| Send this to Salman | `.\START-HERE.cmd share` | Make a short preview with Windows, CPU, graphics, memory, refresh rate and free space. Nothing is sent automatically. |
 | Free up space | `.\START-HERE.cmd clean` | Opens Disk Cleanup for review. Measures net free space before and after. |
 | Find big files | `.\START-HERE.cmd storage` | Ranks files, subfolders and Steam game folders within the folder you choose. |
 | Apps at startup | `.\START-HERE.cmd startup` | Highlights common launchers by name and offers to open Windows Startup Apps. |

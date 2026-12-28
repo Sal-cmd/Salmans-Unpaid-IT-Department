@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Mint · v1.1 · Salman’s Unpaid IT Department • Windows 11 guide</title>
+<style>
+/* Midnight Mint */
+:root{
+ --bg:#0C1724;--ink:#F3F8FC;--muted:#C1CEDB;--dim:var(--muted);
+ --mint:#63E5C2;--band:#15333A;--keyline:#335E61;
+ --panel:#1A2531;--line:#2F3944;--shade:#173239;
+ --hover:#232E3A;--console:#08111C;--button-hover:#83E9CF;--outline:#536B80;
+ --mono:'Cascadia Mono',Consolas,monospace;--w:1256px;
+}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 Inter,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+:lang(ar){letter-spacing:normal!important}
+html[lang=ar] body,button[lang=ar]{font-family:'Segoe UI',Tahoma,'Noto Sans Arabic',Arial,sans-serif;line-height:1.85}
+h1,h2,p,ol{margin:0}
+button,select,summary{cursor:pointer;font:inherit;background:transparent;color:inherit;border:0}
+button,summary{display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background .12s,color .12s}
+button:focus-visible,summary:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button{border-radius:9px;padding:0}
+svg{display:block;flex-shrink:0}
+.wrap{max-width:var(--w);padding-inline:40px;margin:auto}
+header{border-bottom:1px solid var(--line)}
+.bar,.identity,.actions,.meta,.tag,.bottom,.line,.code,.mobileLabel,.introHeading,.optionalTitle{display:flex;align-items:center}
+.bar,.bottom,.line,.mobileLabel,.introHeading{justify-content:space-between}
+.bar{min-height:88px;gap:18px;padding-block:14px}
+.identity{gap:13px;min-width:0}
+.mark{width:46px;height:46px;color:var(--bg);background:var(--mint);border-radius:14px;padding:7px;direction:ltr}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.7px;line-height:1.2;text-wrap:balance}
+html[lang=ar] .brand{line-height:1.55}
+.brand em{color:var(--mint);font-style:normal}
+.motto{font-size:13px;color:var(--muted);margin-top:3px}
+.actions{gap:14px;flex:none}
+.lang,.start{font-size:14px;min-height:42px;font-weight:600;padding:8px 14px}
+.lang{background:var(--panel);border:1px solid var(--line);min-width:102px}
+.start{color:var(--mint)}
+.lang:hover,.start:hover,.next:hover,.close:hover,summary:hover{background:var(--hover)}
+.shell{display:grid;grid-template-columns:264px minmax(0,1fr);gap:clamp(34px,5.1vw,72px)}
+nav{padding:26px 0 32px;border-inline-end:1px solid var(--line);padding-inline-end:21px}
+.group,.label,.num{font:600 11.5px/1.5 var(--mono);letter-spacing:1.35px;text-transform:uppercase}
+.group,.sectionPicker button{color:var(--mint);background:var(--band)}
+.group{border-inline-start:4px solid currentColor;padding:8px 12px;border-radius:5px;margin:18px 0 6px;font-size:12px;letter-spacing:1px}
+.group[lang=ar],html[lang=ar] .group{padding-block:5px}
+.group:first-child{margin-top:0}
+html[lang=ar] :is(.group,.label){font:700 14px/1.8 'Segoe UI',Tahoma,'Noto Sans Arabic',Arial,sans-serif}
+.navBtn{width:100%;padding:10px 13px;gap:12px;justify-content:flex-start;text-align:start;color:var(--muted);font-size:15px;line-height:1.45;min-height:44px;margin:1px 0}
+html[lang=ar] .navBtn{line-height:1.75;font-size:16px;padding-block:8px}
+.navBtn svg{color:var(--mint)}
+.navBtn:hover{background:var(--band);color:var(--ink)}
+.navBtn[aria-pressed=true]{background:var(--mint);color:var(--bg);font-weight:700}
+.navBtn[aria-pressed=true] svg{color:inherit}
+.navBtn:focus-visible,.sectionPicker button:focus-visible{outline-color:var(--mint)}
+.navBtn[aria-pressed=true]::after{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;margin-inline-start:auto;flex:none}
+.mobile{display:none}
+article{min-width:0;padding-block:38px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:22px}
+.meta{gap:15px;flex-wrap:wrap;color:var(--dim)}
+.label{color:var(--mint);display:inline-flex;align-items:center;gap:9px}
+.label:before,.introHeading h2:before{content:"";width:4px;height:1.1em;background:var(--mint);border-radius:4px;flex:none}
+.tag{font-weight:600;font-size:13px;gap:6px;color:var(--mint)}
+[data-level=care] .tag{font-weight:700}
+[data-level=care] .note{border-inline-start:4px solid var(--mint)}
+.note svg,.note strong{color:var(--mint)}
+h1{font-size:clamp(36px,3.65vw,51px);line-height:1.12;letter-spacing:-.05em;margin:15px 0 12px;font-weight:700;text-wrap:balance;overflow-wrap:anywhere}
+html[lang=ar] h1{line-height:1.5;font-size:clamp(32px,3.05vw,43px);margin:9px 0}
+.desc{color:var(--muted);font-size:17px;max-width:650px;line-height:1.6}
+html[lang=ar] .desc{line-height:1.9}
+.machine{width:clamp(112px,14vw,172px);flex:none;color:var(--mint);direction:ltr}
+.machine svg{width:100%;height:auto}
+.note{display:flex;align-items:flex-start;gap:13px;margin:23px 0 25px;padding:16px 19px;background:#12252F;border:1px solid #204648;border-radius:13px;color:var(--ink);font-size:15px}
+.note svg{margin-top:2px}
+.note strong{display:block;margin-bottom:3px}
+.introHeading{gap:12px;margin-bottom:15px}
+.introHeading h2{display:flex;align-items:center;gap:10px}
+h2{font-size:20px;letter-spacing:-.55px;line-height:1.45}
+.guideCaption{color:var(--dim);font-size:13px}
+.steps{list-style:none;padding:0;position:relative}
+.steps li{display:flex;gap:15px;align-items:start;position:relative;font-size:15px;line-height:1.6;color:var(--muted);padding:1px 0 19px}
+html[lang=ar] .steps li{font-size:16px;line-height:1.9}
+.steps li:last-child,[data-guide=standard] .steps .thirdStep{padding-bottom:0}
+[data-guide=standard] .steps .thirdStep:before,[data-guide=standard] .steps .driverStep{display:none}
+.num{color:var(--mint);background:var(--band);border:1px solid var(--keyline);border-radius:50%;display:grid;place-items:center;width:29px;height:29px;letter-spacing:0;font-size:13px;flex:none}
+.steps li:not(:last-child):before{content:'';position:absolute;inset-inline-start:14px;width:1px;top:31px;bottom:1px;background:var(--line)}
+.steps p{padding-top:2px;overflow-wrap:anywhere}
+.steps b{color:var(--ink)}
+.file{font:600 .96em/1.4 var(--mono);color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:1px 5px;border-radius:5px;white-space:nowrap}
+.inline{color:var(--mint);font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:.96em;margin-inline-start:5px}
+.detailsBlock{margin-top:24px;display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
+details{background:#121F2F;border:1px solid var(--line);border-radius:10px}
+details[open]{border-color:var(--keyline)}
+summary{min-height:48px;padding:10px 15px;width:100%;border-radius:9px;justify-content:flex-start;list-style:none;font-size:14px;color:var(--ink);text-align:start;font-weight:600}
+summary svg{color:var(--mint)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';margin-inline-start:auto;font:21px/1 var(--mono);color:var(--mint)}
+details[open]>summary::after{content:'−'}
+details[open]>summary{color:var(--mint);background:var(--band);border-radius:9px 9px 0 0}
+details p{padding:13px 15px;color:var(--muted);font-size:15px}
+details .line{margin-inline:12px}
+.bottom{margin-top:18px;gap:12px}
+.next{padding:9px 11px;font-weight:600;font-size:14px;color:var(--mint);text-align:end}
+html[dir=rtl] .next svg{transform:scaleX(-1)}
+.count{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.line{padding:15px 17px;gap:16px;background:var(--console);border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.code{font:500 clamp(14px,1.45vw,18px)/1.55 var(--mono);gap:10px;direction:ltr;min-width:0;color:var(--mint)}
+code{user-select:all;overflow-wrap:anywhere;color:var(--ink);font:inherit}
+.primary{display:inline-flex;align-items:center;gap:9px;padding:12px 17px;border-radius:8px;background:var(--mint);color:var(--bg);font-size:14px;font-weight:700;flex:none;min-height:44px}
+.primary:hover{background:var(--button-hover)}
+dialog{color:var(--ink);width:min(515px,94vw);border:1px solid var(--outline);border-radius:18px;background:var(--panel);padding:26px;max-height:90dvh}
+dialog::backdrop{background:#020912D6}
+dialog h2{font-size:23px;outline:none}
+dialog #intro{color:var(--muted);font-size:15px;margin:11px 0 22px}
+dialog ol{padding-inline-start:22px}
+dialog li{overflow-wrap:anywhere;padding-inline-start:6px;margin-bottom:13px;font-size:15px}
+dialog li::marker{color:var(--mint);font-weight:bold}
+dialog form{margin-top:19px;display:flex;justify-content:flex-end}
+@media(max-width:1000px){
+.wrap{padding-inline:26px}.shell{grid-template-columns:222px minmax(0,1fr);gap:30px}
+nav{padding-inline-end:14px}.navBtn{padding-inline:9px;font-size:14px;gap:9px}.group{padding-inline:9px;letter-spacing:.75px}
+.brand{font-size:19px}.actions{gap:6px}.start,.lang{padding-inline:11px}
+.line{align-items:stretch;flex-direction:column}.machine{width:100px}.desc{font-size:16px}
+}
+@media(max-width:835px){.machine{display:none}.brand{font-size:17px}.start{font-size:13px}.guideCaption{display:none}}
+@media(max-width:720px){
+.wrap{padding-inline:20px}.bar{gap:10px;min-height:77px;padding-block:15px}.identity{gap:10px}.brand{font-size:clamp(15px,4vw,19px);letter-spacing:-.4px;line-height:1.27}.mark{width:38px;height:38px;padding:6px;border-radius:11px}
+.motto{font-size:12.5px;line-height:1.5;margin-top:3px}.actions .start,nav{display:none}.lang{font-size:14px;min-width:0;padding:7px 10px;gap:6px}
+.shell{display:block}.mobile{display:block;margin-bottom:24px}.mobileLabel{gap:6px;color:var(--muted);font-size:14px}
+.mobile .start{min-height:40px;padding:5px 0;font-size:14px}
+.sectionPicker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:4px 0 9px}
+.sectionPicker button{font-size:13px;line-height:1.35;font-weight:600;text-wrap:balance;min-height:46px;padding:6px 4px;border:1px solid var(--keyline);border-radius:8px}
+html[lang=ar] .sectionPicker button{line-height:1.65;font-size:14px}
+.sectionPicker button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:var(--bg);font-weight:700}
+select{display:block;width:100%;padding:10px 12px;min-height:48px;background:var(--panel);border:1px solid var(--keyline);border-inline-start:4px solid var(--mint);font-weight:600;border-radius:10px}
+optgroup{color:var(--mint);background:var(--bg)}option{color:var(--ink);background:var(--panel)}
+article{padding-block:12px 22px}.meta{gap:11px}.tag{font-size:13px}.label{letter-spacing:.8px}
+h1{font-size:clamp(31px,8.6vw,42px);margin:12px 0 9px}html[lang=ar] h1{font-size:clamp(28px,7.8vw,37px)}.desc{font-size:16px}
+.note{margin:19px 0 23px;padding:14px;gap:10px;font-size:14px}.note svg{width:18px}.steps li{font-size:15px;gap:12px;padding-bottom:15px}
+.num{width:26px;height:26px;font-size:12px}.steps li:not(:last-child)::before{inset-inline-start:12.5px;top:28px}
+h2{font-size:19px}.introHeading{margin-bottom:13px}.detailsBlock{margin-top:20px}.line{padding:13px;gap:12px}
+dialog{padding:20px}dialog li{font-size:14px;margin-bottom:10px}dialog h2{font-size:21px}dialog #intro{font-size:14px;margin:9px 0 17px}.next{padding:9px 0}.bottom{margin-top:10px}
+}
+@media(max-width:390px){.wrap{padding-inline:15px}.lang{padding:7px 9px}.lang svg{display:none}.identity{gap:8px}.mark{width:34px;height:34px}.meta{gap:8px}.label{font-size:10px}.mobileLabel,.mobile .start{font-size:13px}.file{font-size:.87em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.pictures{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:0 14px 16px}
+.pictures a{display:block;min-width:0;text-decoration:none;color:var(--ink);font-size:13px;line-height:1.5;font-weight:600;border-radius:8px}
+.pictures img{display:block;width:100%;height:auto;aspect-ratio:4/5;border:1px solid var(--outline);border-radius:8px;margin-block-end:6px}
+.pictures a:hover{color:var(--mint)}
+.pictures a:hover img{border-color:var(--mint)}
+.pictures a:focus-visible{outline-offset:3px}
+.pictures a:nth-child(2),.setupHelp{color:var(--mint)}
+.setupHelp{font-weight:600;text-underline-offset:3px}
+#instructions .pictures{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+#instructions #openPictures{min-height:42px;padding:0;font-weight:600;color:var(--mint)}
+#instructions details{border:none;background:none;margin:6px 0 12px}
+#instructions #intro{margin-block-end:4px}
+#instructions #pictureHint{padding:0 0 12px}
+@media(max-width:670px){.pictures{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="identity">
+      <svg viewBox="0 0 32 32" class="mark" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 17V14A12 12 0 0 1 28 14V21Q28 28 20 28H16 M4 13H8V22H5Q2 22 2 19V16Q2 13 4 13 M28 13H24V22H28Q30 22 30 19V16Q30 13 28 13 M12 13V15 M20 13V15 M13 20Q16 23 19 20"/>
+      </svg>
+      <div><div id="brand" class="brand">Salman’s <em>Unpaid</em> IT Department</div><div id="motto" class="motto">Ticket closed. Coffee pending.</div></div>
+    </div>
+    <div class="actions">
+      <button class="start" id="setup"></button>
+      <button class="lang" id="toggle" lang="ar"></button>
+    </div>
+  </div>
+</header>
+<main class="wrap shell">
+  <nav id="navigation"></nav>
+  <article id="page" data-level="view">
+    <div class="mobile">
+      <div class="mobileLabel"><label for="select" id="choose"></label><button class="start" id="setupMobile"></button></div>
+      <div class="sectionPicker" id="sectionPicker" role="group"></div>
+      <select id="select"></select>
+    </div>
+    <div class="hero">
+      <div>
+        <div class="meta"><span class="label" id="label"></span><span class="tag" id="scope"></span></div>
+        <h1 id="title" aria-live="polite"></h1>
+        <p id="description" class="desc"></p>
+      </div>
+      <div class="machine" aria-hidden="true">
+        <svg viewBox="0 0 180 138" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+          <defs><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".8" fill="#48647D"/></pattern></defs>
+          <rect width="180" height="138" fill="url(#dots)" opacity=".62"/>
+          <g stroke="#8DA9BF"><path d="M11 124H170"/><path d="M75 91L72 108H108L104 91" fill="#30465B"/><rect x="61" y="106" width="58" height="5" rx="2.5" fill="#516A81"/>
+            <rect x="25" y="18" width="130" height="78" rx="7" fill="#2C4055"/>
+            <rect x="31" y="24" width="118" height="60" rx="4" fill="#0C1724" stroke="#111E2D"/>
+            <path d="M86 90h8" stroke="currentColor" stroke-width="2.6"/>
+            <path d="M39 115h88l9 8H30z" fill="#344C61"/><path d="M54 119H43m23 0h43m6 0h6M143 123q3-14 14 0" />
+          </g>
+          <g stroke="currentColor" stroke-width="2"><path d="M13 20V8m-6 6h12M158 5v8m-4-4h8m-2 85v10m-5-5h10"/>
+            <g id="screenIcon" transform="translate(67.5 31.5) scale(1.875)"></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="note"><span id="noticeIcon"></span><p><strong id="tipTitle"></strong> <span id="tip"></span></p></div>
+    <section>
+      <div class="introHeading"><h2 id="stepTitle"></h2><span id="hint" class="guideCaption"></span></div>
+      <ol class="steps">
+        <li><span class="num" aria-hidden="true">1</span><p><span id="first"></span> <button id="helpLink" class="inline"></button></p></li>
+        <li><span class="num" aria-hidden="true">2</span><p id="second"></p></li>
+        <li class="thirdStep"><span class="num" aria-hidden="true">3</span><p id="third"></p></li>
+        <li class="driverStep"><span class="num" aria-hidden="true">4</span><p id="review"></p></li>
+        <li class="driverStep"><span class="num" aria-hidden="true">5</span><p id="install"></p></li>
+      </ol>
+    </section>
+    <div class="detailsBlock">
+      <div class="note" style="display:block;margin:13px 0 18px"><b id="invoiceTitle"></b><p id="invoiceTip"></p><a class="setupHelp" href="walkthrough/09-Invoice.png" target="_blank" rel="noopener" id="invoicePic"></a> · <a class="setupHelp" id="startupPic" href="Startup-Help.html" target="_blank" rel="noopener"></a></div>
+      <details id="walkthrough" open>
+        <summary id="walkthroughLabel"></summary>
+        <p id="walkthroughHint"></p>
+        <div class="pictures" id="pictureList"></div>
+      </details>
+      <details id="trouble"><summary id="stuckLabel"></summary><p id="stuck"></p></details>
+      <details id="advanced">
+        <summary id="advancedLabel"></summary>
+        <p id="how"></p>
+        <div class="line">
+          <div class="code" dir="ltr"><span aria-hidden="true">›</span><code id="command" dir="ltr"></code></div>
+          <button class="primary" id="copy" aria-live="polite"></button>
+        </div>
+      </details>
+    </div>
+    <div class="bottom"><span id="count" class="count"></span><button class="next" id="next"></button></div>
+  </article>
+</main>
+<dialog id="instructions" aria-labelledby="dialogTitle">
+  <h2 id="dialogTitle" tabindex="-1" autofocus></h2>
+  <p id="intro"></p>
+  <details id="introWalkthrough" open>
+    <summary id="openPictures"></summary>
+    <p id="pictureHint"></p>
+    <div class="pictures" id="setupPictures"></div>
+  </details>
+  <ol id="steps"></ol>
+  <form method="dialog"><button class="primary" id="close"></button></form>
+</dialog>
+<noscript>This offline guide needs JavaScript. You can also read README.md or README.ar.md in the ZIP. يتطلب هذا الدليل تشغيل جافاسكربت. تقدر تقرأ ملف التعليمات العربي داخل المجلد.</noscript>
+<script type="application/json" id="catalog">{"groups":[{"en":"Check my PC","ar":"فحص الجهاز"},{"en":"New in 1.1","ar":"جديد ١٫١"},{"en":"Space & repairs","ar":"المساحة والإصلاح"},{"en":"Apps & backups","ar":"البرامج والنسخ الاحتياطي"}],"tools":[{"id":"check","group":0,"level":"view","nav":{"en":"My PC specs","ar":"مواصفات جهازي"},"title":{"en":"What’s in my PC?","ar":"وش مواصفات جهازي؟"},"desc":{"en":"See your processor, memory, graphics card, screen refresh rate and free space.","ar":"شوف نوع المعالج وحجم الذاكرة وكرت الشاشة وتردد الشاشة والمساحة الفاضية."},"scope":{"en":"View only","ar":"عرض فقط"},"action":{"en":"Show my specs","ar":"اعرض المواصفات"},"tip":{"en":"New here? Start with this check. It reads your PC details without changing any settings.","ar":"أول مرة تستخدم البرنامج؟ ابدأ بهذا الفحص. يعرض لك معلومات جهازك بدون ما يغيّر أي إعداد."},"after":{"en":"Read the results on screen. If the refresh rate looks low, check each monitor in Settings → System → Display → Advanced display.","ar":"بتظهر المواصفات على الشاشة. إذا التردد أقل من المتوقع، افتح إعدادات ويندوز ثم النظام ثم جهاز العرض ثم العرض المتقدم، واختر شاشتك."},"helpText":{"en":"Open Settings → System → About to check your processor and memory.","ar":"افتح إعدادات ويندوز ثم النظام ثم «حول» لمراجعة المعالج والذاكرة."}},{"id":"ping","group":0,"level":"view","nav":{"en":"High ping or lag","ar":"البنق مرتفع"},"title":{"en":"Why am I lagging?","ar":"ليش البنق مرتفع؟"},"desc":{"en":"Compare the delay to your router with the delay to the internet. The test also checks whether your PC can find the Steam store online.","ar":"قارن التأخير بين جهازك والراوتر بالتأخير على الإنترنت. يفحص البرنامج أيضاً إذا جهازك يقدر يلقى عنوان متجر ستيم."},"scope":{"en":"Uses internet","ar":"يستخدم الإنترنت"},"action":{"en":"Test my connection","ar":"افحص الاتصال"},"tip":{"en":"Run this while the game lags. It checks your connection to Cloudflare, so the number in your game can be different.","ar":"جرّب الفحص وقت التقطيع. الاختبار يقيس الاتصال بخادم كلاودفلير، فممكن يختلف البنق عن اللي تشوفه في اللعبة."},"after":{"en":"Look at the router result first. If it jumps around, try a cable and test again. If only one game lags, check its server region.","ar":"شوف نتيجة الراوتر أولاً. إذا الأرقام تتفاوت كثير، جرّب كيبل الشبكة وأعد الفحص. إذا المشكلة في لعبة وحدة، راجع منطقة السيرفر داخل اللعبة."},"helpText":{"en":"Check you can open a website, then run the test again.","ar":"تأكد أن المواقع تفتح عندك ثم أعد الفحص."}},{"id":"crashes","group":0,"level":"view","nav":{"en":"Crashes & restarts","ar":"تهنيج وإعادة تشغيل"},"title":{"en":"Did a game or PC crash?","ar":"اللعبة علّقت أو الجهاز طفى؟"},"desc":{"en":"See up to seven days of app crashes, frozen programs, display issues and unexpected restarts recorded by Windows.","ar":"شوف الأعطال اللي سجّلها ويندوز خلال آخر سبعة أيام، مثل توقف الألعاب ومشاكل الشاشة وإعادة التشغيل المفاجئة."},"scope":{"en":"View only","ar":"عرض فقط"},"action":{"en":"Show recent crashes","ar":"اعرض الأعطال"},"tip":{"en":"Think of when the problem happened. A restart entry tells you when the PC stopped, but it can have several causes.","ar":"حاول تتذكر متى صارت المشكلة. السجل يوضح وقت إعادة التشغيل، وقد يكون لها أكثر من سبب."},"after":{"en":"Match the time to your crash. If the same game keeps appearing, use the game launcher to verify its files.","ar":"قارن التوقيت بوقت المشكلة. إذا تكرر اسم لعبة، افتح مشغّل اللعبة واختر التحقق من سلامة ملفاتها."},"helpText":{"en":"Look for “View reliability history” in the Windows Start menu.","ar":"ابحث عن «عرض محفوظات الموثوقية» في قائمة ابدأ."}},{"id":"report","group":0,"level":"save","nav":{"en":"Save a PC report","ar":"حفظ تقرير الجهاز"},"title":{"en":"Need to show someone your specs?","ar":"تبي ترسل مواصفات جهازك؟"},"desc":{"en":"Save a text file with your PC parts, Windows version, display drivers and disk details.","ar":"احفظ ملف نصي فيه مواصفات الجهاز وإصدار ويندوز وتعريف كرت الشاشة ومعلومات الأقراص."},"scope":{"en":"Saves a file","ar":"يحفظ ملفاً"},"action":{"en":"Choose where to save","ar":"اختر مكان الحفظ"},"tip":{"en":"The report stays on your PC. Read it before you send it to anyone.","ar":"التقرير يبقى عندك والبرنامج ما يرسله لأحد. راجعه قبل ما تشاركه."},"after":{"en":"Pick a folder you can find again, such as Documents. Open the new text file to check the details.","ar":"اختر مجلد سهل تلقاه مثل «المستندات». افتح الملف النصي الجديد وراجع المعلومات."},"helpText":{"en":"Try saving to a folder you own, such as Documents.","ar":"جرّب الحفظ في مجلد «المستندات» في حسابك."}},{"id":"health","level":"view","group":1,"nav":{"en":"PC health","ar":"صحة الجهاز"},"title":{"en":"How is my PC doing?","ar":"شلون حالة جهازي؟"},"desc":{"en":"Check available memory, free space, Windows restart requests and drive health.","ar":"افحص الذاكرة المتاحة والمساحة وطلبات إعادة التشغيل وحالة الأقراص."},"scope":{"en":"View only","ar":"عرض فقط"},"action":{"en":"Check health","ar":"افحص الجهاز"},"tip":{"en":"This check reads what Windows can report. It leaves your settings alone.","ar":"الفحص يقرأ حالة الجهاز من ويندوز ويخلّي إعداداتك مثل ما هي."},"after":{"en":"Read the advice under each result. Green is OK, yellow needs a check and red needs attention. Grey means unavailable.","ar":"اقرأ النص تحت كل نتيجة. الأخضر جيد والأصفر يحتاج مراجعة والأحمر يحتاج انتباه. الرمادي يعني القراءة غير متاحة."},"helpText":{"en":"If a reading is unavailable, check Task Manager, Windows Storage or Windows Update. Keep a separate backup.","ar":"إذا ما ظهرت قراءة، راجع مدير المهام أو التخزين أو تحديثات ويندوز. احتفظ بنسخة احتياطية منفصلة."}},{"id":"ready","level":"view","group":1,"nav":{"en":"Gaming readiness","ar":"جاهزية اللعب"},"title":{"en":"Ready for a match?","ar":"جاهز للمباراة؟"},"desc":{"en":"Check refresh rate, available RAM, disk space, restarts, power and the apps using the most memory.","ar":"شيّك على تردد الشاشة والذاكرة والمساحة وإعادة التشغيل والطاقة والبرامج الأكثر استخدامًا للذاكرة."},"scope":{"en":"View only","ar":"عرض فقط"},"action":{"en":"Check before playing","ar":"افحص قبل اللعب"},"tip":{"en":"Run this with your usual apps open. Nothing closes or changes automatically.","ar":"خلّ برامجك المعتادة مفتوحة. ما راح نسكّر أي برنامج أو نغيّر إعداداتك."},"after":{"en":"Read the hints. Check the active monitor in Advanced display. The suggested levels are general reminders, and every game is different.","ar":"اقرأ الملاحظات وتأكد من شاشة اللعب في العرض المتقدم. الأرقام إرشادية ومتطلبات كل لعبة تختلف."},"helpText":{"en":"For a laptop or multiple monitors, confirm which display is active. Run the check again after changes.","ar":"إذا عندك لابتوب أو أكثر من شاشة تأكد من الشاشة المستخدمة وكرّر الفحص بعد التغيير."}},{"id":"live","level":"view","group":1,"nav":{"en":"Live ping monitor","ar":"مراقبة البنق"},"title":{"en":"When does my ping spike?","ar":"متى يرتفع البنق؟"},"desc":{"en":"Watch separate graphs for your router and Cloudflare while you play.","ar":"راقب رسمين للراوتر والإنترنت عن طريق كلاودفلير وأنت تلعب."},"scope":{"en":"Network test","ar":"فحص اتصال"},"action":{"en":"Open monitor","ar":"افتح المراقبة"},"tip":{"en":"Select 5, 10, 15 or 30 minutes. Start sends pings to your router when available and to 1.1.1.1.","ar":"اختر ٥ أو ١٠ أو ١٥ أو ٣٠ دقيقة. عند الضغط على ابدأ نفحص الراوتر إذا كان متاحًا ونتصل بالعنوان 1.1.1.1."},"after":{"en":"Click Start. Taller bars mean more delay. Red means no reply. Use Stop, then Close to see your summary, or let the timer finish.","ar":"اضغط ابدأ. العمود الأطول يعني تأخير أكثر والأحمر يعني ما وصل رد. اضغط إيقاف ثم إغلاق للملخص أو انتظر انتهاء المدة."},"helpText":{"en":"If both graphs jump together, try Ethernet. If only your game lags, check the server region. Some networks block ping.","ar":"إذا ارتفع الرسمان مع بعض جرّب الكيبل. إذا التأخير في اللعبة بس راجع منطقة السيرفر. بعض الشبكات تحجب البنق."}},{"id":"changes","level":"save","group":1,"nav":{"en":"What changed?","ar":"وش تغيّر؟"},"title":{"en":"What changed on my PC?","ar":"وش تغيّر في جهازي؟"},"desc":{"en":"Compare Windows, desktop apps, drivers and installed fixes with a snapshot you save on this PC.","ar":"قارن إصدارات ويندوز وبرامج سطح المكتب والتعريفات والتحديثات مع لقطة محفوظة على جهازك."},"scope":{"en":"Local snapshot","ar":"لقطة محلية"},"action":{"en":"Save or compare","ar":"احفظ أو قارن"},"tip":{"en":"First time? Choose Yes to save a list of names and versions on this PC. It is a reference list, not a backup.","ar":"أول مرة؟ اختر نعم لحفظ قائمة بالأسماء والإصدارات على جهازك. هذي قائمة للمقارنة فقط، احتفظ بنسخة احتياطية مستقلة."},"after":{"en":"Next time, press the same button to see the differences. Choose Save new snapshot only to use today as the new starting point.","ar":"المرّة الجاية اضغط نفس الزر عشان تشوف الفرق. اختر احفظ لقطة جديدة إذا تبي المقارنة تبدأ من اليوم."},"helpText":{"en":"Your first snapshot needs to come before the change. Some apps and updates may be missing from Windows lists.","ar":"احفظ اللقطة قبل التغيير. بعض البرامج والتحديثات ممكن ما تظهر في قوائم ويندوز."}},{"id":"share","level":"view","group":1,"nav":{"en":"Send this to Salman","ar":"أرسلها لسلمان"},"title":{"en":"What should I send Salman?","ar":"وش أرسل لسلمان؟"},"desc":{"en":"Make a short preview with Windows, CPU, graphics, memory, refresh rate and free space. Nothing is sent automatically.","ar":"جهّز ملخص لويندوز والمعالج وكرت الشاشة والذاكرة والتردد والمساحة. ما نرسل أي شي تلقائيًا."},"scope":{"en":"Local preview","ar":"معاينة محلية"},"action":{"en":"Preview report","ar":"اعرض التقرير"},"tip":{"en":"The preview leaves out file lists, usernames, serial numbers and addresses. Check the text before sharing.","ar":"المعاينة تستثني قوائم الملفات وأسماء المستخدمين والأرقام التسلسلية والعناوين. راجع النص قبل المشاركة."},"after":{"en":"Click Copy report. Paste it into your own chat, fill in the two prompts and choose who gets it. Save report keeps a text copy.","ar":"اضغط انسخ التقرير والصقه في محادثتك. جاوب على السؤالين وتأكد من المستلم قبل الإرسال. احفظ التقرير يحفظ نسخة نصية."},"helpText":{"en":"If the clipboard is busy, select the text and press Ctrl+C. You can also save a copy and open it in Notepad.","ar":"إذا الحافظة مشغولة حدّد النص واضغط Ctrl+C أو احفظ نسخة وافتحها بالمفكرة."}},{"id":"clean","group":2,"level":"care","nav":{"en":"Free up space","ar":"تفريغ مساحة"},"title":{"en":"Running out of space?","ar":"المساحة قربت تخلص؟"},"desc":{"en":"Open the Windows cleanup tool. You choose which types of files to remove.","ar":"افتح أداة تنظيف القرص في ويندوز واختر بنفسك أنواع الملفات اللي تبي تحذفها."},"scope":{"en":"Can delete files","ar":"قد يحذف ملفات"},"action":{"en":"Review cleanup options","ar":"راجع خيارات التنظيف"},"tip":{"en":"Windows may tick boxes for you. Clear the Recycle Bin checkbox if you might need anything in it. If unsure, choose Cancel.","ar":"ويندوز ممكن يحدد بعض الخيارات تلقائياً. شِل علامة الصح عن سلة المحذوفات إذا ممكن تحتاج شي منها. إذا مو متأكد، اختر «إلغاء»."},"after":{"en":"Review every checked box before confirming deletion in Windows. You can cancel the cleanup and keep all your files.","ar":"راجع كل خيار عليه علامة صح قبل تأكيد الحذف في ويندوز. تقدر تلغي التنظيف وتحتفظ بكل الملفات."},"helpText":{"en":"Open Settings → System → Storage to review the cleanup options.","ar":"افتح إعدادات ويندوز ثم النظام ثم التخزين وراجع خيارات التنظيف."}},{"id":"storage","group":2,"level":"view","nav":{"en":"Find big files","ar":"أكبر الملفات"},"title":{"en":"What’s taking up space?","ar":"وش اللي ماخذ المساحة؟"},"desc":{"en":"Choose one folder to see its biggest files, subfolders and any Steam game folders inside it.","ar":"اختر مجلد وشوف أكبر الملفات والمجلدات وألعاب ستيم الموجودة داخله."},"scope":{"en":"View only","ar":"عرض فقط"},"action":{"en":"Choose a folder","ar":"اختر مجلد للفحص"},"tip":{"en":"Try Downloads or your Steam library first. The scan leaves files where they are. It skips links and files stored only online.","ar":"ابدأ بمجلد التنزيلات أو مكتبة ستيم. الفحص ما يحذف شي ويتخطى الروابط والملفات الموجودة على السحابة فقط."},"after":{"en":"Look at the largest items first. To remove a Steam game, uninstall it through Steam so its files are handled correctly.","ar":"شوف أكبر الملفات أولاً. إذا قررت تحذف لعبة من ستيم، احذفها من داخل ستيم عشان ما تحذف ملفات ثانية بالغلط."},"helpText":{"en":"Try a smaller folder on this PC that you can open yourself.","ar":"جرّب مجلد أصغر على جهازك وتأكد أنك تقدر تفتحه."}},{"id":"startup","group":2,"level":"view","nav":{"en":"Apps at startup","ar":"برامج تفتح تلقائياً"},"title":{"en":"Too many apps at startup?","ar":"برامج كثيرة تفتح مع ويندوز؟"},"desc":{"en":"See programs that may open when you sign in. You can open Windows Settings to turn individual apps off.","ar":"شوف البرامج اللي ممكن تفتح أول ما تسجّل الدخول. تقدر توقف تشغيل أي برنامج تلقائياً من إعدادات ويندوز."},"scope":{"en":"You choose","ar":"أنت تختار"},"action":{"en":"Show startup apps","ar":"اعرض البرامج"},"tip":{"en":"Leave security tools and unfamiliar items alone. Changing a startup switch only affects future sign-ins.","ar":"خلّ برامج الحماية وأي برنامج ما تعرفه مثل ما هو. التغيير يأثر على تسجيل الدخول الجاي."},"after":{"en":"If you want to check the list first, choose No when asked to open Settings. In Startup Apps, turn off only apps you recognize.","ar":"إذا تبي تشوف القائمة أولاً، اختر «لا» عند سؤال فتح الإعدادات. في تطبيقات بدء التشغيل، أوقف بس البرامج اللي تعرفها وما تحتاجها وقت الدخول."},"helpText":{"en":"Open Settings → Apps → Startup to review the switches yourself.","ar":"افتح إعدادات ويندوز ثم التطبيقات ثم بدء التشغيل لمراجعة الخيارات."}},{"id":"repair","group":2,"level":"care","nav":{"en":"Repair Windows","ar":"إصلاح ويندوز"},"title":{"en":"Is Windows itself acting up?","ar":"ويندوز نفسه فيه مشكلة؟"},"desc":{"en":"Windows can check and repair damaged system files. You will see a confirmation and a request for administrator permission.","ar":"يقدر ويندوز يفحص ملفات النظام ويصلح التالف منها. بيطلب البرنامج تأكيدك ثم موافقة المسؤول."},"scope":{"en":"Changes system files","ar":"يعدّل ملفات النظام"},"action":{"en":"Review repair steps","ar":"راجع خطوات الإصلاح"},"tip":{"en":"Save your work, finish updates and restart first. If only one game crashes, check its game files first. Repair may use the internet.","ar":"احفظ شغلك وكمّل التحديثات وأعد تشغيل الجهاز أولاً. إذا المشكلة في لعبة وحدة، افحص ملفاتها أولاً. الإصلاح ممكن يحتاج الإنترنت."},"after":{"en":"If you approve, keep the repair window open. Read the last message before pressing a key. Restart if Windows repaired files.","ar":"إذا وافقت، خلّ نافذة الإصلاح مفتوحة. اقرأ آخر رسالة قبل ما تضغط أي زر. أعد التشغيل إذا ويندوز صلّح ملفات."},"helpText":{"en":"Read the last Windows message before retrying. If you are unsure, stop and ask for help.","ar":"راجع آخر رسالة من ويندوز قبل إعادة المحاولة. إذا مو متأكد، توقّف واطلب المساعدة."}},{"id":"apps","group":3,"level":"care","nav":{"en":"Install gaming apps","ar":"تثبيت برامج الألعاب"},"title":{"en":"Setting up a gaming PC?","ar":"تجهّز جهازك للألعاب؟"},"desc":{"en":"Choose Steam, Discord, OBS Studio or 7-Zip. The NVIDIA option opens its official download page.","ar":"اختر البرامج اللي تحتاجها مثل ستيم وديسكورد وOBS Studio و7-Zip. خيار NVIDIA يفتح صفحة التحميل الرسمية."},"scope":{"en":"Installs with approval","ar":"التثبيت بموافقتك"},"action":{"en":"Choose apps","ar":"اختر البرامج"},"tip":{"en":"Select only the apps you want. Review your choices before confirming installation.","ar":"ما فيه أي برنامج محدد مسبقاً. حط علامة صح على اللي تحتاجه وراجع القائمة قبل الموافقة."},"after":{"en":"Choose “Review selection” and check the names. After you approve, follow the installer prompts. Download the NVIDIA App manually if you chose it.","ar":"اضغط «راجع اختياراتك» وتأكد من الأسماء. إذا وافقت، اتبع تعليمات التثبيت. إذا اخترت تطبيق NVIDIA، حمّله بنفسك من الصفحة اللي تفتح."},"helpText":{"en":"Check your internet connection and update App Installer in Microsoft Store.","ar":"تأكد من اتصال الإنترنت وحدّث تطبيق App Installer من متجر مايكروسوفت."}},{"id":"drivers","group":3,"level":"care","nav":{"en":"Driver manager","ar":"إدارة التعريفات"},"title":{"en":"Check and update drivers","ar":"فحص التعريفات وتحديثها"},"desc":{"en":"Check audio, graphics, Wi-Fi and other devices. See installed versions, missing drivers and updates offered by Windows.","ar":"افحص تعريفات الصوت وكرت الشاشة والواي فاي وباقي الأجهزة. شوف الإصدارات المثبّتة والتعريفات الناقصة والتحديثات المتاحة من ويندوز."},"scope":{"en":"Install with approval","ar":"التثبيت بموافقتك"},"action":{"en":"Scan drivers","ar":"افحص التعريفات"},"tip":{"en":"Scanning installs nothing. Before updating, save your work, plug in your laptop and leave several GB free for a driver backup.","ar":"الفحص ما يثبّت أي شي. قبل التحديث احفظ شغلك ووصل اللابتوب بالشاحن وخلّ عدة جيجابايت فاضية لنسخة التعريفات."},"after":{"en":"Open My devices and search for “audio” to see your sound drivers. Needs attention lists problems. Code 28 means a driver is missing.","ar":"افتح «أجهزتي» وابحث عن «صوت» عشان تشوف تعريفات الصوت. في «تحتاج انتباهك» بتلقى المشاكل. رمز 28 يعني أن التعريف ناقص."},"helpText":{"en":"If the scan fails, check your connection and scan again. If a driver is missing, check your device maker’s support page. Firmware and items marked Manual stay out of Update All. If backup fails, check free space.","ar":"إذا تعذّر الفحص، تأكد من الاتصال وأعد الفحص. للتعريفات الناقصة راجع صفحة الدعم لشركة جهازك. «تحديث الكل» يستثني البرامج الثابتة والتحديثات اليدوية. إذا فشل النسخ تأكد من المساحة الفاضية."},"review":{"en":"Under Updates, choose Update All if available. Approve the Windows prompt to review the list. Untick any driver you want to skip.","ar":"افتح «التحديثات» واضغط «تحديث الكل» إذا ظهر لك. وافق على طلب ويندوز عشان تراجع القائمة. شِل علامة الصح عن أي تعريف ما تبيه."},"install":{"en":"Choose Back up & install. The app checks a backup of third-party driver packages first. Keep the backup folder and restart if prompted.","ar":"اضغط «نسخ احتياطي وتثبيت». البرنامج يتحقق أولاً من نسخة حزم التعريفات الخارجية. احتفظ بمجلد النسخة وأعد التشغيل إذا طلب منك."}},{"id":"driverbackup","group":3,"level":"save","nav":{"en":"Back up drivers","ar":"نسخ التعريفات"},"title":{"en":"Reinstalling Windows soon?","ar":"ناوي تفرمت الجهاز؟"},"desc":{"en":"Save a copy of the drivers supplied by hardware makers. This needs administrator approval.","ar":"احفظ نسخة من تعريفات الشركات المصنّعة للقطع. ويندوز بيطلب موافقة المسؤول."},"scope":{"en":"Needs permission","ar":"يتطلب موافقة المسؤول"},"action":{"en":"Choose backup location","ar":"اختر مكان النسخة"},"tip":{"en":"Pick a different drive with free space. This copies drivers only. Back up your personal files, apps and settings separately.","ar":"اختر قرص ثاني فيه مساحة كافية. هذه نسخة للتعريفات فقط. احفظ ملفاتك وبرامجك وإعداداتك بشكل منفصل."},"after":{"en":"Confirm the location and wait for the file count. Check the new folder for .inf files. A folder ending in .partial is incomplete.","ar":"تأكد من المكان وانتظر ظهور عدد الملفات. تأكد أن المجلد الجديد فيه ملفات بامتداد ‎.inf‎. إذا اسمه ينتهي بـ ‎.partial‎ فالنسخة ناقصة."},"helpText":{"en":"Check the available space and permissions. Keep the original files until you have a complete copy.","ar":"راجع المساحة والصلاحيات. احتفظ بالأصل إلى أن تتأكد أن النسخة كاملة."}},{"id":"saves","group":3,"level":"save","nav":{"en":"Back up game saves","ar":"حفظ تقدّم الألعاب"},"title":{"en":"Want to keep your game progress?","ar":"تبي تحفظ تقدّمك في اللعبة؟"},"desc":{"en":"Choose the folder with your game saves. The app copies it to a new location and checks every file against the original.","ar":"اختر المجلد اللي فيه تخزينات اللعبة. البرنامج ينسخ الملفات لمكان جديد ويتأكد أن كل ملف يطابق الأصل."},"scope":{"en":"Copies files","ar":"ينسخ الملفات"},"action":{"en":"Choose game saves","ar":"اختر مجلد التخزينات"},"tip":{"en":"Close the game and wait for cloud sync. Find its actual save folder first. This tool only backs up the folder you pick.","ar":"سكّر اللعبة وانتظر لين تخلص المزامنة. تأكد وين اللعبة تحفظ تقدّمك، لأن البرنامج ينسخ المجلد اللي تختاره فقط."},"after":{"en":"Choose the save folder first, then a folder on another drive. Review both locations, confirm and check the copied files before formatting.","ar":"اختر مجلد التخزينات أولاً ثم مكان النسخة على قرص ثاني. راجع المكانين ووافق وتأكد من الملفات المنسوخة قبل الفورمات."},"helpText":{"en":"Check the game is closed and use a different drive. Keep the original. A .partial folder is incomplete.","ar":"تأكد أن اللعبة مقفلة واختر قرص ثاني. لا تحذف الأصل. أي مجلد ينتهي بـ ‎.partial‎ نسخة ناقصة."}}]}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), {groups,tools}=JSON.parse($('catalog').textContent);
+let lang='en',idx=0,reset=0;
+const toolIcons=[0,1,2,3,18,19,20,21,22,4,5,6,7,8,9,10,11];
+const lastToolByGroup=groups.map((_,group)=>tools.findIndex(tool=>tool.group===group));
+const tr=(en,ar)=>lang==='en'?en:ar;
+const paths=[
+'M3 4h18v12H3zM9 20h6m-3-4v4 M6 10h2l2-3 3 6 2-3h3',
+'M2 12h5l3-8 4 16 3-8h5',
+'M12 3 2 20h20L12 3zm0 6v5m0 3v.1',
+'M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h6',
+'M9 11 18 2l4 4-9 9m-4-4c-5 0-6 6-7 8 5 2 10 2 11-4l-4-4zm-2 5-2 4',
+'M2 7h8l2 2h10v11H2V4h7l2 3M6 14h9m-9 3h5',
+'M12 3v9m-6-6a9 9 0 1 0 12 0',
+'M14 5a5 5 0 0 0-5 6L2 18l4 4 7-7a6 6 0 0 0 8-7l-4 4-4-4 4-4z',
+'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zm14 0v7m-3-3.5h7',
+'M4 10a8 8 0 0 1 14-4l2 2m0-5v5h-5m5 6a8 8 0 0 1-14 4l-2-2m0 5v-5h5',
+'M3 13l2-9h14l2 9v7H3zM3 13h18m-14 3.5v.2m5-.2v.2',
+'M12 2 3 6v6c0 5 6 9 9 10 3-1 9-5 9-10V6l-9-4zM8 12l3 3 5-6',
+'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M3 12h18M12 3q-9 9 0 18 9-9 0-18',
+'M9 9h12v12H9zM5 16H3V3h13v2',
+'M4 12h16m-6-6 6 6-6 6',
+'M12 6c-2-2-7-2-10-1v14c3-1 8-1 10 1 2-2 7-2 10-1V5c-3-1-8-1-10 1zm0 0v14',
+'M4 5l6 6-6 6m8 0h8',
+'M4 13l5 5L20 6',
+'M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 5 2 10 8 16 6-6 12-11 8-16z M3 12h5l2-3 4 6 2-3h5',
+'M8 6h8q3 0 4 4l2 8q-1 4-6-2H8q-5 6-6 2l2-8q1-4 4-4z M6 11h4m-2-2v4m7-2h.1m2-2h.1',
+'M3 19V4m0 15h18M6 15l3-4 3 2 4-8 4 3',
+'M3 12a9 9 0 1 0 3-6L3 9V4m0 5h5m4-2v5l4 2',
+'M3 3l18 9-18 9 3-9-3-9z M6 12h14'
+];
+function icon(i,n=18){return '<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'}
+function copyLabel(){ $('copy').innerHTML=icon(13)+tr('Copy command','نسخ الأمر') }
+function draw(){
+  const a=tools[idx], next=tools[(idx+1)%tools.length],care=a.level==='care';
+  $('select').value=a.id;
+  lastToolByGroup[a.group]=idx;
+  Array.from($('sectionPicker').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===a.group)));
+  document.querySelectorAll('.navBtn').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)));
+  $('page').setAttribute('data-level',a.level);
+  $('screenIcon').innerHTML='<path d="'+paths[toolIcons[idx]]+'" stroke-width="1.65"/>';
+  $('title').textContent=a.title[lang];
+  $('description').textContent=a.desc[lang];
+  $('scope').innerHTML=icon(care?2:a.level==='save'?3:17,16)+a.scope[lang];
+  $('label').textContent=tr('Windows 11 guide','دليل ويندوز 11');
+  $('noticeIcon').innerHTML=icon(care?2:11,20);
+  $('tipTitle').textContent=care?tr('Read this first','انتبه قبل تبدأ'):tr('Before you start','قبل ما تبدأ');
+  $('tip').textContent=a.tip[lang];
+  $('stepTitle').textContent=tr('Steps in the Windows app','الخطوات داخل البرنامج');
+  $('hint').textContent=tr('No typing needed','ما تحتاج تكتب أي أمر');
+  const file='<bdi class="file" dir="ltr">START-HERE.cmd</bdi>';
+  $('first').innerHTML=tr('Double-click '+file+' in the extracted folder.','افتح المجلد بعد فك الضغط واضغط مرتين على '+file+'، ثم اختر <b>العربية</b>.');
+  $('helpLink').textContent=tr('Need help opening it?','كيف أفتح البرنامج؟');
+  $('second').innerHTML=tr('Choose <b>'+a.nav.en+'</b>, then click <b>'+a.action.en+'</b>.','اختر <b>«'+a.nav.ar+'»</b> ثم اضغط <b>«'+a.action.ar+'»</b>.');
+  $('third').textContent=a.after[lang];
+  $('page').setAttribute('data-guide',a.id==='drivers'?'drivers':'standard');
+  $('review').textContent=a.review?a.review[lang]:'';
+  $('install').textContent=a.install?a.install[lang]:'';
+  $('stuckLabel').innerHTML=icon(7,17)+tr('What if it doesn’t work?','ما ضبطت معك؟');
+  $('stuck').textContent=a.helpText[lang];
+  $('advancedLabel').innerHTML=icon(16,17)+tr('Terminal command (optional)','أمر الطرفية (اختياري)');
+  $('how').innerHTML=tr('This guide only copies commands. To run this task, open Windows Terminal in the extracted folder, paste the command and press Enter.','الدليل ينسخ الأمر فقط. للتشغيل، افتح <bdi dir="ltr">Windows Terminal</bdi> من داخل المجلد بعد فك الضغط، والصق الأمر واضغط <bdi dir="ltr">Enter</bdi>.');
+  $('command').textContent='.\\START-HERE.cmd '+a.id+tr('',' ar');
+  $('trouble').open=false;
+  $('advanced').open=false;
+  $('count').textContent=tr('Tool '+(idx+1)+' of '+tools.length,'الأداة '+(idx+1)+' من '+tools.length);
+  $('next').innerHTML='<span>'+tr('Next · '+next.nav.en,'التالي · '+next.nav.ar)+'</span>'+icon(14);
+  clearTimeout(reset);copyLabel();
+}
+// The walkthrough pictures live beside this offline guide in the walkthrough folder.
+const walkthroughFiles=["01-GitHub.png","Windows-ZIP-Help.png","02-Windows.png","03-First-Check.png","04-Tools.png","05-Readiness.png","06-Live-Ping.png","07-Changes.png","08-Share.png","09-Invoice.png"];
+function renderPictures(){
+  const captions=tr(...[["Download from GitHub","Unblock the ZIP if needed","Extract and open","Your first PC check","Explore all 17 tools","PC health and gaming","Live ping monitor","What changed?","Send this to Salman","Invoice and coffee"],["التحميل من جيت هب","إلغاء الحظر عند الحاجة","فكّ الضغط وتشغيل البرنامج","أول فحص للجهاز","دليل الأدوات الـ١٧","صحة الجهاز وجاهزية اللعب","مراقبة البنق","وش تغيّر؟","أرسلها لسلمان","الفاتورة والقهوة"]]);
+  const descriptions=tr(...[["Open Sal-cmd on GitHub, choose the project and check the version under Releases before downloading the Windows ZIP.","Only for a reviewed, trusted ZIP where allowed. Right-click it, select Properties, General, Unblock if shown, Apply and OK.","Choose Extract All and then Extract. Open the new folder and double-click START-HERE.cmd.","Choose My PC specs, then Show my specs. Click العربية for Arabic.","Use Picture guide in the top bar. Select a tool for instructions or open the guide in docs.","Select PC health and Check health. Choose Gaming readiness and Check before playing. Read the advice under each colored card.","Open monitor, select a duration and press Start. Compare router and internet graphs. Stop and Close to read the summary.","Choose Save or compare. Say Yes to save the first snapshot, then run it again later to review the differences.","Preview report, check the text, then copy or save it. Paste into your chat and choose the recipient yourself.","After a check select Invoice, pick a star and click I owe you a coffee. Save invoice writes a PNG into a folder you choose."],["افتح حساب Sal-cmd في جيت هب، اختر المشروع وتأكد من رقم الإصدار قبل تحميل ملف ويندوز.","بعد مراجعة الملف والثقة فيه وإذا سياسة جهازك تسمح، افتح خصائص ثم عام. حدّد إلغاء الحظر إذا ظهر ثم تطبيق وموافق.","اضغط استخراج الكل ثم استخراج. افتح المجلد الجديد واضغط مرتين على START-HERE.cmd.","اختر العربية ثم مواصفات جهازي واضغط اعرض المواصفات.","افتح الشرح بالصور من أعلى البرنامج واختر أي أداة لقراءة الخطوات، أو افتح الدليل من مجلد docs.","افتح صحة الجهاز واضغط افحص الجهاز، ثم اختر جاهزية اللعب واضغط افحص قبل اللعب. اقرأ النص تحت كل نتيجة.","افتح المراقبة وحدد المدة ثم اضغط ابدأ. قارن الرسمين واضغط إيقاف ثم إغلاق لعرض الملخص.","اضغط احفظ أو قارن ثم نعم لحفظ اللقطة الأولى. كرر الفحص بعد التغيير لمراجعة الفرق.","اعرض التقرير وراجع النص. انسخه والصقه في محادثتك واختر المستلم بنفسك أو احفظ نسخة.","بعد الفحص افتح الفاتورة واختر نجمة ثم اضغط قهوتك عليّ. احفظ الفاتورة كصورة في مجلد تختاره."]]);
+  const label=tr('Picture walkthrough','الشرح بالصور');
+  const hint=tr('Select a picture to open it full size in a new tab. The PC results are examples.','اضغط على أي صورة لفتحها بالحجم الكامل في علامة تبويب جديدة. نتائج الجهاز مجرد مثال.');
+  const gallery=walkthroughFiles.map((name,i)=>
+    '<a href="walkthrough/'+name+'" target="_blank" rel="noopener"><img width="1800" height="2250" src="walkthrough/'+name+'" alt="'+descriptions[i]+'">'+captions[i]+'</a>'
+  ).join('');
+  $('walkthroughLabel').innerHTML=icon(15,17)+label;
+  $('openPictures').textContent=label;
+  $('walkthroughHint').textContent=$('pictureHint').textContent=hint;
+  $('pictureList').innerHTML=$('setupPictures').innerHTML=gallery;
+}
+function render(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=tr('ltr','rtl');
+  document.title='Mint · v1.1 · '+tr('Salman’s Unpaid IT Department • Windows 11 guide','قسم سلمان للدعم الفني بدون راتب • دليل ويندوز 11');
+  $('brand').innerHTML=tr('Salman’s <em>Unpaid</em> IT Department','قسم سلمان للدعم الفني <em>بدون راتب</em>');
+  $('motto').textContent=tr('Ticket closed. Coffee pending.','أغلقنا الطلب. القهوة للحين بذمّتك.');
+  $('toggle').setAttribute('lang',tr('ar','en'));
+  $('toggle').setAttribute('dir',tr('rtl','ltr'));
+  $('toggle').innerHTML=icon(12)+tr('العربية','English');
+  $('setup').innerHTML=$('setupMobile').innerHTML=icon(15)+tr('First time?','أول مرة؟');
+  $('choose').textContent=tr('What do you need?','وش تحتاج؟');
+  $('navigation').setAttribute('aria-label',$('choose').textContent);
+  $('sectionPicker').setAttribute('aria-label',tr('Tool groups','أقسام الأدوات'));
+  $('navigation').replaceChildren();$('select').replaceChildren();$('sectionPicker').replaceChildren();
+  groups.forEach((g,j)=>{
+    const heading=document.createElement('h2');heading.className='group';heading.textContent=g[lang];$('navigation').append(heading);
+    const tab=document.createElement('button');tab.type='button';tab.textContent=g[lang];
+    tab.setAttribute('aria-controls','select');
+    tab.onclick=()=>{idx=lastToolByGroup[j];draw()};
+    $('sectionPicker').append(tab);
+    const options=document.createElement('optgroup');options.label=g[lang];$('select').append(options);
+    tools.forEach((a,i)=>{
+      if(a.group!==j)return;
+      const b=document.createElement('button');b.className='navBtn';b.innerHTML=icon(toolIcons[i],19);b.append(a.nav[lang]);b.onclick=()=>{idx=i;draw()};
+      $('navigation').append(b);
+      options.append(new Option(a.nav[lang],a.id));
+    });
+  });
+  $('invoiceTitle').textContent=tr('Your invoice · 0 QAR','فاتورتك · ٠ ريال');
+  $('invoiceTip').textContent=tr('After a check, select Invoice at the top of the app. Choose a star for a reply. I owe you a coffee closes the ticket. Use Save invoice to keep a picture before running the next tool. Nothing is charged or sent.','بعد الفحص اضغط الفاتورة أعلى البرنامج وقيّم الخدمة بالنجوم. اضغط قهوتك عليّ لإغلاق الطلب، ثم احفظ الفاتورة كصورة قبل تشغيل أداة ثانية. ما نسحب فلوس أو نرسل أي شي.');
+  $('invoicePic').textContent=tr('See the invoice steps','شوف خطوات الفاتورة');
+  $('startupPic').textContent=tr('App won’t open?','البرنامج ما فتح؟');
+  renderPictures();
+  $('dialogTitle').textContent=tr('Open the app for the first time','كيف تفتح البرنامج أول مرة؟');
+  $('intro').textContent=tr('This page is a guide. To check your PC, use the full ZIP on a Windows 11 computer. No commands needed.','هذه الصفحة دليل فقط. تحتاج الملف المضغوط الكامل على جهاز ويندوز 11. ما تحتاج تكتب أي أمر.');
+  $('steps').replaceChildren();
+  for(const html of tr([
+    '<b>If PowerShell says <bdi dir="ltr">HelpDesk.ps1</bdi> is not digitally signed</b>, review the files and source. Only if you trust the ZIP and your device permits it, right-click the original ZIP in Downloads and open <b>Properties → General</b>. If <b>Unblock</b> appears, tick it, then choose <b>Apply → OK</b>. <a class="setupHelp" href="walkthrough/Windows-ZIP-Help.png" target="_blank" rel="noopener">See the picture</a>.',
+    'In Downloads, right-click your ZIP (the preview name may differ), for example <bdi dir="ltr">Salmans-Unpaid-IT-Department-Mint-v1.1.zip</bdi>, and choose <b>Extract All</b>. Choose a <b>new folder</b> if you extracted it earlier, then click <b>Extract</b>.',
+    'Open the extracted folder. Keep the files together. Review the scripts and README. If Windows blocks the app, check its source and follow your device policy.',
+    'Double-click <bdi dir="ltr">START-HERE.cmd</bdi>. Windows may show it as <bdi dir="ltr">START-HERE</bdi>. Leave the black window open while the app runs.',
+    'Choose <b>My PC specs</b>, then <b>Show my specs</b>. This first check only displays information. Choose <b lang="ar" dir="rtl">العربية</b> for Arabic.'
+  ],[
+    '<b>إذا ظهرت رسالة إن ملف <bdi dir="ltr">HelpDesk.ps1</bdi> غير موقّع رقميًا</b>، راجع الملفات ومصدرها أولًا. إذا تثق بالملف وسياسة جهازك تسمح، اضغط بالزر الأيمن على ملف <bdi dir="ltr">ZIP</bdi> الأصلي في «التنزيلات» واختر <b>خصائص</b> ثم <b>عام</b>. إذا ظهر <b>إلغاء الحظر</b> (<bdi dir="ltr">Unblock</bdi>)، حدّده واضغط <b>تطبيق</b> ثم <b>موافق</b>. <a class="setupHelp" href="walkthrough/Windows-ZIP-Help.png" target="_blank" rel="noopener">شوف الخطوة بالصور</a>.',
+    'في «التنزيلات»، اضغط بالزر الأيمن على الملف المضغوط (ممكن يختلف اسم النسخة التجريبية) مثل <bdi dir="ltr">Salmans-Unpaid-IT-Department-Mint-v1.1.zip</bdi> واختر <b>استخراج الكل</b> (<bdi dir="ltr">Extract All</bdi>). إذا سبق وفكّيت الضغط، اختر <b>مجلد جديد</b>، ثم اضغط <b>استخراج</b>.',
+    'افتح المجلد الجديد وخلّ الملفات مع بعض. راجع السكربتات وملف <bdi dir="ltr">README.ar.md</bdi>. إذا منع ويندوز التشغيل، تأكد من المصدر والتزم بسياسة جهازك.',
+    'اضغط مرتين على <bdi dir="ltr">START-HERE.cmd</bdi>. ممكن يظهر لك باسم <bdi dir="ltr">START-HERE</bdi> فقط. خلّ النافذة السوداء مفتوحة طول ما تستخدم البرنامج.',
+    'اضغط <b>العربية</b> أعلى الشاشة ثم اختر <b>«مواصفات جهازي»</b> واضغط <b>«اعرض المواصفات»</b>. الفحص يعرض معلوماتك بدون ما يغيّر شي.'
+  ])){const li=document.createElement('li');li.innerHTML=html;$('steps').append(li)}
+  $('close').textContent=tr('Got it','تمام');
+  draw();
+}
+$('select').onchange=()=>{idx=tools.findIndex(x=>x.id===$('select').value);draw()};
+$('next').onclick=()=>{idx=(idx+1)%tools.length;draw();scrollTo(0,0)};
+$('toggle').onclick=()=>{lang=tr('ar','en');render()};
+$('setup').onclick=$('setupMobile').onclick=$('helpLink').onclick=()=>{$('instructions').showModal();$('instructions').scrollTop=0};
+$('copy').onclick=async()=>{
+ const str=$('command').textContent;
+ let ok=false;
+ try{await navigator.clipboard.writeText(str);ok=true}catch{
+   const sel=getSelection(),range=document.createRange();range.selectNodeContents($('command'));sel.removeAllRanges();sel.addRange(range);
+   try{ok=document.execCommand('copy')}catch{}
+   if(ok)sel.removeAllRanges()
+ }
+ if(str!==$('command').textContent)return;
+ $('copy').innerHTML=ok?icon(17)+tr('Copied','تم النسخ'):tr('Select and copy','حدّد الأمر وانسخه');
+ clearTimeout(reset);reset=setTimeout(copyLabel,2400)
+};
+render();
+</script>
+</body>
+</html>

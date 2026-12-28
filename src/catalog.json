@@ -5,6 +5,10 @@
       "ar": "فحص الجهاز"
     },
     {
+      "en": "New in 1.1",
+      "ar": "جديد ١٫١"
+    },
+    {
       "en": "Space & repairs",
       "ar": "المساحة والإصلاح"
     },
@@ -163,8 +167,193 @@
       }
     },
     {
-      "id": "clean",
+      "id": "health",
+      "level": "view",
       "group": 1,
+      "nav": {
+        "en": "PC health",
+        "ar": "صحة الجهاز"
+      },
+      "title": {
+        "en": "How is my PC doing?",
+        "ar": "شلون حالة جهازي؟"
+      },
+      "desc": {
+        "en": "Check available memory, free space, Windows restart requests and drive health.",
+        "ar": "افحص الذاكرة المتاحة والمساحة وطلبات إعادة التشغيل وحالة الأقراص."
+      },
+      "scope": {
+        "en": "View only",
+        "ar": "عرض فقط"
+      },
+      "action": {
+        "en": "Check health",
+        "ar": "افحص الجهاز"
+      },
+      "tip": {
+        "en": "This check reads what Windows can report. It leaves your settings alone.",
+        "ar": "الفحص يقرأ حالة الجهاز من ويندوز ويخلّي إعداداتك مثل ما هي."
+      },
+      "after": {
+        "en": "Read the advice under each result. Green is OK, yellow needs a check and red needs attention. Grey means unavailable.",
+        "ar": "اقرأ النص تحت كل نتيجة. الأخضر جيد والأصفر يحتاج مراجعة والأحمر يحتاج انتباه. الرمادي يعني القراءة غير متاحة."
+      },
+      "helpText": {
+        "en": "If a reading is unavailable, check Task Manager, Windows Storage or Windows Update. Keep a separate backup.",
+        "ar": "إذا ما ظهرت قراءة، راجع مدير المهام أو التخزين أو تحديثات ويندوز. احتفظ بنسخة احتياطية منفصلة."
+      }
+    },
+    {
+      "id": "ready",
+      "level": "view",
+      "group": 1,
+      "nav": {
+        "en": "Gaming readiness",
+        "ar": "جاهزية اللعب"
+      },
+      "title": {
+        "en": "Ready for a match?",
+        "ar": "جاهز للمباراة؟"
+      },
+      "desc": {
+        "en": "Check refresh rate, available RAM, disk space, restarts, power and the apps using the most memory.",
+        "ar": "شيّك على تردد الشاشة والذاكرة والمساحة وإعادة التشغيل والطاقة والبرامج الأكثر استخدامًا للذاكرة."
+      },
+      "scope": {
+        "en": "View only",
+        "ar": "عرض فقط"
+      },
+      "action": {
+        "en": "Check before playing",
+        "ar": "افحص قبل اللعب"
+      },
+      "tip": {
+        "en": "Run this with your usual apps open. Nothing closes or changes automatically.",
+        "ar": "خلّ برامجك المعتادة مفتوحة. ما راح نسكّر أي برنامج أو نغيّر إعداداتك."
+      },
+      "after": {
+        "en": "Read the hints. Check the active monitor in Advanced display. The suggested levels are general reminders, and every game is different.",
+        "ar": "اقرأ الملاحظات وتأكد من شاشة اللعب في العرض المتقدم. الأرقام إرشادية ومتطلبات كل لعبة تختلف."
+      },
+      "helpText": {
+        "en": "For a laptop or multiple monitors, confirm which display is active. Run the check again after changes.",
+        "ar": "إذا عندك لابتوب أو أكثر من شاشة تأكد من الشاشة المستخدمة وكرّر الفحص بعد التغيير."
+      }
+    },
+    {
+      "id": "live",
+      "level": "view",
+      "group": 1,
+      "nav": {
+        "en": "Live ping monitor",
+        "ar": "مراقبة البنق"
+      },
+      "title": {
+        "en": "When does my ping spike?",
+        "ar": "متى يرتفع البنق؟"
+      },
+      "desc": {
+        "en": "Watch separate graphs for your router and Cloudflare while you play.",
+        "ar": "راقب رسمين للراوتر والإنترنت عن طريق كلاودفلير وأنت تلعب."
+      },
+      "scope": {
+        "en": "Network test",
+        "ar": "فحص اتصال"
+      },
+      "action": {
+        "en": "Open monitor",
+        "ar": "افتح المراقبة"
+      },
+      "tip": {
+        "en": "Select 5, 10, 15 or 30 minutes. Start sends pings to your router when available and to 1.1.1.1.",
+        "ar": "اختر ٥ أو ١٠ أو ١٥ أو ٣٠ دقيقة. عند الضغط على ابدأ نفحص الراوتر إذا كان متاحًا ونتصل بالعنوان 1.1.1.1."
+      },
+      "after": {
+        "en": "Click Start. Taller bars mean more delay. Red means no reply. Use Stop, then Close to see your summary, or let the timer finish.",
+        "ar": "اضغط ابدأ. العمود الأطول يعني تأخير أكثر والأحمر يعني ما وصل رد. اضغط إيقاف ثم إغلاق للملخص أو انتظر انتهاء المدة."
+      },
+      "helpText": {
+        "en": "If both graphs jump together, try Ethernet. If only your game lags, check the server region. Some networks block ping.",
+        "ar": "إذا ارتفع الرسمان مع بعض جرّب الكيبل. إذا التأخير في اللعبة بس راجع منطقة السيرفر. بعض الشبكات تحجب البنق."
+      }
+    },
+    {
+      "id": "changes",
+      "level": "save",
+      "group": 1,
+      "nav": {
+        "en": "What changed?",
+        "ar": "وش تغيّر؟"
+      },
+      "title": {
+        "en": "What changed on my PC?",
+        "ar": "وش تغيّر في جهازي؟"
+      },
+      "desc": {
+        "en": "Compare Windows, desktop apps, drivers and installed fixes with a snapshot you save on this PC.",
+        "ar": "قارن إصدارات ويندوز وبرامج سطح المكتب والتعريفات والتحديثات مع لقطة محفوظة على جهازك."
+      },
+      "scope": {
+        "en": "Local snapshot",
+        "ar": "لقطة محلية"
+      },
+      "action": {
+        "en": "Save or compare",
+        "ar": "احفظ أو قارن"
+      },
+      "tip": {
+        "en": "First time? Choose Yes to save a list of names and versions on this PC. It is a reference list, not a backup.",
+        "ar": "أول مرة؟ اختر نعم لحفظ قائمة بالأسماء والإصدارات على جهازك. هذي قائمة للمقارنة فقط، احتفظ بنسخة احتياطية مستقلة."
+      },
+      "after": {
+        "en": "Next time, press the same button to see the differences. Choose Save new snapshot only to use today as the new starting point.",
+        "ar": "المرّة الجاية اضغط نفس الزر عشان تشوف الفرق. اختر احفظ لقطة جديدة إذا تبي المقارنة تبدأ من اليوم."
+      },
+      "helpText": {
+        "en": "Your first snapshot needs to come before the change. Some apps and updates may be missing from Windows lists.",
+        "ar": "احفظ اللقطة قبل التغيير. بعض البرامج والتحديثات ممكن ما تظهر في قوائم ويندوز."
+      }
+    },
+    {
+      "id": "share",
+      "level": "view",
+      "group": 1,
+      "nav": {
+        "en": "Send this to Salman",
+        "ar": "أرسلها لسلمان"
+      },
+      "title": {
+        "en": "What should I send Salman?",
+        "ar": "وش أرسل لسلمان؟"
+      },
+      "desc": {
+        "en": "Make a short preview with Windows, CPU, graphics, memory, refresh rate and free space. Nothing is sent automatically.",
+        "ar": "جهّز ملخص لويندوز والمعالج وكرت الشاشة والذاكرة والتردد والمساحة. ما نرسل أي شي تلقائيًا."
+      },
+      "scope": {
+        "en": "Local preview",
+        "ar": "معاينة محلية"
+      },
+      "action": {
+        "en": "Preview report",
+        "ar": "اعرض التقرير"
+      },
+      "tip": {
+        "en": "The preview leaves out file lists, usernames, serial numbers and addresses. Check the text before sharing.",
+        "ar": "المعاينة تستثني قوائم الملفات وأسماء المستخدمين والأرقام التسلسلية والعناوين. راجع النص قبل المشاركة."
+      },
+      "after": {
+        "en": "Click Copy report. Paste it into your own chat, fill in the two prompts and choose who gets it. Save report keeps a text copy.",
+        "ar": "اضغط انسخ التقرير والصقه في محادثتك. جاوب على السؤالين وتأكد من المستلم قبل الإرسال. احفظ التقرير يحفظ نسخة نصية."
+      },
+      "helpText": {
+        "en": "If the clipboard is busy, select the text and press Ctrl+C. You can also save a copy and open it in Notepad.",
+        "ar": "إذا الحافظة مشغولة حدّد النص واضغط Ctrl+C أو احفظ نسخة وافتحها بالمفكرة."
+      }
+    },
+    {
+      "id": "clean",
+      "group": 2,
       "level": "care",
       "nav": {
         "en": "Free up space",
@@ -201,7 +390,7 @@
     },
     {
       "id": "storage",
-      "group": 1,
+      "group": 2,
       "level": "view",
       "nav": {
         "en": "Find big files",
@@ -238,7 +427,7 @@
     },
     {
       "id": "startup",
-      "group": 1,
+      "group": 2,
       "level": "view",
       "nav": {
         "en": "Apps at startup",
@@ -275,7 +464,7 @@
     },
     {
       "id": "repair",
-      "group": 1,
+      "group": 2,
       "level": "care",
       "nav": {
         "en": "Repair Windows",
@@ -312,7 +501,7 @@
     },
     {
       "id": "apps",
-      "group": 2,
+      "group": 3,
       "level": "care",
       "nav": {
         "en": "Install gaming apps",
@@ -349,7 +538,7 @@
     },
     {
       "id": "drivers",
-      "group": 2,
+      "group": 3,
       "level": "care",
       "nav": {
         "en": "Driver manager",
@@ -394,7 +583,7 @@
     },
     {
       "id": "driverbackup",
-      "group": 2,
+      "group": 3,
       "level": "save",
       "nav": {
         "en": "Back up drivers",
@@ -431,7 +620,7 @@
     },
     {
       "id": "saves",
-      "group": 2,
+      "group": 3,
       "level": "save",
       "nav": {
         "en": "Back up game saves",

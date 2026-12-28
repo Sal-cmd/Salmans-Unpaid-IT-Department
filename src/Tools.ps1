@@ -3,7 +3,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Task,
-    [ValidateSet('en','ar')][string]$Language = 'en'
+    [ValidateSet('en','ar')][string]$Language = 'en',
+    [switch]$AsUI
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -50,7 +51,9 @@ function Pick-Folder([string]$Prompt, [bool]$AllowNew = $false) {
     } finally { $picker.Dispose(); $owner.Dispose() }
 }
 
-function Show-Cancelled { Get-Text 'Cancelled. No task started.' 'تم الإلغاء. لم تبدأ العملية.' }
+function Show-Cancelled {
+    if ($AsUI) { Write-Information 'Cancelled' -Tags 'SalmanCancelled' }
+    Get-Text 'Cancelled. No task started.' 'تم الإلغاء. لم تبدأ العملية.' }
 function Format-Heading([string]$Text) { return ("{0}    {1}" -f '●',$Text) }
 
 function Get-PCInfo([switch]$Detailed) {
@@ -180,7 +183,7 @@ function Show-Pings([string]$Name,$Stats) {
     }
 }
 
-function Invoke-PingDoctor {
+function Get-LocalGateway {
     $gateway = $null
     try {
         $route = Get-NetRoute -DestinationPrefix '0.0.0.0/0' -AddressFamily IPv4 -ErrorAction Stop |
@@ -189,6 +192,11 @@ function Invoke-PingDoctor {
           Select-Object -First 1
         $gateway = $route.NextHop
     } catch { $gateway = $null }
+    return $gateway
+}
+
+function Invoke-PingDoctor {
+    $gateway=Get-LocalGateway
     $localTimes = @()
     $publicTimes = @()
     $sender = [Net.NetworkInformation.Ping]::new()
@@ -375,7 +383,18 @@ function Install-GameApps {
 }
 
 # No task name, file name or text from Windows is evaluated as code.
+. (Join-Path $PSScriptRoot 'Checks.ps1')
+. (Join-Path $PSScriptRoot 'Snapshots.ps1')
+. (Join-Path $PSScriptRoot 'Live.ps1')
 switch -Exact ($Task) {
+    { $_ -in @('health','ready') } {
+        $cards=@(Get-CheckCards (Get-Readings $Task) -Gaming:($Task -eq 'ready'))
+        if ($AsUI) { [pscustomobject]@{Kind='Dashboard'; Cards=$cards} }
+        else { Format-CheckCards $cards }
+    }
+    'share'        { New-SupportText (Get-Readings 'share') }
+    'live'         { Show-LiveWindow }
+    'changes'      { Invoke-Changes }
     'check'        { Get-PCInfo }
     'clean'        { Invoke-Cleanup }
     'drivers'      { Invoke-DriverManager }
@@ -388,7 +407,6 @@ switch -Exact ($Task) {
     'startup'      { Show-Startup }
     'report'       { Write-PCReport }
     'saves'        { Invoke-SaveGuard }
-    'functions'    { } # Used only by the offline tests
+    'functions'    { } # Shared helpers for UI and offline tests
     default        { throw (Get-Text 'Unknown task. Choose a tool from the menu.' 'اختر أداة من القائمة.') }
 }
-

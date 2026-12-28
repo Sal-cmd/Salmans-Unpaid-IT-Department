@@ -1,0 +1,45 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Background="#0C1724" Foreground="#F3F8FC" FontFamily="Segoe UI" FontSize="15"
+ Title="Mint · v1.1" Width="790" Height="680" MinWidth="540" MinHeight="400"
+ WindowStartupLocation="CenterScreen" UseLayoutRounding="True">
+ <Window.Resources>
+   <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+   <Style TargetType="Button">
+     <Setter Property="Padding" Value="16,8"/>
+     <Setter Property="Background" Value="#63E5C2"/>
+     <Setter Property="Foreground" Value="#0C1724"/>
+     <Setter Property="FontWeight" Value="SemiBold"/>
+     <Setter Property="Cursor" Value="Hand"/>
+     <Setter Property="BorderThickness" Value="0"/>
+   </Style>
+ </Window.Resources>
+ <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+ <StackPanel Margin="24,18">
+   <TextBlock Name="TitleText" FontWeight="Bold" FontSize="26"/>
+   <TextBlock Name="Note" Margin="0,5,0,14" Foreground="#C1CEDB"/>
+   <WrapPanel>
+     <ComboBox Name="Minutes" Width="136" FontSize="15" Padding="8,6" VerticalContentAlignment="Center" Foreground="#0C1724"/>
+     <Button Name="Go" MinWidth="114" Margin="10,0"/>
+     <Button Name="Done" Background="#CEDBE5" IsCancel="True"/>
+     <TextBlock Name="Clock" Margin="14,4" VerticalAlignment="Center" FlowDirection="LeftToRight" FontWeight="Bold" FontSize="18"/>
+   </WrapPanel>
+   <TextBlock Name="Status" Foreground="#FFD07D" Margin="0,11,0,8" FontWeight="SemiBold"/>
+   <Border CornerRadius="12" Padding="15" Background="#142331">
+     <StackPanel>
+       <TextBlock Name="HomeLabel" Foreground="#63E5C2" FontWeight="Bold" FontSize="17"/>
+       <TextBlock Name="HomeStats" Margin="0,6" FontSize="14"/>
+       <Canvas Name="HomePlot" FlowDirection="LeftToRight" Height="100" ClipToBounds="True" Background="#08111C"/>
+     </StackPanel>
+   </Border>
+   <Border CornerRadius="12" Padding="15" Background="#142331" Margin="0,10,0,0">
+     <StackPanel>
+       <TextBlock Name="WebLabel" Foreground="#94C5FF" FontWeight="Bold" FontSize="17"/>
+       <TextBlock Name="WebStats" Margin="0,6" FontSize="14"/>
+       <Canvas Name="WebPlot" FlowDirection="LeftToRight" Height="100" ClipToBounds="True" Background="#08111C"/>
+     </StackPanel>
+   </Border>
+   <TextBlock Name="Foot" Margin="0,12,0,0" Foreground="#C1CEDB" FontSize="14"/>
+ </StackPanel>
+ </ScrollViewer>
+</Window>

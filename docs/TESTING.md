@@ -34,3 +34,16 @@ This suite uses generated temporary files and fake offers. It also checks the En
 | Back up game saves | Copy test files, include an Arabic filename, then test an empty source, a link and a destination inside the source. | Verify the first copy and manifest. Invalid operations stop. No existing file is replaced. |
 
 Test the app at your usual display scale and with a standard user. Record the Windows build, PowerShell version, tool, exact steps and redacted output when reporting a bug. Avoid uploading backup files or full logs.
+
+## Mint 1.1
+
+The offline suite now includes tests/Features.ps1 and tests/Desktop.ps1. The first checks calculation logic, both languages, snapshot consent and the report field list. The second exercises the WPF invoice, actual button clicks, exporting a temporary PNG, panel switching and the live window without opening a network connection.
+
+| Manual check | Expected behavior |
+| --- | --- |
+| First launch | Extract to a new folder. Missing files should lead to Startup-Help.html if available. Read the help on a policy block. Never lower device policy for this test. |
+| Dashboard and gaming | Compare a normal PC and a laptop on battery. Check memory, data gaps, display and power. No processes or settings change. |
+| Ping graph | Run on a network you control, stop early and close. Test connection loss, a missing gateway and a timed finish. Confirm the summary and no continuing pings. |
+| Changes | Decline the first snapshot, then opt in. Compare after a test app update. Cancelling a new baseline should leave the previous one intact. |
+| Share preview | Verify the report before copying. Check that the text file matches the preview and that no chat is opened. |
+| Invoice | Use all five ratings and the coffee button. Save in English and Arabic. Check the complete image including the last line after scrolling. Launch another task and verify a fresh ticket. |

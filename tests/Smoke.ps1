@@ -20,7 +20,7 @@ foreach ($file in (Get-ChildItem -LiteralPath $src -Filter '*.ps1')) {
     if ($errors.Count) { throw ($errors -join [Environment]::NewLine) }
 }
 $catalog = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $src 'catalog.json') | ConvertFrom-Json
-Assert-Condition (@($catalog.tools.id | Sort-Object -Unique).Count -eq 12) 'Expected 12 different tools.'
+Assert-Condition (@($catalog.tools.id | Sort-Object -Unique).Count -eq 17) 'Expected 17 different tools.'
 foreach ($filename in @('START-HERE.cmd')) {
     $text = Get-Content -Raw -LiteralPath (Join-Path $base $filename)
     Assert-Condition ($text.Contains('src\HelpDesk.ps1')) 'Launcher entry point missing.'
@@ -92,13 +92,13 @@ try {
     Assert-Condition (@(Get-ChildItem -LiteralPath $to -Directory -Filter '*.partial').Count -eq 1) 'Incomplete backup not clearly marked.'
     Assert-Condition ([IO.File]::ReadAllText((Join-Path $copy 'files\settings.txt')) -eq 'setup') 'An earlier backup changed.'
 } finally {
-    # The only recursive deletion in the project cleans the generated test fixture.
+    # Clean only our generated test fixture.
     if ([IO.Directory]::Exists($demo)) { [IO.Directory]::Delete($demo,$true) }
 }
 & (Join-Path $PSScriptRoot 'Drivers.ps1')
+& (Join-Path $PSScriptRoot 'Features.ps1')
 foreach ($locale in @('en','ar')) {
     & (Join-Path $src 'DriverManager.ps1') -Language $locale -TestUI
 }
 & $launcher -Tool menu -Language en -TestUI
 'All offline Windows checks passed.'
-
