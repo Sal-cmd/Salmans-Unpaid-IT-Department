@@ -24,7 +24,7 @@ $poll=[Windows.Threading.DispatcherTimer]::new()
 $poll.Interval=[timespan]::FromMilliseconds(15)
 $state=@{Frame=0;Done=$false}
 $control=[hashtable]::Synchronized(@{Phase='Get'})
-$req=@{GameId=$PID;Name=(Get-Process -Id $PID).ProcessName;Length=5;Ping=$false}
+$req=@{GameId=$PID;Name=(Get-Process -Id $PID).ProcessName;Length=5;Ping=$false;Basic=$true}
 $worker=[Management.Automation.PowerShell]::Create()
 $work={
     param($Root,$Req,$ProgressData)

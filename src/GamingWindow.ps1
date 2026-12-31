@@ -36,6 +36,7 @@ $v.Step2.Text=Get-Text '2   Play the same route' '٢   العب نفس المس�
 $v.GoalLabel.Text=Get-Text 'Your goal and test time' 'هدفك ومدة الاختبار'
 $v.NoteLabel.Text=Get-Text 'Optional note, e.g. Shadows high' 'ملاحظة اختيارية مثل الظلال عالية'
 $v.NetLabel.Text=Get-Text 'Also ping router and Cloudflare (1.1.1.1)' 'افحص بنق الراوتر وكلاودفلير بعد (1.1.1.1)'
+$v.BasicLabel.Text=Get-Text 'No frames? Try basic recording without GPU timing' 'ما ظهرت إطارات؟ جرّب التسجيل بدون توقيت الكرت'
 $v.CaptureHint.Text=Get-Text 'After approval, switch to your game within 10 seconds. Play until the timer ends. Come back with Alt + Tab.' 'بعد الموافقة ارجع للعبة خلال عشر ثواني. العب لين يخلص الوقت ثم ارجع بمفاتيح Alt + Tab.'
 $v.Folder.Content=Get-Text 'My recordings' 'تسجيلاتي'
 $v.Reset.Content=Get-Text 'Start over' 'من جديد'
@@ -233,7 +234,7 @@ function Show-CaptureError([string]$Message) {
     $v.Status.Text=switch -Regex ($Message) {
         'WrongHash' {Get-Text 'PresentMon verification failed. Nothing was launched. Use Import CSV or check the official release.' 'فشل التحقق من الأداة وما اشتغلت. استورد CSV أو راجع الإصدار الرسمي.';break}
         'BadTarget' {Get-Text 'That game closed. Start the game, press Refresh and select it again.' 'اللعبة تسكّرت. افتحها واضغط تحديث واخترها مرة ثانية.';break}
-        'NoFrames' {Get-Text 'No usable frames. Select the game window, not its launcher. Play during the test or import a CSV. Do not disable game protection.' 'ما لقينا إطارات كافية. اختر نافذة اللعبة نفسها والعب أثناء التسجيل أو استورد CSV. لا تعطّل حماية اللعبة.';break}
+        'NoFrames' {Get-Text 'No frames. Choose the game itself, tick basic recording and play during the test. Or import a CSV. Leave game protection on.' 'جرّب التسجيل بدون توقيت الكرت. اختر نافذة اللعبة نفسها والعب أثناء التسجيل أو استورد CSV. لا تعطّل حماية اللعبة.';break}
         'NoHelper|Download|Need64' {Get-Text 'Could not get PresentMon for Windows x64. Check your connection or import a local PresentMon CSV.' 'ما قدرنا نحمل أداة ويندوز x64. تأكد من الاتصال أو استورد ملف CSV محلي.';break}
         'Launch' {Get-Text 'Recording did not start. Windows approval may have been cancelled. You can use Import CSV.' 'ما بدأ التسجيل. يمكن ألغيت موافقة ويندوز. تقدر تستورد CSV.';break}
         'LargeCSV' {Get-Text 'Choose a shorter run. Limit 10 minutes, 64 MiB and 250,000 rows.' 'اختر ملف أقصر. الحد عشر دقايق و64 ميجابايت و250 ألف سطر.';break}
@@ -267,7 +268,7 @@ function Start-Recording {
     if ($g.B -and !$g.Demo) { $msg+=[Environment]::NewLine+(Get-Text 'A new pair will replace this comparison on screen. Saved files stay on your PC.' 'التجربة الجديدة بتستبدل المقارنة على الشاشة. الملفات المحفوظة تبقى بجهازك.') }
     if ([Windows.MessageBox]::Show($win,$msg,$win.Title,'YesNo','Question','No') -ne 'Yes') {return}
     $g.Plan=$plan
-    $req=@{GameId=$targetGame.Id;Name=$targetGame.ProcessName;Length=$plan.Length;Ping=[bool]$v.Network.IsChecked}
+    $req=@{GameId=$targetGame.Id;Name=$targetGame.ProcessName;Length=$plan.Length;Ping=[bool]$v.Network.IsChecked;Basic=[bool]$v.Basic.IsChecked}
     $g.Tracker=[hashtable]::Synchronized(@{Phase='Get';Start=$null})
     try {
         Set-Recording $true

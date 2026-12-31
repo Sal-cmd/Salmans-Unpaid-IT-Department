@@ -68,6 +68,7 @@
       <TextBlock Name="NoteLabel" Style="{StaticResource hint}"/>
       <TextBox Name="Note" MaxLength="120" ToolTip="High shadows, 1440p"/>
       <CheckBox Name="Network" Margin="0,10,0,3" Foreground="#E3F3FA"><TextBlock Name="NetLabel" FontSize="13"/></CheckBox>
+      <CheckBox Name="Basic" Margin="0,3,0,3" Foreground="#E3F3FA"><TextBlock Name="BasicLabel" FontSize="13"/></CheckBox>
       <TextBlock Name="CaptureHint" Style="{StaticResource hint}"/>
       <UniformGrid Rows="1" Columns="2">
        <Button Name="Capture" Background="#63E5C2" Foreground="#06211B" Padding="5,11"/>

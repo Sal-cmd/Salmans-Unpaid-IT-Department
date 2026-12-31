@@ -91,6 +91,7 @@ function Invoke-MintCapture($Request,$ProgressData) {
     $session='Mint-'+[guid]::NewGuid().ToString('N')
     $delay=if ($seconds -eq 5) {0} else {10}
     $arguments='--process_id '+$idNumber+' --v2_metrics --qpc_time --no_track_input --no_console_stats --terminate_after_timed --terminate_on_proc_exit --timed '+$seconds+' --session_name '+$session+' --output_file "'+$path+'"'
+    if ($Request.Basic) { $arguments+=' --no_track_display --no_track_gpu' }
     if ($delay) { $arguments+=' --delay 10' }
     $guard=[IO.File]::Open($tool,'Open','Read','Read')
     try {
