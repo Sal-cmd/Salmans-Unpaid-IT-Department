@@ -23,7 +23,7 @@ for (const pic of ["10-Game-Test.png","11-Record.png","12-Compare.png","13-Drive
 assert(html.includes('href="First-Test.html"'));
 for(const lang of ['en','ar']) {
  const md=fs.readFileSync(lang==='en'?'README.md':'README.ar.md','utf8');
- for(const view of ['Cod','Rivals','Result']){
+ for(const view of ['Cod','Rivals','Result','FpsCod','FpsRivals']){
   const relative='screens/'+view+'-'+lang+'.png';
   assert(quick.includes('src="'+relative+'"')&&md.includes('docs/'+relative),'Missing panel '+relative);
   const bytes=fs.readFileSync('docs/'+relative);

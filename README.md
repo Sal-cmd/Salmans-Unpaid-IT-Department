@@ -62,6 +62,10 @@ Open **Game test → Open game test → Higher FPS settings**. Choose **MW4** or
 | 2K · 2560 × 1440 | Try Quality upscaling. Check distant targets in motion. | Try Quality upscaling. Check effects during the same ability sequence. |
 | 4K · 3840 × 2160 | Try Balanced upscaling. Use Quality if distant detail suffers. | Try Balanced. Test Performance separately if you still need frames and can see ability cues clearly. |
 
+| MW4 · 4K | Marvel Rivals · 2K |
+| :--: | :--: |
+| [![Open Higher FPS settings. Choose MW4 and 4K. Check your original settings before trying one change.](docs/screens/FpsCod-en.png)](docs/screens/FpsCod-en.png) | [![Choose Marvel Rivals and 2K. Enter A and B by hand only if you have comparable readings.](docs/screens/FpsRivals-en.png)](docs/screens/FpsRivals-en.png) |
+
 Use a supported DLSS, FSR or XeSS mode where available. Skip missing options. Check the gameplay FPS limit first. Keep frame generation off in both runs when measuring base performance. Change one option at a time and undo it if it hurts clarity or smoothness. These suggestions are starting points, with no guaranteed FPS gain.
 
 **Selected a game but saw no frames in Beta 2?** Beta 3 fixes a recording startup error. Use a new folder, enter a playable scene and click **Refresh**. Select the game process. Leave **Extra GPU timing** off and pick **30 sec → Record A**. Review the PresentMon prompt. If approved, switch back to the game within 10 seconds. Play until the timer ends. Return to Mint for your average FPS and 1% low. There is no live overlay.
