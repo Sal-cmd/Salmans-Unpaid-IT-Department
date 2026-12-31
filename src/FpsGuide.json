@@ -1,0 +1,324 @@
+{
+  "Cod": {
+    "title": "Call of Duty · Modern Warfare 4",
+    "menu": "Settings  /  Graphics  /  Quality",
+    "path": {
+      "en": "Choose DLSS, FSR or XeSS if offered. For Native, use 100% render resolution without upscaling.",
+      "ar": "اختَر DLSS أو FSR أو XeSS حسب المتاح. للدقة الأصلية عطّل رفع الدقة واضبط الرندر على 100%."
+    },
+    "fallback": {
+      "en": "MW4 has a built-in Benchmark. Compare its average FPS before and after the same change.",
+      "ar": "جرّب اختبار Benchmark المدمج في MW4. قارن متوسط الإطارات قبل وبعد تغيير واحد."
+    },
+    "options": [
+      {
+        "size": "1920 × 1080",
+        "first": {
+          "en": "Start with ray tracing off. If it is already off, lower shadow filtering once. Keep 1080p sharp.",
+          "ar": "طفّ تتبّع الأشعة. إذا مطفّي نزّل فلترة الظلال درجة وخلّ دقة 1080p واضحة."
+        },
+        "rows": [
+          {
+            "label": "Ray Tracing",
+            "value": "Off",
+            "note": {
+              "en": "Turn off ray tracing first if it is active. Check reflections in motion.",
+              "ar": "إذا تتبّع الأشعة شغّال، طفّه أول وراجع الانعكاسات وأنت تتحرّك."
+            }
+          },
+          {
+            "label": "Shadow Filtering Quality",
+            "value": "1 step lower",
+            "note": {
+              "en": "Reduce filtering one step. Restore it if moving shadows look distracting.",
+              "ar": "نزّل فلترة الظلال درجة. رجّعها لو صارت الظلال تشتتك."
+            }
+          },
+          {
+            "label": "Resolution Scaling Technique",
+            "value": "Native · 100%",
+            "note": {
+              "en": "Keep full detail at 1080p. Try Quality only if lowering effects still leaves you short.",
+              "ar": "خلّ الرندر كامل. إذا خفضت المؤثرات وما وصلت لهدفك جرّب Quality."
+            }
+          },
+          {
+            "label": "Screen Space Reflections",
+            "value": "Off",
+            "note": {
+              "en": "Try Low if losing reflections makes it harder to read the scene.",
+              "ar": "جرّب Low لو صار تمييز تفاصيل المشهد أصعب بدون الانعكاسات."
+            }
+          },
+          {
+            "label": "Occlusion and Screen Space Lighting",
+            "value": "1 step lower",
+            "note": {
+              "en": "Check dark corners. Restore the old setting if enemies blend in.",
+              "ar": "جرّب الزوايا المظلمة. رجّع الإعداد إذا صعب عليك تمييز الخصم."
+            }
+          }
+        ]
+      },
+      {
+        "size": "2560 × 1440",
+        "first": {
+          "en": "Try Quality upscaling at 1440p. Look for moving targets against a busy background.",
+          "ar": "جرّب رفع الدقة بوضع Quality على 1440p. راقب وضوح الأهداف المتحركة مع خلفية مزدحمة."
+        },
+        "rows": [
+          {
+            "label": "Resolution Scaling Technique",
+            "value": "Quality",
+            "note": {
+              "en": "Keep 1440p output. Try Balanced next if the GPU still limits FPS.",
+              "ar": "ثبّت العرض على 1440p. جرّب Balanced إذا الكرت يحدّ الإطارات."
+            }
+          },
+          {
+            "label": "Ray Tracing",
+            "value": "Off",
+            "note": {
+              "en": "Turn off ray tracing first if it is active. Check reflections in motion.",
+              "ar": "إذا تتبّع الأشعة شغّال، طفّه أول وراجع الانعكاسات وأنت تتحرّك."
+            }
+          },
+          {
+            "label": "Screen Space Reflections",
+            "value": "Off",
+            "note": {
+              "en": "Try Low if losing reflections makes it harder to read the scene.",
+              "ar": "جرّب Low لو صار تمييز تفاصيل المشهد أصعب بدون الانعكاسات."
+            }
+          },
+          {
+            "label": "Shadow Filtering Quality",
+            "value": "1 step lower",
+            "note": {
+              "en": "Reduce filtering one step. Restore it if moving shadows look distracting.",
+              "ar": "نزّل فلترة الظلال درجة. رجّعها لو صارت الظلال تشتتك."
+            }
+          },
+          {
+            "label": "Occlusion and Screen Space Lighting",
+            "value": "1 step lower",
+            "note": {
+              "en": "Check dark corners. Restore the old setting if enemies blend in.",
+              "ar": "جرّب الزوايا المظلمة. رجّع الإعداد إذا صعب عليك تمييز الخصم."
+            }
+          }
+        ]
+      },
+      {
+        "size": "3840 × 2160",
+        "first": {
+          "en": "Test Balanced at 4K. Repeat the same sight line and check whether distant enemies stay clear.",
+          "ar": "جرّب Balanced على 4K. كرّر التصويب من نفس المكان وتأكد إن الخصم البعيد واضح."
+        },
+        "rows": [
+          {
+            "label": "Resolution Scaling Technique",
+            "value": "Balanced",
+            "note": {
+              "en": "Try Performance for more FPS or Quality for clearer distant targets. Keep 4K output.",
+              "ar": "جرّب Performance لإطارات أكثر أو Quality للأهداف البعيدة. ثبّت العرض على 4K."
+            }
+          },
+          {
+            "label": "Ray Tracing",
+            "value": "Off",
+            "note": {
+              "en": "Turn off ray tracing first if it is active. Check reflections in motion.",
+              "ar": "إذا تتبّع الأشعة شغّال، طفّه أول وراجع الانعكاسات وأنت تتحرّك."
+            }
+          },
+          {
+            "label": "Occlusion and Screen Space Lighting",
+            "value": "1 step lower",
+            "note": {
+              "en": "Check dark corners. Restore the old setting if enemies blend in.",
+              "ar": "جرّب الزوايا المظلمة. رجّع الإعداد إذا صعب عليك تمييز الخصم."
+            }
+          },
+          {
+            "label": "Screen Space Reflections",
+            "value": "Off",
+            "note": {
+              "en": "Try Low if losing reflections makes it harder to read the scene.",
+              "ar": "جرّب Low لو صار تمييز تفاصيل المشهد أصعب بدون الانعكاسات."
+            }
+          },
+          {
+            "label": "Shadow Filtering Quality",
+            "value": "1 step lower",
+            "note": {
+              "en": "Reduce filtering one step. Restore it if moving shadows look distracting.",
+              "ar": "نزّل فلترة الظلال درجة. رجّعها لو صارت الظلال تشتتك."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "Rivals": {
+    "title": "Marvel Rivals",
+    "menu": "Settings  /  Display  /  Graphics",
+    "path": {
+      "en": "In Display, choose a supported DLSS, FSR or XeSS option under Anti-Aliasing and Super Resolution Type. For Native use 100% render scale.",
+      "ar": "في Display افتح Anti-Aliasing and Super Resolution Type واختر DLSS أو FSR أو XeSS إذا متاح. للدقة الأصلية استخدم 100%."
+    },
+    "fallback": {
+      "en": "Compare the in-game FPS display along the same Practice Range route. Use equal-length averages if available.",
+      "ar": "قارن عدّاد اللعبة على نفس المسار بساحة التدريب. استخدم متوسطين لنفس المدة إذا متاحين."
+    },
+    "options": [
+      {
+        "size": "1920 × 1080",
+        "first": {
+          "en": "Try Global Illumination off first. Check hero outlines and lighting while you move.",
+          "ar": "ابدأ بإطفاء الإضاءة الشاملة وراقب حدود الشخصيات والإضاءة وأنت تتحرّك."
+        },
+        "rows": [
+          {
+            "label": "Global Illumination",
+            "value": "Off",
+            "note": {
+              "en": "Try SSGI Low if the scene loses too much lighting detail.",
+              "ar": "جرّب SSGI Low إذا فقدت تفاصيل الإضاءة."
+            }
+          },
+          {
+            "label": "Effects Quality",
+            "value": "Low",
+            "note": {
+              "en": "Test a full ability combo. Keep Medium if effects become hard to see.",
+              "ar": "جرّب قدراتك بالتسلسل. خلّه Medium إذا ما عدت تشوف المؤثرات بوضوح."
+            }
+          },
+          {
+            "label": "Super Resolution Mode",
+            "value": "Native · 100%",
+            "note": {
+              "en": "Keep 1080p output. Test Quality only if you still need more frames.",
+              "ar": "ثبّت العرض على 1080p. جرّب Quality إذا احتجت إطارات زيادة."
+            }
+          },
+          {
+            "label": "Reflection Quality",
+            "value": "Off",
+            "note": {
+              "en": "Check shiny surfaces in the Practice Range. Restore if distracting.",
+              "ar": "شيّك على الأسطح اللامعة بساحة التدريب. رجّع الخيار لو تغيّر الشكل بشكل مزعج."
+            }
+          },
+          {
+            "label": "Shadow Detail",
+            "value": "Low",
+            "note": {
+              "en": "Try Medium if you lose useful shadows around corners.",
+              "ar": "خلّه Medium إذا ما عدت تلاحظ ظلال اللاعبين عند الزوايا."
+            }
+          }
+        ]
+      },
+      {
+        "size": "2560 × 1440",
+        "first": {
+          "en": "Try Quality at 1440p. Repeat a full ability rotation and check the edges of moving heroes.",
+          "ar": "جرّب Quality على 1440p. كرّر تسلسل القدرات وتأكد إن حدود الشخصيات واضحة."
+        },
+        "rows": [
+          {
+            "label": "Super Resolution Mode",
+            "value": "Quality",
+            "note": {
+              "en": "Select a supported upscaler first. Try Balanced next if your GPU is the limit.",
+              "ar": "اختر تقنية رفع مدعومة أول. جرّب Balanced إذا الكرت يحدّ الإطارات."
+            }
+          },
+          {
+            "label": "Global Illumination",
+            "value": "Off",
+            "note": {
+              "en": "Try SSGI Low if the scene loses too much lighting detail.",
+              "ar": "جرّب SSGI Low إذا فقدت تفاصيل الإضاءة."
+            }
+          },
+          {
+            "label": "Effects Quality",
+            "value": "Low",
+            "note": {
+              "en": "Test a full ability combo. Keep Medium if effects become hard to see.",
+              "ar": "جرّب قدراتك بالتسلسل. خلّه Medium إذا ما عدت تشوف المؤثرات بوضوح."
+            }
+          },
+          {
+            "label": "Reflection Quality",
+            "value": "Off",
+            "note": {
+              "en": "Check shiny surfaces in the Practice Range. Restore if distracting.",
+              "ar": "شيّك على الأسطح اللامعة بساحة التدريب. رجّع الخيار لو تغيّر الشكل بشكل مزعج."
+            }
+          },
+          {
+            "label": "Shadow Detail",
+            "value": "Low",
+            "note": {
+              "en": "Try Medium if you lose useful shadows around corners.",
+              "ar": "خلّه Medium إذا ما عدت تلاحظ ظلال اللاعبين عند الزوايا."
+            }
+          }
+        ]
+      },
+      {
+        "size": "3840 × 2160",
+        "first": {
+          "en": "Try Balanced at 4K. Compare the same busy fight in Practice Range and check ability cues.",
+          "ar": "جرّب Balanced على 4K. قارن نفس المواجهة بساحة التدريب وراقب وضوح إشارات القدرات."
+        },
+        "rows": [
+          {
+            "label": "Super Resolution Mode",
+            "value": "Balanced",
+            "note": {
+              "en": "Try Performance next if needed. Return to Quality if thin effects shimmer.",
+              "ar": "جرّب Performance إذا احتجت. ارجع لـ Quality لو لاحظت وميض بالمؤثرات."
+            }
+          },
+          {
+            "label": "Global Illumination",
+            "value": "Off",
+            "note": {
+              "en": "Try SSGI Low if the scene loses too much lighting detail.",
+              "ar": "جرّب SSGI Low إذا فقدت تفاصيل الإضاءة."
+            }
+          },
+          {
+            "label": "Reflection Quality",
+            "value": "Off",
+            "note": {
+              "en": "Check shiny surfaces in the Practice Range. Restore if distracting.",
+              "ar": "شيّك على الأسطح اللامعة بساحة التدريب. رجّع الخيار لو تغيّر الشكل بشكل مزعج."
+            }
+          },
+          {
+            "label": "Effects Quality",
+            "value": "Low",
+            "note": {
+              "en": "Test a full ability combo. Keep Medium if effects become hard to see.",
+              "ar": "جرّب قدراتك بالتسلسل. خلّه Medium إذا ما عدت تشوف المؤثرات بوضوح."
+            }
+          },
+          {
+            "label": "Shadow Detail",
+            "value": "Low",
+            "note": {
+              "en": "Try Medium if you lose useful shadows around corners.",
+              "ar": "خلّه Medium إذا ما عدت تلاحظ ظلال اللاعبين عند الزوايا."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

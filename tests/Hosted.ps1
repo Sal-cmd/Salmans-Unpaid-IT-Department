@@ -31,17 +31,9 @@ try {
         $control=[hashtable]::Synchronized(@{Phase='Get'})
         $req=@{GameId=$PID;Name=(Get-Process -Id $PID).ProcessName;Length=60;Ping=$false;Detailed=$false}
         $req.Plan=[pscustomobject]@{Game=$req.Name;Family='Other';Route='Direct3D';Target=60;Cap=0;Generated=$false;Length=60;Detailed=$false;Screen='Synthetic';Goal=0;Network=$false;Note="Hosted $take"}
-        $worker=[Management.Automation.PowerShell]::Create()
-        $work={
-            param($Root,$Req,$ProgressData)
-            $ErrorActionPreference='Stop'
-            . (Join-Path $Root 'Tools.ps1') -Task functions
-            . (Join-Path $Root 'Gaming.ps1')
-            Initialize-Frames
-            Invoke-MintCapture $Req $ProgressData
-        }
-        [void]$worker.AddScript($work.ToString()).AddArgument($dir).AddArgument($req).AddArgument($control)
-        $future=$worker.BeginInvoke()
+        $locale=if ($take -eq 'A') {'en'} else {'ar'}
+        $worker=Start-MintRecorder $req $control $locale
+        $future=$worker.Task
         $frame=[Windows.Threading.DispatcherFrame]::new()
         $poll.Add_Tick({
             $state.Frame++
@@ -59,10 +51,9 @@ try {
                 'Synthetic CSV lines: '+$lines.Count
                 if ($lines.Count) { $lines[0] }
             }
-            $rows=@($worker.EndInvoke($future))
-            if ($worker.Streams.Error.Count) {throw $worker.Streams.Error[0].Exception}
-            if ($rows.Count -ne 1 -or $rows[0].Stats.Count -lt 30) { throw 'No frame data in the WPF test' }
-            $r=$rows[0]
+            $r=Receive-MintRecorder $worker
+            if ($r.Stats.Count -lt 30) {throw 'No frames from the shared game recorder'}
+            Write-Output ('Record button worker completed in '+$locale)
             if ($r.Stats.Seconds -lt 57 -or $r.Stats.Seconds -gt 63 -or $r.Samples.Count -lt 2) {throw 'Incomplete capture or timings'}
             if ($r.Stats.Process -ne $PID -or $r.Stats.Metric -ne 'FrameTime') {throw 'Incorrect stream'}
             if (@($r.Samples | Where-Object {$null -ne $_.Web -or $null -ne $_.Local}).Count) {throw 'Unexpected ping readings'}
@@ -74,7 +65,7 @@ try {
             if ($r.DetailsUnavailable -or $reopened.RecordedSetup.Note -ne ('Hosted '+$take)) {throw 'Recording details lost'}
             $reopened | Add-Member Setup $reopened.RecordedSetup
             $pair[$take]=$reopened
-        } finally { $poll.Stop(); $worker.Dispose() }
+        } finally { $poll.Stop(); Close-MintRecorder $worker }
     }
     if (Test-SameRecording $pair.A $pair.B) {throw 'Unexpected duplicate record'}
     $issue=Get-PairIssue $pair.A $pair.B

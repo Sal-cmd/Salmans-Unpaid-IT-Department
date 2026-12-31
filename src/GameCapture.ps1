@@ -73,21 +73,66 @@ function Get-RunSample([int]$GameId,[string]$Router,[bool]$Ping) {
     if ($null -ne $disk) {$disk=[math]::Round($disk/1MB,1)}
     [pscustomobject]@{Tick=$tick;Cpu=$cpu;Gpu=$gpu;Vram=$mem;Disk=$disk;Local=$local;Web=$net}
 }
+# Both the Record button and the Windows integration test call these same boundaries.
+function Start-MintRecorder($Request,$ProgressData,[ValidateSet('en','ar')][string]$Locale) {
+    $space=$pipe=$null
+    try {
+        $ProgressData.Phase='Init'
+        $space=[Management.Automation.Runspaces.RunspaceFactory]::CreateRunspace()
+        $space.ApartmentState='STA'
+        $space.ThreadOptions='ReuseThread'
+        $space.Open()
+        $pipe=[Management.Automation.PowerShell]::Create()
+        $pipe.Runspace=$space
+        [void]$pipe.AddCommand((Join-Path $PSScriptRoot 'GameRecorder.ps1')).AddParameter('Request',$Request).AddParameter('ProgressData',$ProgressData).AddParameter('Locale',$Locale)
+        $task=$pipe.BeginInvoke()
+        [pscustomobject]@{Pipe=$pipe;Space=$space;Task=$task}
+    } catch {
+        if ($pipe) {$pipe.Dispose()}
+        if ($space) {$space.Dispose()}
+        throw
+    }
+}
+function Receive-MintRecorder($Worker) {
+    $rows=@($Worker.Pipe.EndInvoke($Worker.Task))
+    if ($Worker.Pipe.Streams.Error.Count) {throw $Worker.Pipe.Streams.Error[0].Exception}
+    if ($rows.Count -ne 1 -or !$rows[0].Stats) {throw 'RecorderResult'}
+    $rows[0]
+}
+function Close-MintRecorder($Worker) {
+    if (!$Worker) {return}
+    try {$Worker.Pipe.Dispose()} finally {$Worker.Space.Dispose()}
+}
+function Test-MintTarget([int]$GameId,[string]$Name) {
+    if ($GameId -le 0 -or !$Name -or (Get-GameFamily $Name) -eq 'Launcher') {return $false}
+    try {
+        $proc=Get-Process -Id $GameId -ErrorAction Stop
+        return ($proc.ProcessName -eq $Name -and $proc.SessionId -eq [Diagnostics.Process]::GetCurrentProcess().SessionId)
+    } catch {return $false}
+}
+function Get-MintOutputIssue($ExitCode,[bool]$HasOutput,[bool]$TargetRunning) {
+    if (!$TargetRunning -and (!$HasOutput -or $ExitCode -ne 0)) {return 'BadTarget'}
+    if ($null -ne $ExitCode -and $ExitCode -ne 0) {return 'HelperExit'}
+    if (!$HasOutput) {return 'NoOutput'}
+    ''
+}
+
+
 function Invoke-MintCapture($Request,$ProgressData) {
-    $ProgressData.Phase='Get'
+    $ProgressData.Phase='Check'
+    $idNumber=[int]$Request.GameId
+    $seconds=[int]$Request.Length
+    if ($seconds -notin 30,60,120 -or !(Test-MintTarget $idNumber $Request.Name)) {throw 'BadTarget'}
     if (![Environment]::Is64BitOperatingSystem) {throw 'Need64'}
+    $ProgressData.Phase='Get'
     $folder=Get-MintFolder 'Runs'
     $path=Join-Path $folder ((New-BackupName 'Frames')+'.csv')
     try {$tool=Get-PresentMonBinary -AllowDownload}
     catch { if ($_.Exception.Message -match 'WrongHash') { throw 'WrongHash' }; throw 'Download' }
-    $idNumber=[int]$Request.GameId
-    $seconds=[int]$Request.Length
-    if ($idNumber -le 0 -or $seconds -notin 30,60,120) {throw 'BadTarget'}
     $router=''
     if ($Request.Ping) { $router=Get-LocalGateway }
     $ProgressData.Phase='Launch'
-    $proc=Get-Process -Id $idNumber -ErrorAction SilentlyContinue
-    if (!$proc -or $proc.ProcessName -ne $Request.Name -or $proc.SessionId -ne [Diagnostics.Process]::GetCurrentProcess().SessionId) {throw 'BadTarget'}
+    if (!(Test-MintTarget $idNumber $Request.Name)) {throw 'BadTarget'}
     $session='Mint-'+[guid]::NewGuid().ToString('N')
     $delay=10
     $arguments='--process_id '+$idNumber+' --v2_metrics --qpc_time --no_track_input --no_console_stats --terminate_after_timed --terminate_on_proc_exit --timed '+$seconds+' --session_name '+$session+' --output_file "'+$path+'"'
@@ -113,9 +158,16 @@ function Invoke-MintCapture($Request,$ProgressData) {
         $app.WaitForExit()
         $ProgressData.Exit=$app.ExitCode
         $ProgressData.File=$path
-        if ($app.ExitCode -ne 0 -or ![IO.File]::Exists($path)) {throw 'NoFrames'}
+        $issue=Get-MintOutputIssue $app.ExitCode ([IO.File]::Exists($path)) (Test-MintTarget $idNumber $Request.Name)
+        if ($issue) {throw $issue}
         $ProgressData.Phase='Read'
-        $stats=[Mint12.Frames]::Read($path,$idNumber)
+        try {
+            if ([IO.FileInfo]::new($path).Length -eq 0) {throw 'NoOutput'}
+            $stats=[Mint12.Frames]::Read($path,$idNumber)
+        } catch {
+            if (!(Test-MintTarget $idNumber $Request.Name)) {throw 'BadTarget'}
+            throw
+        }
         if ($stats.FirstQpc -gt 0) {
             $sync=@(foreach ($s in $samples) {
                 $sec=($s.Tick-$stats.FirstQpc)/[double][Diagnostics.Stopwatch]::Frequency

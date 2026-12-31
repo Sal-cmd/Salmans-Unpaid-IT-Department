@@ -6,7 +6,7 @@
 
 One menu for 18 common gaming PC tasks on Windows 11. The app opens in English. Select **العربية** at the top for Arabic. You can switch back with **English**.
 
-**v1.2.0-beta.2 · Gaming & Drivers Edition · Test build**
+**v1.2.0-beta.3 · Gaming & Drivers Edition · Test build**
 
 ## Picture walkthrough
 
@@ -43,7 +43,7 @@ Select a picture to enlarge it. The Windows and app illustrations use sample dat
 **Preview download** — Use the ZIP above while v1.2 is in testing. The GitHub branch ZIP may have a different filename and an extra outer folder. Open the folder containing `START-HERE.cmd`.
 
 1. **If PowerShell says `HelpDesk.ps1` is not digitally signed**, review the files and their source first. Only if you trust the download and your device permits it, right-click the original ZIP in Downloads and open **Properties → General**. If **Unblock** appears, tick it, then choose **Apply → OK**. [See the picture](docs/walkthrough/Windows-ZIP-Help.png).
-2. Right-click **Salmans-Unpaid-IT-Department-Mint-v1.2-Beta-2.zip** and select **Extract All**. If you extracted it before, choose a **new folder**. Click **Extract**. Open the new folder and keep the files together.
+2. Right-click **Salmans-Unpaid-IT-Department-Mint-v1.2-Beta-3.zip** and select **Extract All**. If you extracted it before, choose a **new folder**. Click **Extract**. Open the new folder and keep the files together.
 3. Check the source and review the included scripts. Double-click **START-HERE.cmd** from your usual account. Windows may hide the extension and show **START-HERE**. Leave the black window open while using the app.
 4. Select **My PC specs** and click **Show my specs**. This displays information without changing your PC.
 5. Pick a different task from the side menu whenever you like. Selecting a task only shows its instructions. Read them before clicking the mint-colored action button.
@@ -52,13 +52,31 @@ Open **[Salmans-IT-Guide-Mint-v1.2.html](docs/Salmans-IT-Guide-Mint-v1.2.html)**
 
 > This preview still needs hands-on testing on a Windows 11 PC. Keep an independent copy of important files. Check every backup before formatting a drive.
 
+## Higher FPS settings and the recording fix
+
+Open **Game test → Open game test → Higher FPS settings**. Choose **MW4** or **Marvel Rivals**, then the resolution shown in the game. The selected Windows screen suggests a starting point. Mint cannot read or apply your game options. The [interactive guide](docs/First-Test.html#fps) also works offline after extraction.
+
+| Game output | MW4 | Marvel Rivals |
+| --- | --- | --- |
+| 1080p · 1920 × 1080 | Start at native resolution. Turn off ray tracing if active, then test lower shadow filtering separately. | Keep native resolution. Try Global Illumination off and check character outlines. |
+| 2K · 2560 × 1440 | Try Quality upscaling. Check distant targets in motion. | Try Quality upscaling. Check effects during the same ability sequence. |
+| 4K · 3840 × 2160 | Try Balanced upscaling. Use Quality if distant detail suffers. | Try Balanced. Test Performance separately if you still need frames and can see ability cues clearly. |
+
+Use a supported DLSS, FSR or XeSS mode where available. Skip missing options. Check the gameplay FPS limit first. Keep frame generation off in both runs when measuring base performance. Change one option at a time and undo it if it hurts clarity or smoothness. These suggestions are starting points, with no guaranteed FPS gain.
+
+**Selected a game but saw no frames in Beta 2?** Beta 3 fixes a recording startup error. Use a new folder, enter a playable scene and click **Refresh**. Select the game process. Leave **Extra GPU timing** off and pick **30 sec → Record A**. Review the PresentMon prompt. If approved, switch back to the game within 10 seconds. Play until the timer ends. Return to Mint for your average FPS and 1% low. There is no live overlay.
+
+If capture still fails, read the message at the bottom. Leave security and anti-cheat enabled. Try **Import CSV** with a local PresentMon recording. Alternatively, go to **Higher FPS settings** and type comparable before and after FPS readings. Manual entries stay in the window, separate from recordings.
+
+[MW4 PC features and benchmark](https://www.callofduty.com/blog/2026/09/call-of-duty-modern-warfare-4-pc-trailer-tech-specs-features) · [Marvel Rivals graphics options](https://www.marvelrivals.com/gameupdate/20250108/41548_1205270.html)
+
 ## Two routes for your first comparison
 
 In **Game test**, choose the game, press **Refresh** and check the selected window. If the only result is a launcher, enter the game and refresh again. **Other** keeps manual selection available. For a repeatable test, start at the same spot and play for 60 seconds in each run.
 
 | Game | A · warm up first | B · change just one setting |
 | --- | --- | --- |
-| **Call of Duty** | Wait for shader preparation if shown. Use a private match or training area. Keep the map, bot count and loadout fixed. Sprint to cover, aim, fire and return. | Try one lower shadow setting if available. Keep render resolution, upscaling and the frame cap fixed. |
+| **Call of Duty · MW4** | Wait for shader preparation if shown. Use a private match or training area. Keep the map, bot count and loadout fixed. Sprint to cover, aim, fire and return. | Try one lower shadow setting if available. Keep render resolution, upscaling and the frame cap fixed. |
 | **Marvel Rivals** | In Practice Range, keep the hero and targets fixed. Strafe, fire and repeat the same ability sequence. | Try one lower effects setting if available. Watch whether ability cues are still easy to see. |
 
 Check **Frame generation or Lossless Scaling is on** if applicable. Keep it the same in A and B. For a baseline, switch it off in the game or scaling app for both runs. Frame generation can make an overlay show a different FPS count. No game options are changed for you.
@@ -69,7 +87,7 @@ Recordings can include your route, notes, game process and display settings. Kee
 
 **From the Windows app** · Open any picture for a full-size view. The examples use sample data.
 
-| Call of Duty | Marvel Rivals | Save the result |
+| MW4 | Marvel Rivals | Save the result |
 | --- | --- | --- |
 | [![Choose a game window, set your FPS target and press Record A.](docs/screens/Cod-en.png)](docs/screens/Cod-en.png) | [![Try example shows two 60-second runs. Choose a bar to see details.](docs/screens/Rivals-en.png)](docs/screens/Rivals-en.png) | [![Save result PNG appears after B. The sample picture is marked Example only.](docs/screens/Result-en.png)](docs/screens/Result-en.png) |
 

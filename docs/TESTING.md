@@ -76,8 +76,17 @@ The profile suite uses generated 30-second files at 60, 120, 144, 165, 240, 280,
 
 ### Before a public release
 
-1. Test COD with shaders ready, then repeat the same private route with a single change. Compare P99, 1% low, the two-budget count and visibility. Repeat in reverse order.
+1. Test MW4 with shaders ready, then repeat the same private route with a single change. Compare P99, 1% low, the two-budget count and visibility. Repeat in reverse order.
 2. Test Marvel Rivals with a fixed hero and sequence in Practice Range, including one test with external scaling off. Use the same frame generation mode within a pair.
 3. Verify process selection, real GPU readings, Alt + Tab, the consent dialog and standard-user UAC. Confirm the GUI still gives a helpful result when a protected game provides no data. Do not disable protection.
 4. Verify driver inventory on the real board and an unsupported model. Compare the proposed version from Norton against the correct device. No install is required for this test.
 5. Keep updated graphics, route and monitor notes with test results. A chart cannot establish input lag, prove a performance gain or replicate every multiplayer map.
+
+
+## Beta 3 recording and graphics checks
+
+- Run tests/Recorder.ps1 offline. Its six invalid requests exercise the same worker as the app from both languages. All must stop before download or elevation. Confirm that another process with twice as many frames never wins a selected-process recording.
+- On the hosted Windows runner, tests/Hosted.ps1 runs the same recorder and result reader on two 60-second Direct3D workloads. This does not validate game-specific behavior or the approval prompt of a standard Windows account.
+- On a normal gaming PC, enter a match before selecting the game. Start with 30 seconds and extra timing off. Decline the prompt once to test recovery. After approval on a later run, return within ten seconds, play the whole route, then confirm that the three timing values appear after the run. Keep all protection on.
+- Test both games at each available output resolution. Open Higher FPS settings, switch game and resolution, test two manual readings, then return to the original test. The recording plan and scores must be unchanged. Close the window and check that manual readings clear.
+- Compare two equivalent runs using the displayed suggestions, with a single manual change. Verify actual menu labels and visibility on the installed game build. Record missing options as unavailable. Confirm behavior with game restart, few frames and cancelled permission.

@@ -114,3 +114,20 @@ new vm.Script(script).runInNewContext(vm.createContext(sandbox),{timeout:1000});
   console.log(lang,'18 tools passed navigation / command / simulated clipboard / next / mobile selector / setup tests');
  }
 })().catch(ex=>{console.error(ex);process.exitCode=1})
+// The offline walkthrough and the Windows panel must recommend the same six setups.
+const fps=JSON.parse(fs.readFileSync('src/FpsGuide.json','utf8'))
+assert.deepEqual(JSON.parse(quick.match(/<script id="fpsData" type="application\/json">(.*?)<\/script>/s)[1]), fps)
+assert.deepEqual(Object.keys(fps),['Cod','Rivals'])
+for(const game of Object.values(fps)){
+ assert.deepEqual(game.options.map(item=>item.size),['1920 × 1080','2560 × 1440','3840 × 2160'])
+ for(const setup of game.options){
+  assert.equal(setup.rows.length,5)
+  assert.equal(new Set(setup.rows.map(row=>row.label)).size,5)
+  for(const lang of ['en','ar']){
+   assert(setup.first[lang]&&game.path[lang]&&game.fallback[lang])
+   for(const row of setup.rows)assert(row.label&&row.value&&row.note[lang])
+  }
+ }
+}
+for (const id of ['fpsCod','fpsRivals','out0','out1','out2'])assert(quick.includes('id="'+id+'"'))
+console.log('Windows and offline guide settings match across both games and three resolutions.')

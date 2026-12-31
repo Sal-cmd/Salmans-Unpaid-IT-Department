@@ -66,7 +66,7 @@ function Update-Filter {
     $groups=@{}
     foreach ($entry in $catalog.tools) {
         $words=($entry.nav.en,$entry.nav.ar,$entry.title.en,$entry.title.ar,$entry.id -join ' ')
-        if ($entry.id -eq 'gaming') { $words+=' COD Call of Duty Marvel Rivals FPS gaming مارفل كود' }
+        if ($entry.id -eq 'gaming') { $words+=' COD MW4 Modern Warfare 4 Call of Duty Marvel Rivals FPS gaming 1080p 1440p 2K 4K مارفل كود' }
         if ($entry.id -eq 'drivers') { $words+=' bluetooth audio Wi-Fi network wifi ethernet صوت بلوتوث واي فاي' }
         $match=(!$q -or $words.IndexOf($q,[StringComparison]::OrdinalIgnoreCase) -ge 0)
         if ($match) {$groups[[int]$entry.group]=$true}
@@ -239,7 +239,7 @@ function Show-Language {
     $lang = $state.Lang
     $window.FlowDirection = Get-UiText 'LeftToRight' 'RightToLeft'
     $ui.Brand.Text = Get-UiText "Salman’s Unpaid IT Department" 'قسم سلمان للدعم الفني بدون راتب'
-    $window.Title = 'Mint · v1.2.0-beta.2 · ' + $ui.Brand.Text
+    $window.Title = 'Mint · v1.2.0-beta.3 · ' + $ui.Brand.Text
     $ui.Tagline.Text = Get-UiText 'Ticket closed. Coffee pending.' 'أغلقنا الطلب. القهوة للحين بذمّتك.'
     $script:Language=$lang
     $ui.Invoice.Content=Get-UiText 'Invoice · 0 QAR' 'الفاتورة · ٠ ريال'
@@ -252,7 +252,7 @@ function Show-Language {
     $ui.FindHint.Text=Get-UiText 'Find a tool or game' 'ابحث عن أداة أو لعبة'
     $ui.NotFound.Text=Get-UiText 'No matches. Clear the search or try FPS or audio.' 'ما لقينا نتيجة. جرّب كود أو صوت.'
     [Windows.Automation.AutomationProperties]::SetName($ui.Find,$ui.FindHint.Text)
-    $ui.QuickGame.Content=Get-UiText 'Game test    /    COD + Rivals' 'اختبار اللعب    /    كود ومارفل'
+    $ui.QuickGame.Content=Get-UiText 'Game test    /    MW4 + Rivals' 'اختبار اللعب    /    كود ومارفل'
     $ui.QuickDriver.Content=Get-UiText 'Driver manager' 'إدارة التعريفات'
     $ui.ToolNav.Children.Clear()
     $state.Buttons = @{}
@@ -506,7 +506,7 @@ if ($TestUI) {
             $window.UpdateLayout()
             if ($ui.Run.ActualHeight -lt 26 -or $ui.StepScroll.ActualHeight -lt 32) {throw ('Small layout failed '+$entry.id)}
         }
-        foreach ($query in 'COD','Rivals','كود','مارفل') {
+        foreach ($query in 'COD','MW4','Rivals','كود','مارفل') {
             $ui.Find.Text=$query
             if ($state.Buttons.gaming.Visibility -ne 'Visible' -or $state.Buttons.saves.Visibility -ne 'Collapsed') {throw 'Game search failed'}
         }
@@ -526,7 +526,7 @@ if ($TestUI) {
             if ($ui.Heading.Text -ne $item.title.$locale -or $ui.Run.Content -ne $item.action.$locale) { throw ('Invalid layout ' + $item.id) }
             if ($ui.CommandBox.Visibility -ne 'Collapsed') { throw 'Commands should be optional.' }
             if ($ui.Output.Text -notlike ('*' + $item.after.$locale + '*')) { throw 'Missing next step.' }
-            if ($window.Title -ne ('Mint · v1.2.0-beta.2 · ' + $ui.Brand.Text) -or $ui.Brand.Text -eq '') { throw 'Check the brand.' }
+            if ($window.Title -ne ('Mint · v1.2.0-beta.3 · ' + $ui.Brand.Text) -or $ui.Brand.Text -eq '') { throw 'Check the brand.' }
             $want = '.\START-HERE.cmd ' + $item.id + (Get-UiText '' ' ar')
             if ($ui.Command.Text -ne $want) { throw 'The command must match the language and tool.' }
         }

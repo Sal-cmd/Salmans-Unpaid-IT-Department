@@ -6,16 +6,16 @@ $src=Join-Path (Split-Path $PSScriptRoot -Parent) 'src'
 . (Join-Path $src 'Gaming.ps1')
 Initialize-Frames
 function Assert-Profile($Ok,[string]$Why) {if (!$Ok) {throw $Why}}
-foreach ($name in 'cod','COD.EXE','cod26-cod.exe','BlackOpsColdWar.exe','ModernWarfare') {
+foreach ($name in 'cod','COD.EXE','cod26-cod.exe','cod26.exe','ModernWarfare4') {
     Assert-Profile ((Get-GameFamily $name) -eq 'Cod') 'Missed COD process'
 }
-foreach ($name in 'Marvel-Win64-Shipping','MarvelRivals.exe','C:\Games\Marvel-Win64-Shipping.exe') {
+foreach ($name in 'Marvel-Win64-Shipping','MarvelRivals.exe','Marvel-Win64-Shipping_pgo.exe','C:\Games\Marvel-Win64-Shipping.exe') {
     Assert-Profile ((Get-GameFamily $name) -eq 'Rivals') 'Missed Rivals process'
 }
 foreach ($name in 'codLauncher','MarvelRivals_Launcher.exe','bootstrapper.exe','Steam','LosslessScaling','EpicGamesLauncher') {
     Assert-Profile ((Get-GameFamily $name) -eq 'Launcher') 'Launcher mistaken for game'
 }
-foreach ($name in 'Discord','CoD-helper','MarvelEditor.exe','Codec','Rivals2','notcod.exe') {
+foreach ($name in 'Discord','BlackOpsColdWar.exe','ModernWarfare','cod25-cod.exe','CoD-helper','MarvelEditor.exe','Codec','Rivals2','notcod.exe') {
     Assert-Profile ((Get-GameFamily $name) -eq 'Other') 'False game recognition'
 }
 $root=Join-Path ([IO.Path]::GetTempPath()) ('Mint-trial-'+[guid]::NewGuid().ToString('N'))
@@ -113,3 +113,39 @@ try {
     if ([IO.Directory]::Exists($root)) {[IO.Directory]::Delete($root,$true)}
 }
 "Passed $count synthetic game captures, high refresh timing, labels and fair comparisons."
+$hub=[pscustomobject]@{ProcessName='cod'}
+$game=[pscustomobject]@{ProcessName='cod26-cod'}
+$mr=[pscustomobject]@{ProcessName='Marvel-Win64-Shipping'}
+Assert-Profile ((Get-MintGameIndex @($hub,$game,$mr) 'Cod') -eq 2) 'Hub chosen over MW4'
+Assert-Profile ((Get-MintGameIndex @($hub,$game,$mr) 'Rivals') -eq 3) 'Rivals choice'
+Assert-Profile ((Get-MintGameIndex @($game,$game) 'Cod') -eq 0) 'Multiple targets need user selection'
+Assert-Profile ((Get-MintGameIndex @($mr,$mr) 'Rivals') -eq 0) 'Ambiguous Rivals targets'
+Assert-Profile ((Get-MintGameIndex @($hub) 'Rivals') -eq 0) 'Unexpected unrelated target'
+foreach ($case in @(@('Display 1 · 1920 × 1080 · 144 Hz',0),@('2560 × 1440',1),@('3840x2160',2),@('Display 2',0))) {
+    Assert-Profile ((Get-GuidanceResolution $case[0]) -eq $case[1]) 'Resolution suggestion'
+}
+$settings=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $src 'FpsGuide.json') | ConvertFrom-Json
+foreach ($Language in 'en','ar') {
+    $prompts=@()
+    foreach ($title in 'Cod','Rivals') {
+        $gameTips=$settings.$title
+        Assert-Profile ($gameTips.options.Count -eq 3 -and $gameTips.path.$Language -and $gameTips.fallback.$Language) 'Missing settings'
+        foreach ($pick in 0,1,2) {
+            $entry=$gameTips.options[$pick]
+            Assert-Profile ($entry.size -eq @('1920 × 1080','2560 × 1440','3840 × 2160')[$pick]) 'Resolution mismatch'
+            Assert-Profile ($entry.rows.Count -eq 5 -and $entry.first.$Language) 'Missing first change'
+            Assert-Profile ($entry.rows.value -contains @('Native · 100%','Quality','Balanced')[$pick]) 'Missing scaling setting'
+            foreach ($item in $entry.rows) {
+                Assert-Profile ($item.label -and $item.value -and $item.note.$Language) 'Incomplete recommendation'
+            }
+            $prompts+=$entry.first.$Language
+        }
+    }
+    Assert-Profile (@($prompts | Sort-Object -Unique).Count -eq 6) 'Duplicate settings'
+    Assert-Profile ((Get-ManualFpsChange '١٢٠٫٠' '144,0') -match '\+20') 'Manual decimal and Arabic numerals'
+    Assert-Profile ((Get-ManualFpsChange '200' '150') -match '-25') 'FPS regression reported incorrectly'
+    foreach ($bad in '0','1001','NaN','-1','1e2','1.20','1.2.3','') {
+        Assert-Profile ((Get-ManualFpsChange $bad '240') -notmatch '%') 'Invalid FPS accepted'
+    }
+}
+'Six higher FPS presets, two languages, process choices and manual comparison passed.'

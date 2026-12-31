@@ -64,7 +64,7 @@ namespace Mint12 {
         public static Result Read(string path,int target) {
             Dictionary<string,Track> tracks = new Dictionary<string,Track>();
             Track best=null;
-            int lost=0, rows=0;
+            int lost=0, rows=0, matched=0;
             string metric;
             using(FileStream fs=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read)) {
                 if (fs.Length>67108864) throw new InvalidDataException("LargeCSV");
@@ -73,7 +73,7 @@ namespace Mint12 {
                     int ms=Col(h,"FrameTime"), app=Col(h,"Application"), pid=Col(h,"ProcessID"), chain=Col(h,"SwapChainAddress");
                     int q=Col(h,"CPUStartQPC"),gpu=Col(h,"GPUBusy");
                     if (ms<0) ms=Col(h,"MsBetweenPresents");
-                    if (ms<0) throw new InvalidDataException("Header");
+                    if (ms<0 || (target>0 && pid<0)) throw new InvalidDataException("Header");
                     if (q<0) q=Col(h,"TimeInQPC");
                     if (q<0) q=Col(h,"QPCTime");
                     metric=h[ms].Trim();
@@ -85,6 +85,7 @@ namespace Mint12 {
                         int process=0;
                         if(pid>=0 && !Int32.TryParse(f[pid],out process)) {lost++;continue;}
                         if(target>0 && target!=process) continue;
+                        ++matched;
                         double delta=Parse(f[ms]);
                         if(delta<=0 || delta>60000) {lost++; continue;}
                         string name=app<0?"CSV":f[app].Trim();
@@ -102,7 +103,9 @@ namespace Mint12 {
                     }
                 }
             }
-            if(best==null || best.Ms.Count<30) throw new InvalidDataException("NoFrames");
+            if(target>0 && rows>0 && matched==0) throw new InvalidDataException("NoMatch");
+            if(best==null) throw new InvalidDataException("NoFrames");
+            if(best.Ms.Count<30) throw new InvalidDataException("TooFewFrames");
             return Calculate(best,lost,tracks.Count,metric);
         }
         public static Result Demo(bool second) {

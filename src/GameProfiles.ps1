@@ -2,8 +2,8 @@
 function Get-GameFamily([string]$App) {
     $name=($App.Trim() -replace '^.*[\\/]','' -replace '\.exe$','')
     switch -Regex ($name) {
-        '^(?:cod|cod[0-9]{2}-cod|cod[0-9]{2}|ModernWarfare|BlackOpsColdWar|BlackOps4|cod[0-9]{2}-cod[0-9]{2})$' {return 'Cod'}
-        '^(?:Marvel-Win64-Shipping|MarvelRivals-Win64-Shipping|MarvelRivals|Rivals-Win64-Shipping)$' {return 'Rivals'}
+        '^(?:cod|cod26|cod26-cod(?:26)?|ModernWarfare4)$' {return 'Cod'}
+        '^(?:Marvel-Win64-Shipping(?:_pgo)?|MarvelRivals-Win64-Shipping|MarvelRivals|Rivals-Win64-Shipping)$' {return 'Rivals'}
         '(^bootstrapper|launcher|crashreport|^steam$|^battle\.net$|^explorer$|^xboxpcapp$|^gamebar$|^losslessscaling$)' {return 'Launcher'}
     }
     'Other'
@@ -95,4 +95,41 @@ function Get-PairIssue($A,$B) {
         return (Get-Text 'Repeat on the same monitor for the same duration. Record at least 10 seconds per run.' 'كرّر التجربة على نفس الشاشة ولنفس المدة، عشر ثواني على الأقل لكل مرة.')
     }
     ''
+}
+
+function Get-GuidanceResolution([string]$Display) {
+    # Use the selected display as a starting point. The player confirms their game output.
+    if ($Display -match '\b3840\s*[×x]\s*2160\b') {return 2}
+    if ($Display -match '\b2560\s*[×x]\s*1440\b') {return 1}
+    return 0
+}
+function Get-ManualFpsChange([string]$Before,[string]$After) {
+    $readings=@()
+    foreach ($inputValue in $Before,$After) {
+        if (!$inputValue.Trim()) {continue}
+        $number=$inputValue.Trim() -replace '[,٫]','.'
+        foreach ($i in 0..9) {$number=$number.Replace([char](1632+$i),[char](48+$i))}
+        if ($number -notmatch '^[0-9]{1,4}(?:\.[0-9])?$' -or [double]$number -lt 1 -or [double]$number -gt 1000) {
+            return (Get-Text 'Enter 1–1000 FPS, with up to one decimal.' 'اكتب من ١ إلى ١٠٠٠ مع منزلة عشرية واحدة كحد أقصى.')
+        }
+        $readings+=[double]$number
+    }
+    if ($readings.Count -ne 2) {return (Get-Text 'Enter both readings to see the difference.' 'أدخل القراءتين عشان تشوف الفرق.')}
+    $change=$readings[1]-$readings[0]
+    if ($change -eq 0) {return (Get-Text 'Manual · No change in FPS' 'يدوي · نفس عدد الإطارات')}
+    $prefix=Get-Text 'Manual' 'يدوي'
+    return ('{0}  ·  {1:+0.0;-0.0;0} FPS  ({2:+0.0;-0.0;0}%)' -f $prefix,$change,(100.0*$change/$readings[0]))
+}
+function Get-MintGameIndex($Games,[string]$Family) {
+    if ($Family -notin 'Cod','Rivals') {return 0}
+    $matchesFound=@(for ($i=0;$i -lt $Games.Count;$i++) {
+        if ((Get-GameFamily $Games[$i].ProcessName) -eq $Family) { $i+1 }
+    })
+    # A game hub can stay open alongside the actual game. Only prefer a single specific name.
+    $specific=@(foreach ($index in $matchesFound) {
+        if ($Games[$index-1].ProcessName -match '^(?:cod26-cod|Marvel-Win64-Shipping(?:_pgo)?)$') {$index}
+    })
+    if ($specific.Count -eq 1) {return $specific[0]}
+    if ($matchesFound.Count -eq 1) {return $matchesFound[0]}
+    return 0
 }

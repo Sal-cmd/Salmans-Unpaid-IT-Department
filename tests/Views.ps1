@@ -1,5 +1,5 @@
 ﻿# Render the WPF controls under test only. No desktop screenshot or real PC information.
-param([Parameter(Mandatory)]$Window,[ValidateSet('Home','Cod','Rivals','Drivers')][string]$View,[ValidateSet('en','ar')][string]$Locale)
+param([Parameter(Mandatory)]$Window,[ValidateSet('Home','Cod','Rivals','Drivers','FpsCod','FpsRivals')][string]$View,[ValidateSet('en','ar')][string]$Locale)
 $ErrorActionPreference='Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or !$env:MINT_VIEWS) {return}
 $folder=Join-Path $env:RUNNER_TEMP 'Mint-Views'

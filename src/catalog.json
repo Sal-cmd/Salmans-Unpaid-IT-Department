@@ -68,8 +68,8 @@
         "ar": "كيف سلاسة اللعب؟"
       },
       "desc": {
-        "en": "Test Call of Duty, Marvel Rivals or another game. Compare two runs to see if one change helped.",
-        "ar": "جرّب كود أو مارفل رايفلز أو أي لعبة. قارن تجربتين وشوف إذا التغيير فادك."
+        "en": "Find higher FPS settings for MW4 and Marvel Rivals or compare two recordings of your game.",
+        "ar": "شوف إعدادات رفع الإطارات لـ MW4 ومارفل رايفلز أو قارن تسجيلين للعبتك."
       },
       "scope": {
         "en": "Local recordings",
@@ -80,16 +80,16 @@
         "ar": "افتح اختبار اللعب"
       },
       "tip": {
-        "en": "Choose Try example or select a game profile. Warm up on one map in COD or visit the Practice Range in Marvel Rivals.",
-        "ar": "اضغط جرّب المثال أو اختَر لعبتك. تدرب بخريطة ثابتة في كود أو بساحة التدريب في مارفل رايفلز."
+        "en": "Choose Higher FPS settings for 1080p, 2K or 4K. You can use the guide without recording or downloading anything.",
+        "ar": "اضغط إعدادات لرفع الإطارات لدقة 1080p أو 2K أو 4K. الدليل يشتغل بدون تسجيل أو تنزيل."
       },
       "after": {
-        "en": "Choose your game window, then Record A. The first capture needs PresentMon and Windows approval. Change one setting in the game and repeat for B.",
-        "ar": "اختر نافذة اللعبة واضغط سجّل A. أول تسجيل يحتاج PresentMon وموافقة ويندوز. غيّر إعداد باللعبة وكرّر في B."
+        "en": "Enter a match. Refresh and select the game. Choose Record A, review the prompt and return within 10 seconds. FPS appears in Mint after the run.",
+        "ar": "ادخل مباراة. اضغط تحديث واختر اللعبة ثم سجّل A. راجع الطلب وارجع للعبة خلال ١٠ ثواني. النتيجة تطلع في مينت بعد التسجيل."
       },
       "helpText": {
-        "en": "No frames? Select the game itself and play for the full timer. Try a local PresentMon CSV if capture is unavailable. Leave all game protections on.",
-        "ar": "ما فيه إطارات؟ اختر اللعبة نفسها والعب طول الوقت. إذا تعذّر التسجيل جرّب استيراد CSV من PresentMon. خلّ حماية اللعبة شغّالة."
+        "en": "No frames? Check the selected game process and leave Extra GPU timing off. Keep protection on. Compare by hand in Higher FPS settings or import a local PresentMon CSV.",
+        "ar": "ما ظهرت الإطارات؟ تأكد من عملية اللعبة وخلّ توقيت الكرت الإضافي مطفّي والحماية شغّالة. قارن يدويًا في إعدادات لرفع الإطارات أو استورد CSV محلي من PresentMon."
       }
     },
     {

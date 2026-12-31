@@ -109,7 +109,7 @@
  </Window.Resources>
  <Grid Margin="20,14">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <DockPanel Margin="0,2,0,16">
+  <DockPanel Name="GameHeader" Margin="0,2,0,16">
    <Border DockPanel.Dock="Left" Background="#63E5C2" Width="48" Height="48" CornerRadius="14" Margin="0,0,13,0">
     <Path Stretch="Uniform" Width="29" Stroke="#0D2230" StrokeThickness="2" StrokeLineJoin="Round" Data="M1,14 L7,14 11,6 15,21 20,10 23,14 29,14 M4,22 H10 M18,4 H26"/>
    </Border>
@@ -134,7 +134,7 @@
       <TextBlock Name="Step1" Style="{StaticResource head}"/>
       <Grid Name="Profiles" Margin="0,10,0,5">
        <Grid.ColumnDefinitions><ColumnDefinition Width="37*"/><ColumnDefinition Width="40*"/><ColumnDefinition Width="23*"/></Grid.ColumnDefinitions>
-       <Button Name="Cod" Padding="2,9" Margin="0,0,4,0" FontSize="13" Content="Call of Duty"/>
+       <Button Name="Cod" Padding="2,9" Margin="0,0,4,0" FontSize="13" Content="MW4"/>
        <Button Name="Rivals" Grid.Column="1" Padding="2,9" Margin="0,0,4,0" FontSize="13" Content="Marvel Rivals"/>
        <Button Name="Other" Grid.Column="2" Padding="2,9" Margin="0" FontSize="13"/>
       </Grid>
@@ -190,6 +190,7 @@
         <TextBlock Name="RouteName" FontSize="22" FontWeight="Bold" Margin="0,2,0,4"/>
         <TextBlock Name="Prep" FontSize="14" Foreground="#D6E7ED"/>
         <TextBlock Name="PathHint" Margin="0,4,0,0" FontSize="13" Foreground="#B3CCD7"/>
+        <Button Name="FpsOpen" HorizontalAlignment="Left" Margin="0,11,0,0" Background="#63E5C2" Foreground="#06211B" Padding="14,7"/>
        </StackPanel>
       </DockPanel>
      </Border>
@@ -274,9 +275,102 @@
     </StackPanel>
    </ScrollViewer>
   </Grid>
-  <StackPanel Grid.Row="2" Margin="0,9,0,0">
+  <StackPanel Name="GameFoot" Grid.Row="2" Margin="0,9,0,0">
    <ProgressBar Name="Bar" Height="4" Minimum="0" Maximum="100" Foreground="#63E5C2" BorderThickness="0" Background="#213849"/>
    <TextBlock Name="Status" Margin="0,6,0,0" FontSize="14" Foreground="#CFDFE9" AutomationProperties.LiveSetting="Polite"/>
   </StackPanel>
+  <Grid Name="FpsPage" Grid.RowSpan="3" Background="#0B1521" Visibility="Collapsed">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+   <DockPanel Margin="2,4,4,14">
+    <Button Name="FpsBack" DockPanel.Dock="Right" VerticalAlignment="Center" Padding="16,10" Margin="15,0,0,0"/>
+    <StackPanel>
+     <TextBlock Name="FpsTitle" FontSize="25" FontWeight="Bold"/>
+     <TextBlock Name="FpsIntro" Foreground="#BDD0DE" FontSize="14" Margin="0,3,0,0"/>
+    </StackPanel>
+   </DockPanel>
+   <ScrollViewer Name="FpsScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="2,0,5,10">
+     <Grid Margin="0,2,0,13">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="44*"/><ColumnDefinition Width="56*"/></Grid.ColumnDefinitions>
+      <StackPanel Margin="0,0,16,0">
+       <TextBlock Name="FpsChooseGame" Foreground="#9BB4C7" FontSize="13" FontWeight="SemiBold"/>
+       <UniformGrid Columns="2" Margin="0,6,0,0">
+        <Button Name="PickCod" Content="MW4" Tag="Cod" Padding="3,11"/>
+        <Button Name="PickRivals" Content="Marvel Rivals" Tag="Rivals" Padding="3,11"/>
+       </UniformGrid>
+      </StackPanel>
+      <StackPanel Grid.Column="1">
+       <TextBlock Name="FpsChooseRes" Foreground="#9BB4C7" FontSize="13" FontWeight="SemiBold"/>
+       <UniformGrid Columns="3" Margin="0,6,0,0" FlowDirection="LeftToRight">
+        <Button Name="Pick1080" Content="1080p" Tag="0" Padding="2,11"/>
+        <Button Name="Pick1440" Content="2K  /  1440p" Tag="1" Padding="2,11"/>
+        <Button Name="Pick2160" Content="4K  /  2160p" Tag="2" Padding="2,11" Margin="0,2"/>
+       </UniformGrid>
+      </StackPanel>
+     </Grid>
+     <Border CornerRadius="14" BorderBrush="#2D6066" BorderThickness="1" Padding="19,15" Margin="0,0,0,13">
+      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,.7">
+       <GradientStop Color="#143C3B" Offset="0"/><GradientStop Color="#112F38" Offset=".52"/><GradientStop Color="#152A40" Offset="1"/>
+      </LinearGradientBrush></Border.Background>
+      <DockPanel>
+       <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="18,0,2,0">
+        <TextBlock Name="FpsPixels" FlowDirection="LeftToRight" Foreground="#91F4D6" FontSize="20" FontWeight="SemiBold"/>
+        <TextBlock Name="FpsOutput" Foreground="#BED6E1" FontSize="12" TextAlignment="Center" Margin="0,3,0,0"/>
+       </StackPanel>
+       <StackPanel>
+        <TextBlock Name="FpsGameName" FlowDirection="LeftToRight" FontSize="21" FontWeight="Bold"/>
+        <TextBlock Name="FpsMenu" FlowDirection="LeftToRight" Foreground="#75EDC9" FontSize="14" FontWeight="SemiBold" Margin="0,3,0,5"/>
+        <TextBlock Name="FpsPath" FontSize="14" Foreground="#D6E7ED"/>
+       </StackPanel>
+      </DockPanel>
+     </Border>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="59*"/><ColumnDefinition Width="41*"/></Grid.ColumnDefinitions>
+      <Border Background="#12202E" CornerRadius="13" BorderThickness="1" BorderBrush="#2A4050" Padding="17,14" VerticalAlignment="Top">
+       <StackPanel>
+        <TextBlock Name="FpsListTitle" Style="{StaticResource head}"/>
+        <TextBlock Name="FpsListHint" Style="{StaticResource hint}" Margin="0,4,0,5"/>
+        <ItemsControl Name="FpsList" Focusable="False">
+         <ItemsControl.ItemTemplate><DataTemplate>
+          <Border BorderBrush="#293F50" BorderThickness="0,1,0,0" Padding="0,11,0,10">
+           <StackPanel>
+            <DockPanel>
+             <Border Background="#17443D" Padding="10,4" CornerRadius="6" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Mode}" FlowDirection="LeftToRight" Foreground="#9AF4DB" FontSize="14" FontWeight="SemiBold"/>
+             </Border>
+             <TextBlock Text="{Binding Option}" FlowDirection="LeftToRight" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="15" Foreground="#F4F9FE"/>
+            </DockPanel>
+            <TextBlock Text="{Binding Why}" FontSize="13" Foreground="#C4D6E5" Margin="0,5,0,0"/>
+           </StackPanel>
+          </Border>
+         </DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+       </StackPanel>
+      </Border>
+      <StackPanel Grid.Column="1" Margin="13,0,0,0">
+       <Border Background="#12332F" CornerRadius="13" BorderBrush="#226456" BorderThickness="1" Padding="17,14">
+        <StackPanel>
+         <TextBlock Name="FpsStart" Style="{StaticResource head}"/>
+         <TextBlock Name="FpsFirst" Foreground="#F4FFFD" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,8" AutomationProperties.LiveSetting="Polite"/>
+         <TextBlock Name="FpsCheck" Foreground="#C6E7DD" FontSize="14"/>
+        </StackPanel>
+       </Border>
+       <Border Background="#12202E" BorderBrush="#2A4050" BorderThickness="1" CornerRadius="13" Padding="17,14" Margin="0,12,0,0">
+        <StackPanel>
+         <TextBlock Name="ManualTitle" FontSize="17" FontWeight="Bold" Foreground="#FFCF80"/>
+         <TextBlock Name="ManualTip" Margin="0,5,0,8" Foreground="#D3E4EF"/>
+         <UniformGrid Columns="2" FlowDirection="LeftToRight">
+          <StackPanel Margin="0,0,4,0"><TextBlock Name="ManualLabelA" Style="{StaticResource hint}"/><TextBox Name="ManualA" MaxLength="6"/></StackPanel>
+          <StackPanel Margin="4,0,0,0"><TextBlock Name="ManualLabelB" Style="{StaticResource hint}"/><TextBox Name="ManualB" MaxLength="6"/></StackPanel>
+         </UniformGrid>
+         <TextBlock Name="ManualResult" FontWeight="SemiBold" FontSize="15" Foreground="#85EBCF" Margin="0,9,0,0" AutomationProperties.LiveSetting="Polite"/>
+         <TextBlock Name="ManualNotice" Style="{StaticResource hint}" Margin="0,6,0,0"/>
+        </StackPanel>
+       </Border>
+      </StackPanel>
+     </Grid>
+    </StackPanel>
+   </ScrollViewer>
+  </Grid>
  </Grid>
 </Window>

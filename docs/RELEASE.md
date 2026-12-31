@@ -1,11 +1,18 @@
-# Mint v1.2.0-beta.2 · Gaming & Drivers Edition
+# Mint v1.2.0-beta.3 · Gaming & Drivers Edition
 
-This is the second Windows 11 test build. Windows PowerShell 5.1 is built in. The app is unsigned. Review the source and follow your device policy. Use a new folder and keep the files together. Find [startup help](Startup-Help.html) and the [picture guide](First-Test.html) in docs.
+This is the third Windows 11 test build. Windows PowerShell 5.1 is built in. The app is unsigned. Review the source and follow your device policy. Use a new folder and keep the files together. Find [startup help](Startup-Help.html) and the [picture guide](First-Test.html) in docs.
 
-## What changed in Beta 2
+## What changed in Beta 3
+
+- Fixed a startup failure after selecting a game. Record A and B now share their PowerShell entry point with the Windows integration test. The recorder checks the selected process before fetching the helper and again before launch.
+- Separate messages identify a closed game, missing output, helper failure, mismatched process or too few usable frames. Check the results in Mint after the timer ends.
+- Higher FPS settings covers MW4 and Marvel Rivals at 1080p, 2K (1440p) and 4K. Choose one change in the game yourself. The matching offline guide works without a download.
+- Enter average FPS by hand if recording is unavailable. Each game and resolution keeps separate readings while this window is open. These entries never create recordings, frame charts or 1% lows.
+
+## Carried over from Beta 2
 
 - Search all 18 tools from the main window, including English and Arabic game names. Press Enter to open instructions. Press Escape to clear the search.
-- **Call of Duty** and **Marvel Rivals** have separate test routes. Select the game window before recording. Supported process names help identify the right window. Mint does not modify game files, attach to a game or turn off protection.
+- **MW4** and **Marvel Rivals** have separate test routes. Select the game window before recording. Supported process names help identify the right window. Mint does not modify game files, attach to a game or turn off protection.
 - Compare average FPS, 1% low and the 99th percentile of frame time. Mint shows the time allowed for your target FPS and counts frames taking more than twice that long. A high average can hide uneven delivery.
 - Keep the target, route and frame generation state fixed between A and B. The profiles offer a manual change to test. Mint cannot check what you selected inside the game.
 - Keep the matching **.mint.json** next to the CSV to restore the route, settings, note and readings. An altered CSV loses its automatic connection to those notes. Plain CSVs from other tools need an Application column for comparisons.
@@ -26,7 +33,9 @@ This is the second Windows 11 test build. Windows PowerShell 5.1 is built in. Th
 
 **Driver manager** now separates Windows offers, installed components, device errors and manufacturer listings. **Manufacturer** checks selected ASUS models with permission. It can compare a version you read in another app. This screen never installs drivers. For the first test, stop after reviewing results.
 
-## النسخة التجريبية الثانية للألعاب والتعريفات ١٫٢
+## النسخة التجريبية الثالثة للألعاب والتعريفات ١٫٢
+
+أصلحنا مشكلة كانت تمنع بدء التسجيل بعد اختيار اللعبة. اختر **إعدادات لرفع الإطارات** عشان تشوف اقتراحات MW4 ومارفل رايفلز لدقة 1080p أو 2K أو 4K. غيّر خيار واحد بنفسك. تقدر تقارن متوسطين يدويًا بشكل منفصل إذا التسجيل ما اشتغل. النتائج تظهر بعد انتهاء المؤقّت.
 
 النسخة غير موقّعة. راجع الملفات وتعليمات جهازك. فك الضغط في مجلد جديد وافتح `START-HERE.cmd`. اضغط **العربية** ثم **اختبار اللعب ← افتح اختبار اللعب ← جرّب المثال**. [الشرح بالصور](First-Test.html#ar) و[مساعدة التشغيل](Startup-Help.html) موجودين في مجلد docs.
 
@@ -37,4 +46,4 @@ This is the second Windows 11 test build. Windows PowerShell 5.1 is built in. Th
 من إدارة التعريفات شوف وش عرض ويندوز وقارنه بصفحة الشركة أو برقم الإصدار المقترح من برنامج ثاني. في أول تجربة اكتفِ بالمقارنة بدون تثبيت.
 
 
-في النسخة الثانية ابحث عن **كود** أو **مارفل** من أول شاشة. اختر اللعبة في اختبار اللعب. ثبّت الهدف والمسار وتوليد الإطارات وغيّر إعداد واحد فقط. قارن أبطأ ١٪ وزمن P99. الرقم الأقل في P99 يعني إن ٩٩٪ من الإطارات خلصت في وقت أقصر. لحفظ الملاحظات والقراءات خلّ ملف **.mint.json** بجانب ملف CSV.
+في النسخة الثالثة ابحث عن **كود** أو **مارفل** من أول شاشة. اختر اللعبة في اختبار اللعب. ثبّت الهدف والمسار وتوليد الإطارات وغيّر إعداد واحد فقط. قارن أبطأ ١٪ وزمن P99. الرقم الأقل في P99 يعني إن ٩٩٪ من الإطارات خلصت في وقت أقصر. لحفظ الملاحظات والقراءات خلّ ملف **.mint.json** بجانب ملف CSV.

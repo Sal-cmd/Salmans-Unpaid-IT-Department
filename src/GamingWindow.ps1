@@ -18,7 +18,7 @@ foreach ($n in $doc.SelectNodes('//*[@Name and not(ancestor::*[local-name()="Con
     $v[$key]=$win.FindName($key)
     if (!$v[$key]) {throw ('Gaming control missing '+$key)}
 }
-$g=@{A=$null;B=$null;Games=@();Screens=@();History=@();Undo=$null;Job=$null;Pipe=$null;Space=$null;Tracker=$null;Label='';Current='';Limit=60;Ready=$false;Series='A';Second=0;Demo=$false}
+$g=@{A=$null;B=$null;Games=@();Screens=@();History=@();Undo=$null;Job=$null;Tracker=$null;Label='';Current='';Limit=60;Ready=$false;Series='A';Second=0;Demo=$false}
 $timer=[Windows.Threading.DispatcherTimer]::new()
 $timer.Interval=[timespan]::FromMilliseconds(250)
 $win.Title=$v.Title.Text=Get-Text 'Game test' 'اختبار اللعب'
@@ -29,7 +29,7 @@ $v.Practice.Content=Get-Text 'Try example' 'جرّب المثال'
 $v.Guide.Content=Get-Text 'Pictures' 'الصور'
 $v.Done.Content=Get-Text 'Close' 'إغلاق'
 $v.Step1.Text=Get-Text '1   Pick your game' '١   اختر لعبتك'
-$v.GameHint.Text=Get-Text 'Open the game first. Return here and refresh.' 'افتح اللعبة أول ثم ارجع هنا واضغط تحديث.'
+$v.GameHint.Text=Get-Text 'Enter a match, then refresh. Check the game name and process ID.' 'ادخل مباراة واضغط تحديث. تأكد من اسم اللعبة ورقم العملية.'
 $v.Refresh.Content=Get-Text 'Refresh' 'تحديث'
 $v.MonitorLabel.Text=Get-Text 'Screen you play on' 'الشاشة اللي تلعب عليها'
 $v.TargetLabel.Text=Get-Text 'Target FPS' 'هدف الإطارات'
@@ -41,7 +41,7 @@ $v.NoteLabel.Text=Get-Text 'Optional note, e.g. Shadows high' 'ملاحظة اخ
 $v.NetLabel.Text=Get-Text 'Also ping router and Cloudflare (1.1.1.1)' 'افحص بنق الراوتر وكلاودفلير بعد (1.1.1.1)'
 $v.DetailedLabel.Text=Get-Text 'Extra GPU timing (optional)' 'توقيت الكرت الإضافي (اختياري)'
 $v.ChimeLabel.Text=Get-Text 'Play a sound when recording ends' 'نبّهني بصوت عند انتهاء التسجيل'
-$v.CaptureHint.Text=Get-Text 'After approval, switch to your game within 10 seconds. Play until the timer ends. Come back with Alt + Tab.' 'بعد الموافقة ارجع للعبة خلال عشر ثواني. العب لين يخلص الوقت ثم ارجع بمفاتيح Alt + Tab.'
+$v.CaptureHint.Text=Get-Text 'Switch back within 10 seconds of approval. Play until the timer ends. FPS appears here after the run.' 'بعد الموافقة ارجع للعبة خلال عشر ثواني. العب لين ينتهي الوقت. تظهر الإطارات هنا بعد التسجيل.'
 $v.Folder.Content=Get-Text 'My recordings' 'تسجيلاتي'
 $v.Reset.Content=Get-Text 'Start over' 'من جديد'
 $v.Step3.Text=Get-Text '3   Compare the runs' '٣   قارن التجربتين'
@@ -109,16 +109,10 @@ function Set-Family([string]$Family,[bool]$Pick=$true) {
     if ($Pick) {
         $g.Picking=$true
         try {
-            $idx=0
-            if ($Family -ne 'Other') {
-                $idxs=@(for ($i=0;$i -lt $g.Games.Count;$i++) {
-                    if ((Get-GameFamily $g.Games[$i].ProcessName) -eq $Family) { $i+1 }
-                })
-                if ($idxs.Count -eq 1) { $idx=$idxs[0] }
-            }
+            $idx=Get-MintGameIndex $g.Games $Family
             $v.GameList.SelectedIndex=$idx
             if ($idx) {
-                $v.Status.Text=Get-Text 'Found one game window. Check the name before recording.' 'لقينا نافذة لعبة. راجع الاسم قبل التسجيل.'
+                $v.Status.Text=Get-Text 'Check the process name before recording. For MW4, enter a match first if the game hub is open.' 'تأكّد من اسم العملية قبل التسجيل. في MW4 ادخل مباراة أول إذا كان المشغّل مفتوح.'
             } else {
                 $v.Status.Text=Get-Text 'Open your game, click Refresh and choose its window. Try example works without a game.' 'افتح اللعبة واضغط تحديث واختر نافذتها. المثال يشتغل بدون لعبة.'
             }
@@ -149,23 +143,23 @@ function Show-TimingCards {
 
 function Get-Games {
     $last=$null
-    if ($v.GameList.SelectedIndex -gt 0) {$last=$g.Games[$v.GameList.SelectedIndex-1].Id}
+    if ($v.GameList.SelectedIndex -gt 0) {$last=$g.Games[$v.GameList.SelectedIndex-1]}
     $g.Picking=$true
     $v.GameList.Items.Clear()
     [void]$v.GameList.Items.Add((Get-Text 'Choose a running game…' 'اختر اللعبة المفتوحة…'))
-    if ($TestUI) { $g.Games=@([pscustomobject]@{ProcessName='Example';Id=75;MainWindowTitle='Test'},[pscustomobject]@{ProcessName='cod';Id=101},[pscustomobject]@{ProcessName='Marvel-Win64-Shipping';Id=102}) }
+    if ($TestUI) { $g.Games=@([pscustomobject]@{ProcessName='Example';Id=75;MainWindowTitle='Test'},[pscustomobject]@{ProcessName='cod26-cod';Id=101},[pscustomobject]@{ProcessName='Marvel-Win64-Shipping';Id=102}) }
     else {
         $currentSession=[Diagnostics.Process]::GetCurrentProcess().SessionId
         $g.Games=@(Get-Process -ErrorAction SilentlyContinue | Where-Object {
-            $_.Id -ne $PID -and $_.SessionId -eq $currentSession -and $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -and $_.ProcessName -notin 'ShellExperienceHost','TextInputHost','SearchHost','ApplicationFrameHost'
+            $_.Id -ne $PID -and $_.SessionId -eq $currentSession -and $_.MainWindowHandle -ne 0 -and
+            ($_.MainWindowTitle -or (Get-GameFamily $_.ProcessName) -in 'Cod','Rivals') -and
+            (Get-GameFamily $_.ProcessName) -ne 'Launcher' -and $_.ProcessName -notin 'ShellExperienceHost','TextInputHost','SearchHost','ApplicationFrameHost'
         } | Sort-Object ProcessName)
     }
     $index=0
     foreach ($p in $g.Games) {
-        $kind=Get-GameFamily $p.ProcessName
-        $label=if ($kind -in 'Cod','Rivals') {Get-MatchLabel $kind} else {$p.ProcessName}
-        $i=$v.GameList.Items.Add(('{0}   ·   {1}' -f $label,$p.Id))
-        if ($p.Id -eq $last) {$index=$i}
+        $i=$v.GameList.Items.Add(('PID {0}   ·   {1}' -f $p.Id,$p.ProcessName))
+        if ($last -and $p.Id -eq $last.Id -and $p.ProcessName -eq $last.ProcessName) {$index=$i}
     }
     $v.GameList.SelectedIndex=$index
     $g.Picking=$false
@@ -256,7 +250,10 @@ function Set-PlanFields($Setup) {
     if ($v.Duration.IsEnabled -and $secondsList -contains [int]$Setup.Length) { $v.Duration.SelectedIndex=[array]::IndexOf($secondsList,[int]$Setup.Length) }
     $g.Picking=$true
     $v.GameList.SelectedIndex=0
-    for ($i=0;$i -lt $g.Games.Count;$i++) { if ($g.Games[$i].ProcessName -eq $Setup.Game) { $v.GameList.SelectedIndex=$i+1;break } }
+    $eligible=@(for ($i=0;$i -lt $g.Games.Count;$i++) {
+        if ($g.Games[$i].ProcessName -eq $Setup.Game) {$i+1}
+    })
+    if ($eligible.Count -eq 1) {$v.GameList.SelectedIndex=$eligible[0]}
     $g.Picking=$false
     $g.Current=$Setup.Game
     Update-ScreenInfo
@@ -485,7 +482,12 @@ function Use-Run($Run,$Plan) {
 function Show-CaptureError([string]$Message) {
     $v.Status.Text=switch -Regex ($Message) {
         'WrongHash' {Get-Text 'PresentMon verification failed. Nothing was launched. Use Import CSV or check the official release.' 'فشل التحقق من الأداة وما اشتغلت. استورد CSV أو راجع الإصدار الرسمي.';break}
-        'BadTarget' {Get-Text 'That game closed. Start the game, press Refresh and select it again.' 'اللعبة تسكّرت. افتحها واضغط تحديث واخترها مرة ثانية.';break}
+        'BadTarget' {Get-Text 'The game closed or switched processes. Enter a match, press Refresh and select it again.' 'اللعبة تسكّرت أو تغيّرت عمليتها. ادخل مباراة واضغط تحديث واخترها مرة ثانية.';break}
+        'HelperExit' {Get-Text 'PresentMon stopped with an error. Try again with Extra GPU timing off. Leave security on. You can also use the game FPS counter.' 'توقّف PresentMon بخطأ. جرّب بدون توقيت الكرت الإضافي. خلّ الحماية شغّالة أو استخدم عداد اللعبة.';break}
+        'NoOutput' {Get-Text 'No recording file was created. Open My recordings and check free space. You can use the in-game counter instead.' 'ما وصلنا ملف تسجيل. افتح تسجيلاتي وشيّك على المساحة. تقدر تستخدم عدّاد اللعبة.';break}
+        'NoMatch' {Get-Text 'No frames matched the selected process. Enter a match, press Refresh and reselect the game. Leave protection on.' 'ما لقينا إطارات للعملية المختارة. ادخل مباراة واضغط تحديث واختر اللعبة من جديد. خلّ الحماية شغّالة.';break}
+        'TooFewFrames' {Get-Text 'Under 30 usable frames. Enter a playable scene before recording. Switch back within 10 seconds and keep playing.' 'وصلنا أقل من ٣٠ إطار. ادخل اللعب قبل التسجيل وارجع للعبة خلال ١٠ ثواني وواصل اللعب.';break}
+        'RecorderResult' {Get-Text 'No usable result came back. Start a fresh copy of Mint from the extracted folder and try again.' 'ما وصلتنا نتيجة صالحة. افتح نسخة جديدة من المجلد المستخرج وجرّب مرة ثانية.';break}
         'NoFrames' {Get-Text 'No frames. Choose the game itself, turn off extra GPU timing and play during the test. Or import a CSV. Leave game protection on.' 'جرّب التسجيل بدون توقيت الكرت. اختر نافذة اللعبة نفسها والعب أثناء التسجيل أو استورد CSV. لا تعطّل حماية اللعبة.';break}
         'NoHelper|Download|Need64' {Get-Text 'Could not get PresentMon for Windows x64. Check your connection or import a local PresentMon CSV.' 'ما قدرنا نحمل أداة ويندوز x64. تأكد من الاتصال أو استورد ملف CSV محلي.';break}
         'Launch' {Get-Text 'Recording did not start. Windows approval may have been cancelled. You can use Import CSV.' 'ما بدأ التسجيل. يمكن ألغيت موافقة ويندوز. تقدر تستورد CSV.';break}
@@ -502,9 +504,9 @@ function Set-Recording([bool]$Busy) {
     if (!$Busy) { $timer.Stop(); $v.Bar.Value=0 }
 }
 function Dispose-Recording {
+    $handle=$g.Job
     $g.Job=$null
-    if ($g.Pipe) {$g.Pipe.Dispose();$g.Pipe=$null}
-    if ($g.Space) {$g.Space.Dispose();$g.Space=$null}
+    Close-MintRecorder $handle
     Set-Recording $false
 }
 function Start-Recording {
@@ -530,38 +532,24 @@ function Start-Recording {
         $v.Status.Text=Get-Text 'Select the same game for B or click Start over to switch games.' 'اختر نفس اللعبة في B أو اضغط من جديد عشان تغيّر اللعبة.';return
     }
     $msg=Get-Text 'Record {0} for {1} seconds? On first use, Mint downloads PresentMon 2.6.1 x64 from its official GitHub release and verifies the file. Windows may ask for permission to run PresentMon. Only performance data is saved locally, not video. After approval switch to the game within 10 seconds.' 'نسجّل أداء {0} لمدة {1} ثانية؟ أول مرة نحمّل PresentMon 2.6.1 x64 من إصداره الرسمي على جيت هب ونتحقق من الملف. ممكن يطلب ويندوز موافقتك لتشغيل الأداة. نحفظ قياسات محلية بدون فيديو. بعد الموافقة ارجع للعبة خلال عشر ثواني.'
-    $msg=$msg -f $plan.Game,$plan.Length
+    $msg=$msg -f ($plan.Game+' / PID '+$targetGame.Id),$plan.Length
     if ($g.B -and !$g.Demo) { $msg+=[Environment]::NewLine+(Get-Text 'A new pair will replace this comparison on screen. Saved files stay on your PC.' 'التجربة الجديدة بتستبدل المقارنة على الشاشة. الملفات المحفوظة تبقى بجهازك.') }
     if ([Windows.MessageBox]::Show($win,$msg,$win.Title,'YesNo','Question','No') -ne 'Yes') {return}
     $g.Plan=$plan
     $req=@{Plan=$plan;GameId=$targetGame.Id;Name=$targetGame.ProcessName;Length=$plan.Length;Ping=[bool]$v.Network.IsChecked;Detailed=[bool]$v.Detailed.IsChecked}
-    $g.Tracker=[hashtable]::Synchronized(@{Phase='Get';Start=$null})
+    $g.Tracker=[hashtable]::Synchronized(@{Phase='Init';Start=$null})
     try {
         Set-Recording $true
-        $g.Space=[Management.Automation.Runspaces.RunspaceFactory]::CreateRunspace()
-        $g.Space.ApartmentState='STA'
-        $g.Space.ThreadOptions='ReuseThread'
-        $g.Space.Open()
-        $g.Pipe=[Management.Automation.PowerShell]::Create()
-        $g.Pipe.Runspace=$g.Space
-        $worker={
-            param($Dir,$Language,$Request,$ProgressData)
-            $ErrorActionPreference='Stop'
-            . (Join-Path $Dir 'Tools.ps1') -Task functions -Language $Language
-            . (Join-Path $Dir 'Gaming.ps1')
-            Initialize-Frames
-. (Join-Path $PSScriptRoot 'GameReport.ps1')
-            Invoke-MintCapture $Request $ProgressData
-        }
-        [void]$g.Pipe.AddScript($worker.ToString()).AddArgument($PSScriptRoot).AddArgument($Language).AddArgument($req).AddArgument($g.Tracker)
-        $g.Job=$g.Pipe.BeginInvoke()
+        $g.Job=Start-MintRecorder $req $g.Tracker $Language
         $timer.Start()
     } catch { $why=$_.Exception.GetBaseException().Message; Dispose-Recording;Show-CaptureError $why }
 }
 $timer.Add_Tick({
     if (!$g.Job) {return}
-    if (!$g.Job.IsCompleted) {
+    if (!$g.Job.Task.IsCompleted) {
         $v.Status.Text=switch ($g.Tracker.Phase) {
+            Init {Get-Text 'Starting the recorder…' 'نشغّل المسجّل…'}
+            Check {Get-Text 'Checking the selected game…' 'نتأكّد من اللعبة المختارة…'}
             Get {Get-Text 'Preparing and verifying PresentMon. First use needs internet.' 'نجهز الأداة ونتحقق منها. أول مرة تحتاج إنترنت.'}
             Launch {Get-Text 'Look for the Windows permission prompt for PresentMon.' 'راجع طلب الموافقة من ويندوز لأداة PresentMon.'}
             Read {Get-Text 'Reading the recorded frames…' 'نقرأ الإطارات المسجّلة…'}
@@ -578,11 +566,9 @@ $timer.Add_Tick({
         return
     }
     try {
-        $outcome=@($g.Pipe.EndInvoke($g.Job))
-        if ($g.Pipe.Streams.Error.Count) {throw $g.Pipe.Streams.Error[0].Exception}
-        if ($outcome.Count -ne 1 -or !$outcome[0].Stats) {throw 'NoFrames'}
+        $recorded=Receive-MintRecorder $g.Job
         Set-Recording $false
-        Use-Run $outcome[0] $g.Plan
+        Use-Run $recorded $g.Plan
     } catch { Show-CaptureError $_.Exception.GetBaseException().Message }
     finally {
         Dispose-Recording
@@ -611,6 +597,106 @@ $v.SharePicture.Add_Click({
         $v.Status.Text=Get-Text 'Could not save. Use a new PNG name in a local folder and check free space.' 'تعذّر الحفظ. اختر اسم PNG جديد بمجلد محلي وتأكد من المساحة.'
     }
 })
+# Display recommendations and optional typed averages never touch a game or a captured score.
+$v.FpsOpen.Content=$v.FpsTitle.Text=Get-Text 'Higher FPS settings' 'إعدادات لرفع الإطارات'
+$v.FpsBack.Content=Get-Text 'Back to game test' 'ارجع للاختبار'
+$v.FpsIntro.Text=Get-Text 'Change one option yourself in the game. Mint does not read or change your graphics settings.' 'غيّر خيار واحد بنفسك داخل اللعبة. مينت ما يقرأ إعدادات الرسوم ولا يغيّرها.'
+$v.FpsChooseGame.Text=Get-Text '1   Choose your game' '١   اختَر لعبتك'
+$v.FpsChooseRes.Text=Get-Text '2   Match the resolution in your game' '٢   اختَر دقة العرض الموجودة في اللعبة'
+$v.FpsOutput.Text=Get-Text 'Output resolution' 'دقة العرض'
+$v.FpsListTitle.Text=Get-Text 'Settings to try in order' 'جرّب الإعدادات بالترتيب'
+$v.FpsListHint.Text=Get-Text 'Note your original values. Skip options your game or graphics card does not show.' 'احفظ القيم الأصلية. تخطّ أي خيار ما يظهر عندك حسب اللعبة أو الكرت.'
+$v.FpsStart.Text=Get-Text 'Try this first' 'ابدأ بهالخطوة'
+$v.FpsCheck.Text=Get-Text 'Check the gameplay FPS limit first. For base FPS, keep frame generation off for A and B. Repeat the same route and undo the change if clarity or smoothness gets worse.' 'راجع حد إطارات اللعب أول. لقياس الأداء الأساسي طفّ توليد الإطارات في التجربتين. كرّر نفس المسار ورجّع الإعداد إذا قلّ الوضوح أو السلاسة.'
+$v.ManualTitle.Text=Get-Text 'No recording? Compare by hand' 'ما قدرت تسجّل؟ قارن يدويًا'
+$v.ManualLabelA.Text=Get-Text 'A  ·  Before (FPS)' 'A  ·  قبل (FPS)'
+$v.ManualLabelB.Text=Get-Text 'B  ·  After (FPS)' 'B  ·  بعد (FPS)'
+$v.ManualNotice.Text=Get-Text 'Manual estimate only. Kept in this window and excluded from recordings and scores.' 'تقدير يدوي هنا بس. ما يدخل في التسجيلات أو النتائج المحفوظة.'
+foreach ($letter in 'A','B') {
+    [Windows.Automation.AutomationProperties]::SetName($v['Manual'+$letter],$v['ManualLabel'+$letter].Text)
+}
+$fps=@{Catalog=$null;Profile='Cod';Index=0;Display='';Context='';Entries=@{};Switching=$false}
+function Update-ManualScore {
+    if ($fps.Switching -or !$fps.Context) {return}
+    $fps.Entries[$fps.Context]=@($v.ManualA.Text,$v.ManualB.Text)
+    $v.ManualResult.Text=Get-ManualFpsChange $v.ManualA.Text $v.ManualB.Text
+}
+function Update-FpsGuide {
+    $family=$fps.Profile
+    $game=$fps.Catalog.$family
+    $rec=$game.options[$fps.Index]
+    $v.FpsGameName.Text=$game.title
+    $v.FpsMenu.Text=$game.menu
+    $v.FpsPath.Text=$game.path.$Language
+    $v.FpsPixels.Text=$rec.size
+    $v.FpsFirst.Text=$rec.first.$Language
+    $v.ManualTip.Text=$game.fallback.$Language
+    $v.FpsList.ItemsSource=@(foreach ($row in $rec.rows) {
+        $value=$row.value
+        if ($value -eq '1 step lower' -and $Language -eq 'ar') {$value='أقل بدرجة'}
+        [pscustomobject]@{Option=$row.label;Mode=$value;Why=$row.note.$Language}
+    })
+    foreach ($item in 'PickCod','PickRivals','Pick1080','Pick1440','Pick2160') {
+        $b=$v[$item]
+        $active=($b.Tag -eq $family -or $b.Tag -eq [string]$fps.Index)
+        $b.Background=if ($active) {'#63E5C2'} else {'#213747'}
+        $b.Foreground=if ($active) {'#0A2028'} else {'#DBE7F1'}
+        $note=if ($active) {Get-Text 'Selected' 'محدّد'} else {''}
+        [Windows.Automation.AutomationProperties]::SetItemStatus($b,$note)
+    }
+    $fps.Switching=$true
+    try {
+        $fps.Context=$family+'-'+$fps.Index
+        $values=$fps.Entries[$fps.Context]
+        if (!$values) {$values=@('','')}
+        $v.ManualA.Text=$values[0]
+        $v.ManualB.Text=$values[1]
+    } finally { $fps.Switching=$false }
+    Update-ManualScore
+}
+function Close-FpsGuide {
+    $v.FpsPage.Visibility='Collapsed'
+    foreach ($name in 'GameHeader','Work','GameFoot') {$v[$name].Visibility='Visible'}
+    [void]$v.FpsOpen.Focus()
+}
+$v.ManualA.Add_TextChanged({Update-ManualScore})
+$v.ManualB.Add_TextChanged({Update-ManualScore})
+$v.FpsOpen.Add_Click({
+    if ($g.Job) {return}
+    try {
+        if (!$fps.Catalog) { $fps.Catalog=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot 'FpsGuide.json') | ConvertFrom-Json }
+        if ($g.Family -in 'Cod','Rivals') {$fps.Profile=$g.Family}
+        if ($fps.Display -ne [string]$v.Screen.SelectedItem) {
+            $fps.Display=[string]$v.Screen.SelectedItem
+            $fps.Index=Get-GuidanceResolution $fps.Display
+        }
+        Update-FpsGuide
+        foreach ($name in 'GameHeader','Work','GameFoot') {$v[$name].Visibility='Hidden'}
+        $v.FpsPage.Visibility='Visible'
+        $v.FpsScroll.ScrollToHome()
+        [void]$v.FpsBack.Focus()
+    } catch {
+        Close-FpsGuide
+        $v.Status.Text=Get-Text 'Could not open settings. Open Pictures for the offline guide.' 'ما قدرنا نعرض الإعدادات. افتح الصور للدليل المحلي.'
+    }
+})
+foreach ($item in 'PickCod','PickRivals','Pick1080','Pick1440','Pick2160') {
+    $v[$item].Add_Click({
+        param($sender,$ev)
+        if ($sender.Tag -in 'Cod','Rivals') {$fps.Profile=$sender.Tag}
+        else {$fps.Index=[int]$sender.Tag}
+        Update-FpsGuide
+    })
+}
+$v.FpsBack.Add_Click({Close-FpsGuide})
+$win.Add_PreviewKeyDown({
+    param($sender,$ev)
+    if ($ev.Key -eq 'Escape' -and $v.FpsPage.IsVisible) {
+        $ev.Handled=$true
+        Close-FpsGuide
+    }
+})
+
 $v.Practice.Add_Click({
     if ($g.A -and !$g.Demo -and [Windows.MessageBox]::Show($win,(Get-Text 'Replace the displayed results with an example? Files stay on this PC.' 'نعرض المثال بدل النتايج الحالية؟ الملفات تبقى بجهازك.'),$win.Title,'YesNo','Question','No') -ne 'Yes') {return}
     $g.A=Get-MintExample $false; $g.B=Get-MintExample $true; $g.Series='A'; $g.Demo=$true
@@ -796,6 +882,48 @@ if ($TestUI) {
     if ($v.Target.Text -ne '60') {throw 'Secondary display refresh'}
     $v.Screen.SelectedIndex=0
     $v.Target.Text='240'
+    $v.FpsOpen.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    $win.UpdateLayout()
+    if (!$v.FpsPage.IsVisible -or $fps.Profile -ne 'Cod' -or $fps.Index -ne 1) {throw 'Higher FPS panel did not open on the selected display'}
+    $testRows=@()
+    foreach ($titleKey in 'Cod','Rivals') {
+        $v['Pick'+$titleKey].RaiseEvent([Windows.RoutedEventArgs]::new($click))
+        $number=0
+        foreach ($height in '1080','1440','2160') {
+            $v['Pick'+$height].RaiseEvent([Windows.RoutedEventArgs]::new($click))
+            $win.UpdateLayout()
+            if ($fps.Profile -ne $titleKey -or $fps.Index -ne $number -or !$v.FpsPixels.Text.EndsWith($height)) {throw 'Wrong game or output pixels'}
+            if ($v.FpsList.Items.Count -ne 5 -or !$v.FpsFirst.Text -or !$v.FpsPath.Text -or !$v.ManualTip.Text) {throw 'Incomplete settings'}
+            if ($Language -eq 'ar' -and $v.FpsFirst.Text -notmatch '[\u0600-\u06ff]') {throw 'Missing Arabic translation'}
+            if ($v.FpsList.Items[0].Option -eq $null -or !$v.FpsList.Items[0].Why) {throw 'Empty first row'}
+            $testRows+=$v.FpsFirst.Text
+            if ($v.ManualA.Text -or $v.ManualB.Text) {throw 'Manual entries leaked to a new profile'}
+            if (($titleKey -eq 'Cod' -and $number -eq 2) -or ($titleKey -eq 'Rivals' -and $number -eq 1)) {
+                & (Join-Path (Split-Path $PSScriptRoot -Parent) 'tests/Views.ps1') $win ('Fps'+$titleKey) $Language
+            }
+            $v.ManualA.Text='100'
+            $v.ManualB.Text='120'
+            if ($v.ManualResult.Text -notmatch '\+20' -or $g.A -or $g.B -or $g.Job) {throw 'Typed FPS result not isolated'}
+            $number++
+        }
+    }
+    if (@($testRows | Sort-Object -Unique).Count -ne 6) {throw 'Guidance did not change'}
+    $v.Pick1080.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    if ($v.ManualB.Text -ne '120') {throw 'Lost local manual readings'}
+    $win.Width=760;$win.Height=525;$win.UpdateLayout()
+    if (!$v.FpsBack.IsVisible -or $v.FpsScroll.ScrollableHeight -le 0 -or $v.FpsScroll.ScrollableWidth -gt 0) {throw 'Compact settings layout'}
+    $v.FpsScroll.ScrollToBottom();$win.UpdateLayout()
+    if ($v.FpsScroll.VerticalOffset -le 0) {throw 'Compact guide cannot scroll'}
+    $win.Width=1220;$win.Height=875
+    $v.FpsBack.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    $win.UpdateLayout()
+    if ($v.FpsPage.IsVisible -or !$v.Work.IsVisible -or $g.Family -ne 'Cod' -or $v.Route.Text -ne 'Map A' -or $v.GameList.SelectedIndex -ne 2) {throw 'Browsing tips altered the real recording plan'}
+    foreach ($reason in 'TooFewFrames','NoOutput','HelperExit','NoMatch','BadTarget','NoFrames','RecorderResult') {
+        Show-CaptureError $reason
+        if (!$v.Status.Text -or $v.Status.Text.Contains($reason)) {throw ('No user-facing recovery for '+$reason)}
+    }
+    $v.Status.Text=Get-Text 'Check the process name. Play until the timer ends. FPS appears after recording.' 'تأكد من اسم العملية والعب لين ينتهي الوقت. تظهر الإطارات بعد التسجيل.'
+
     & (Join-Path (Split-Path $PSScriptRoot -Parent) 'tests/Views.ps1') $win 'Cod' $Language
     $v.Rivals.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     if ($g.Family -ne 'Rivals' -or $v.GameList.SelectedIndex -ne 3 -or $v.Route.Text) {throw 'Rivals selection or route leak'}
