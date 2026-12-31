@@ -22,8 +22,8 @@
             "label": "Ray Tracing",
             "value": "Off",
             "note": {
-              "en": "Turn off ray tracing first if it is active. Check reflections in motion.",
-              "ar": "إذا تتبّع الأشعة شغّال، طفّه أول وراجع الانعكاسات وأنت تتحرّك."
+              "en": "Check reflections in motion with ray tracing off.",
+              "ar": "راجع الانعكاسات وأنت تتحرّك بعد إطفاء تتبّع الأشعة."
             }
           },
           {
@@ -79,8 +79,8 @@
             "label": "Ray Tracing",
             "value": "Off",
             "note": {
-              "en": "Turn off ray tracing first if it is active. Check reflections in motion.",
-              "ar": "إذا تتبّع الأشعة شغّال، طفّه أول وراجع الانعكاسات وأنت تتحرّك."
+              "en": "Check reflections in motion with ray tracing off.",
+              "ar": "راجع الانعكاسات وأنت تتحرّك بعد إطفاء تتبّع الأشعة."
             }
           },
           {
@@ -128,8 +128,8 @@
             "label": "Ray Tracing",
             "value": "Off",
             "note": {
-              "en": "Turn off ray tracing first if it is active. Check reflections in motion.",
-              "ar": "إذا تتبّع الأشعة شغّال، طفّه أول وراجع الانعكاسات وأنت تتحرّك."
+              "en": "Check reflections in motion with ray tracing off.",
+              "ar": "راجع الانعكاسات وأنت تتحرّك بعد إطفاء تتبّع الأشعة."
             }
           },
           {
@@ -164,11 +164,11 @@
     "title": "Marvel Rivals",
     "menu": "Settings  /  Display  /  Graphics",
     "path": {
-      "en": "In Display, choose a supported DLSS, FSR or XeSS option under Anti-Aliasing and Super Resolution Type. For Native use 100% render scale.",
+      "en": "Under Anti-Aliasing and Super Resolution Type, choose DLSS, FSR or XeSS if offered. Native uses 100%.",
       "ar": "في Display افتح Anti-Aliasing and Super Resolution Type واختر DLSS أو FSR أو XeSS إذا متاح. للدقة الأصلية استخدم 100%."
     },
     "fallback": {
-      "en": "Compare the in-game FPS display along the same Practice Range route. Use equal-length averages if available.",
+      "en": "Use the in-game counter on the same Practice Range route. Compare equal-length averages.",
       "ar": "قارن عدّاد اللعبة على نفس المسار بساحة التدريب. استخدم متوسطين لنفس المدة إذا متاحين."
     },
     "options": [
@@ -224,7 +224,7 @@
       {
         "size": "2560 × 1440",
         "first": {
-          "en": "Try Quality at 1440p. Repeat a full ability rotation and check the edges of moving heroes.",
+          "en": "Test Quality at 1440p. Check moving heroes during the same ability combo.",
           "ar": "جرّب Quality على 1440p. كرّر تسلسل القدرات وتأكد إن حدود الشخصيات واضحة."
         },
         "rows": [

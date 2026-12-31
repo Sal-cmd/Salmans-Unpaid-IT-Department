@@ -89,7 +89,8 @@ function Update-Route {
         $v[$f].Foreground=if ($f -eq $g.Family) {'#0A2028'} else {'#DBE7F1'}
     }
     $v.RouteLabel.Text=$profile.Note+'  ·  '+(Get-Text 'optional' 'اختياري')
-    $v.RouteKicker.Text=(Get-MatchLabel $g.Family)+'     /     '+(Get-Text 'TEST PLAN' 'خطة الاختبار')
+    $routeGame=if ($g.Family -eq 'Cod') {'Modern Warfare 4'} else {Get-MatchLabel $g.Family}
+    $v.RouteKicker.Text=$routeGame+'     /     '+(Get-Text 'TEST PLAN' 'خطة الاختبار')
     $v.RouteName.Text=$profile.Title
     $v.Prep.Text=$profile.Prep
     $v.PathHint.Text=$profile.Play
@@ -112,7 +113,10 @@ function Set-Family([string]$Family,[bool]$Pick=$true) {
             $idx=Get-MintGameIndex $g.Games $Family
             $v.GameList.SelectedIndex=$idx
             if ($idx) {
-                $v.Status.Text=Get-Text 'Check the process name before recording. For MW4, enter a match first if the game hub is open.' 'تأكّد من اسم العملية قبل التسجيل. في MW4 ادخل مباراة أول إذا كان المشغّل مفتوح.'
+                $v.Status.Text=Get-Text 'Confirm the selected process. Switch back to the game within 10 seconds of approval.' 'تأكد من العملية المختارة. ارجع للعبة خلال عشر ثواني بعد الموافقة.'
+                if ($g.Games[$idx-1].ProcessName -eq 'cod') {
+                    $v.Status.Text=Get-Text 'This name may be shared by several titles. Confirm MW4 is running in a match before recording.' 'اسم العملية مشترك بين أكثر من إصدار. تأكد إنك داخل مباراة MW4 قبل التسجيل.'
+                }
             } else {
                 $v.Status.Text=Get-Text 'Open your game, click Refresh and choose its window. Try example works without a game.' 'افتح اللعبة واضغط تحديث واختر نافذتها. المثال يشتغل بدون لعبة.'
             }
@@ -418,7 +422,7 @@ function Paint-Game {
         if ($run.Setup.Note) { $v['Summary'+$side].Text+='   ·   '+$run.Setup.Note }
     }
     if (!$g.A) {
-        $v.Lead.Text=Get-Text 'Start with Try example, or select a game and press Record A.' 'ابدأ بجرّب المثال، أو اختر اللعبة واضغط سجّل A.'
+        $v.Lead.Text=Get-Text 'Select your game and click Record A. FPS appears here after the timer ends.' 'اختر لعبتك واضغط سجّل A. تظهر الإطارات هنا بعد انتهاء المؤقّت.'
         $v.Focus.Text=Get-Text 'A = before. B = after.' 'A قبل التعديل. B بعد التعديل.'
         $v.Reading.Text=''
         $v.Reading.Visibility='Collapsed'
@@ -488,7 +492,7 @@ function Show-CaptureError([string]$Message) {
         'NoMatch' {Get-Text 'No frames matched the selected process. Enter a match, press Refresh and reselect the game. Leave protection on.' 'ما لقينا إطارات للعملية المختارة. ادخل مباراة واضغط تحديث واختر اللعبة من جديد. خلّ الحماية شغّالة.';break}
         'TooFewFrames' {Get-Text 'Under 30 usable frames. Enter a playable scene before recording. Switch back within 10 seconds and keep playing.' 'وصلنا أقل من ٣٠ إطار. ادخل اللعب قبل التسجيل وارجع للعبة خلال ١٠ ثواني وواصل اللعب.';break}
         'RecorderResult' {Get-Text 'No usable result came back. Start a fresh copy of Mint from the extracted folder and try again.' 'ما وصلتنا نتيجة صالحة. افتح نسخة جديدة من المجلد المستخرج وجرّب مرة ثانية.';break}
-        'NoFrames' {Get-Text 'No frames. Choose the game itself, turn off extra GPU timing and play during the test. Or import a CSV. Leave game protection on.' 'جرّب التسجيل بدون توقيت الكرت. اختر نافذة اللعبة نفسها والعب أثناء التسجيل أو استورد CSV. لا تعطّل حماية اللعبة.';break}
+        'NoFrames' {Get-Text 'No usable frames. Refresh inside a match, check the game process and leave Extra GPU timing off. For a manual comparison, open Higher FPS settings. Keep protection on.' 'ما وصلتنا إطارات صالحة. ادخل مباراة واضغط تحديث واختر اللعبة وطفّ توقيت الكرت الإضافي. للمقارنة اليدوية اختر إعدادات لرفع الإطارات وخلّ الحماية شغّالة.';break}
         'NoHelper|Download|Need64' {Get-Text 'Could not get PresentMon for Windows x64. Check your connection or import a local PresentMon CSV.' 'ما قدرنا نحمل أداة ويندوز x64. تأكد من الاتصال أو استورد ملف CSV محلي.';break}
         'Launch' {Get-Text 'Recording did not start. Windows approval may have been cancelled. You can use Import CSV.' 'ما بدأ التسجيل. يمكن ألغيت موافقة ويندوز. تقدر تستورد CSV.';break}
         'LargeCSV' {Get-Text 'Choose a shorter run. Limit 10 minutes, 64 MiB and 250,000 rows.' 'اختر ملف أقصر. الحد عشر دقايق و64 ميجابايت و250 ألف سطر.';break}
@@ -508,6 +512,15 @@ function Dispose-Recording {
     $g.Job=$null
     Close-MintRecorder $handle
     Set-Recording $false
+}
+function Start-GameWorker($Plan,$Request) {
+    $g.Plan=$Plan
+    $g.Tracker=[hashtable]::Synchronized(@{Phase='Init';Start=$null})
+    try {
+        Set-Recording $true
+        $g.Job=Start-MintRecorder $Request $g.Tracker $Language
+        $timer.Start()
+    } catch { $why=$_.Exception.GetBaseException().Message; Dispose-Recording;Show-CaptureError $why }
 }
 function Start-Recording {
     if ($TestUI -or $g.Job) {return}
@@ -535,14 +548,8 @@ function Start-Recording {
     $msg=$msg -f ($plan.Game+' / PID '+$targetGame.Id),$plan.Length
     if ($g.B -and !$g.Demo) { $msg+=[Environment]::NewLine+(Get-Text 'A new pair will replace this comparison on screen. Saved files stay on your PC.' 'التجربة الجديدة بتستبدل المقارنة على الشاشة. الملفات المحفوظة تبقى بجهازك.') }
     if ([Windows.MessageBox]::Show($win,$msg,$win.Title,'YesNo','Question','No') -ne 'Yes') {return}
-    $g.Plan=$plan
     $req=@{Plan=$plan;GameId=$targetGame.Id;Name=$targetGame.ProcessName;Length=$plan.Length;Ping=[bool]$v.Network.IsChecked;Detailed=[bool]$v.Detailed.IsChecked}
-    $g.Tracker=[hashtable]::Synchronized(@{Phase='Init';Start=$null})
-    try {
-        Set-Recording $true
-        $g.Job=Start-MintRecorder $req $g.Tracker $Language
-        $timer.Start()
-    } catch { $why=$_.Exception.GetBaseException().Message; Dispose-Recording;Show-CaptureError $why }
+    Start-GameWorker $plan $req
 }
 $timer.Add_Tick({
     if (!$g.Job) {return}
@@ -607,11 +614,11 @@ $v.FpsOutput.Text=Get-Text 'Output resolution' 'دقة العرض'
 $v.FpsListTitle.Text=Get-Text 'Settings to try in order' 'جرّب الإعدادات بالترتيب'
 $v.FpsListHint.Text=Get-Text 'Note your original values. Skip options your game or graphics card does not show.' 'احفظ القيم الأصلية. تخطّ أي خيار ما يظهر عندك حسب اللعبة أو الكرت.'
 $v.FpsStart.Text=Get-Text 'Try this first' 'ابدأ بهالخطوة'
-$v.FpsCheck.Text=Get-Text 'Check the gameplay FPS limit first. For base FPS, keep frame generation off for A and B. Repeat the same route and undo the change if clarity or smoothness gets worse.' 'راجع حد إطارات اللعب أول. لقياس الأداء الأساسي طفّ توليد الإطارات في التجربتين. كرّر نفس المسار ورجّع الإعداد إذا قلّ الوضوح أو السلاسة.'
+$v.FpsCheck.Text=Get-Text 'Check the FPS limit. For base FPS, turn frame generation off in A and B. Repeat the same route. Undo if clarity or smoothness suffers.' 'راجع حد إطارات اللعب أول. لقياس الأداء الأساسي طفّ توليد الإطارات في التجربتين. كرّر نفس المسار ورجّع الإعداد إذا قلّ الوضوح أو السلاسة.'
 $v.ManualTitle.Text=Get-Text 'No recording? Compare by hand' 'ما قدرت تسجّل؟ قارن يدويًا'
 $v.ManualLabelA.Text=Get-Text 'A  ·  Before (FPS)' 'A  ·  قبل (FPS)'
 $v.ManualLabelB.Text=Get-Text 'B  ·  After (FPS)' 'B  ·  بعد (FPS)'
-$v.ManualNotice.Text=Get-Text 'Manual estimate only. Kept in this window and excluded from recordings and scores.' 'تقدير يدوي هنا بس. ما يدخل في التسجيلات أو النتائج المحفوظة.'
+$v.ManualNotice.Text=Get-Text 'Manual estimate only. These values stay in this window and never affect recorded scores.' 'تقدير يدوي هنا بس. ما يدخل في التسجيلات أو النتائج المحفوظة.'
 foreach ($letter in 'A','B') {
     [Windows.Automation.AutomationProperties]::SetName($v['Manual'+$letter],$v['ManualLabel'+$letter].Text)
 }
@@ -873,6 +880,24 @@ if ($TestUI) {
     if ($v.Detailed.IsChecked -or !$v.Chime.IsChecked) {throw 'Unexpected recording defaults'}
     $v.Cod.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     if ($g.Family -ne 'Cod' -or $v.GameList.SelectedIndex -ne 2 -or !$v.RouteName.Text) {throw 'COD profile selection'}
+    # Exercise the UI's real completion and recovery path before checking the layout.
+    $stale=@{GameId=0;Name='cod26-cod';Length=30;Ping=$false;Detailed=$false}
+    Start-GameWorker (Get-Selections) $stale
+    if (!$g.Job -or !$timer.IsEnabled -or $v.Work.IsEnabled) {throw 'The window did not enter recording mode'}
+    $watch=[Diagnostics.Stopwatch]::StartNew()
+    $waitFrame=[Windows.Threading.DispatcherFrame]::new()
+    $poll=[Windows.Threading.DispatcherTimer]::new()
+    $poll.Interval=[timespan]::FromMilliseconds(50)
+    $poll.Add_Tick({if (!$g.Job -or $watch.Elapsed.TotalSeconds -ge 20) {$waitFrame.Continue=$false}})
+    try {
+        $poll.Start()
+        [Windows.Threading.Dispatcher]::PushFrame($waitFrame)
+    } finally { $poll.Stop() }
+    $expectedMessage=Get-Text 'The game closed' 'اللعبة تسكّرت'
+    if ($g.Job -or $timer.IsEnabled -or !$v.Status.Text.StartsWith($expectedMessage) -or !$v.Work.IsEnabled -or !$v.Capture.IsEnabled -or $g.A) {
+        throw ('Failed recovery after stale recording target. '+$v.Status.Text)
+    }
+    'Game test recovered from a stopped process through the desktop timer.'
     $v.Route.Text='Map A'
     $v.GameList.IsDropDownOpen=$true; $win.UpdateLayout()
     if (!$v.GameList.IsDropDownOpen -or !$v.GameList.Template.FindName('PART_Popup',$v.GameList)) {throw 'Game list cannot open'}
@@ -922,7 +947,7 @@ if ($TestUI) {
         Show-CaptureError $reason
         if (!$v.Status.Text -or $v.Status.Text.Contains($reason)) {throw ('No user-facing recovery for '+$reason)}
     }
-    $v.Status.Text=Get-Text 'Check the process name. Play until the timer ends. FPS appears after recording.' 'تأكد من اسم العملية والعب لين ينتهي الوقت. تظهر الإطارات بعد التسجيل.'
+    Set-Family 'Cod' $true
 
     & (Join-Path (Split-Path $PSScriptRoot -Parent) 'tests/Views.ps1') $win 'Cod' $Language
     $v.Rivals.RaiseEvent([Windows.RoutedEventArgs]::new($click))
