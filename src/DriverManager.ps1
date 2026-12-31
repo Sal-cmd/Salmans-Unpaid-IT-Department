@@ -37,7 +37,7 @@ $poll.Interval=[timespan]::FromMilliseconds(250)
 $filterTimer=[Windows.Threading.DispatcherTimer]::new()
 $filterTimer.Interval=[timespan]::FromMilliseconds(220)
 $controls.Heading.Text=Get-DText 'Driver manager' 'إدارة التعريفات'
-$dialog.Title='Mint · v1.1 · ' + $controls.Heading.Text
+$dialog.Title='Mint · v1.2.0-beta.1 · ' + $controls.Heading.Text
 $controls.TopLine.Text=Get-DText 'Apps & backups' 'البرامج والنسخ الاحتياطي'
 $controls.Intro.Text=Get-DText 'Scan your PC for missing drivers and Windows Update offers. You choose what to install after the scan.' 'نفحص جهازك للتعريفات الناقصة والتحديثات المتوفرة في ويندوز. بعد الفحص أنت تختار وش تثبّت.'
 $controls.CloseDriver.Content=Get-DText 'Close' 'إغلاق'
@@ -53,12 +53,14 @@ $controls.Tabs.Visibility='Collapsed'
 if ($adminReview) {
     $controls.TopLine.Text=$controls.Heading.Text
     $controls.Heading.Text=Get-DText 'Review your drivers' 'راجع التعريفات'
-    $dialog.Title='Mint · v1.1 · ' + $controls.Heading.Text
+    $dialog.Title='Mint · v1.2.0-beta.1 · ' + $controls.Heading.Text
     $controls.CloseDriver.Content=Get-DText 'Cancel' 'إلغاء'
     $controls.Optional.Visibility='Collapsed'
     $controls.Primary.Content=Get-DText 'Back up & install' 'نسخ احتياطي وتثبيت'
     $controls.Intro.Text=Get-DText 'Untick anything you want to skip. Save your work and plug in your laptop. We will export third-party driver packages to ProgramData first. Allow several GB of free space. Windows may need a restart.' 'شِل علامة الصح عن أي تعريف ما تبي تثبّته. احفظ شغلك ووصل اللابتوب بالشاحن. بننسخ حزم التعريفات الخارجية أولاً في ProgramData. تأكد من وجود عدة جيجابايت فاضية. قد تحتاج إعادة تشغيل.'
 }
+
+. (Join-Path $PSScriptRoot 'SourcePanel.ps1')
 
 function New-DriverLabel([string]$Text,[string]$Color,[int]$Size,[string]$Weight) {
     $label=[Windows.Controls.TextBlock]::new()
@@ -111,22 +113,23 @@ function Update-DriverCount {
 function Show-DriverTab([string]$Tab) {
     $filterTimer.Stop()
     $panel.Tab=$Tab
-    foreach ($name in 'Updates','Problems','Devices') {
+    foreach ($name in 'Updates','Problems','Devices','Source') {
         $controls[$name].Foreground=if ($name -eq $Tab) { '#0C1724' } else { '#F3F8FC' }
         $controls[$name].Background=if ($name -eq $Tab) { '#63E5C2' } else { '#1A2A39' }
     }
     $controls.Rows.Children.Clear()
     $controls.Scroll.ScrollToHome()
     $controls.SearchBar.Visibility=if ($Tab -eq 'Devices') { 'Visible' } else { 'Collapsed' }
+    $controls.GroupBar.Visibility=$controls.SearchBar.Visibility
+    $controls.MakerBar.Visibility=if ($Tab -eq 'Source') {'Visible'} else {'Collapsed'}
     $controls.Primary.Visibility=if ($Tab -eq 'Updates' -and $panel.Ready.Count) { 'Visible' } else { 'Collapsed' }
     $controls.Primary.IsEnabled=($Tab -eq 'Updates' -and $panel.Ready.Count -gt 0)
     $data=$panel.Data
+    if ($Tab -eq 'Source') { Show-SourceRows; return }
     if ($Tab -eq 'Devices') {
         $q=$controls.Search.Text.Trim()
-        $rows=@($data.Devices | Where-Object {
-            !$q -or (($_.Title,$_.Detail,$_.Note,$_.Tags -join ' ').IndexOf($q,[StringComparison]::OrdinalIgnoreCase) -ge 0)
-        })
-        $empty=Get-DText 'No matches. Try a shorter search.' 'ما فيه نتائج مطابقة. جرّب كلمة أقصر.'
+        $rows=@(Get-FocusedDevices $data.Devices $q $panel.Scope $controls.AllItems.IsChecked | Sort-Object Group,Title)
+        $empty=Get-DText 'Try All categories and Show all devices, then search again.' 'اختر كل الفئات وعرض كل الأجهزة ثم ابحث مرة ثانية.'
         $controls.Status.Text=Get-DText 'Look for code 28 under Needs attention to identify missing drivers. Some devices have no version to display.' 'إذا ما ظهر رقم الإصدار، راجع «تحتاج انتباهك». رمز 28 يعني أن التعريف ناقص.'
     } elseif ($Tab -eq 'Problems') {
         $rows=$panel.Issues
@@ -134,13 +137,24 @@ function Show-DriverTab([string]$Tab) {
         $controls.Status.Text=Get-DText 'Code 28 means a missing driver. If there is no matching offer, check your support page for your PC or device.' 'رمز 28 يعني أن التعريف ناقص. إذا ما حصلت تحديث مناسب، راجع صفحة الدعم لشركة جهازك.'
     } else {
         $rows=$data.Offers
-        $empty=Get-DText 'Windows Update offered no drivers. Your device maker may have other versions.' 'ما فيه تعريفات متاحة عبر تحديثات ويندوز. ممكن تحصل إصدارات أخرى عند الشركة المصنّعة.'
+        $empty=Get-DText 'Windows Update offered no drivers. Open Manufacturer to compare another source.' 'ما فيه عروض من ويندوز. افتح «الشركة المصنّعة» للمقارنة مع مصدر ثاني.'
         $controls.Status.Text=Get-DText 'Update All opens a review after administrator approval. Manual items stay out. Optional updates can be older.' '«تحديث الكل» يفتح شاشة المراجعة بعد موافقة المسؤول. التعريفات اليدوية مستثناة. بعض التحديثات الاختيارية قد تكون أقدم.'
         if ($data.ErrorText) { $empty=$data.ErrorText; $controls.Status.Text=Get-DText 'Check your connection and scan again.' 'تأكد من الاتصال وأعد الفحص.' }
     }
     if (!$data.Devices.Count -and $data.ErrorText) { $empty=$data.ErrorText }
     if (!$rows.Count) { Set-ListMessage $empty }
-    else { foreach ($row in $rows) { Add-DriverRow $row } }
+    else {
+        $last=''
+        foreach ($row in $rows) {
+            if ($Tab -eq 'Devices' -and $row.Group -and $row.Group -ne $last) {
+                $last=$row.Group
+                $caption=New-DriverLabel (Get-GroupName $last) '#63E5C2' 15 'Bold'
+                $caption.Margin='3,13,0,2'
+                [void]$controls.Rows.Children.Add($caption)
+            }
+            Add-DriverRow $row
+        }
+    }
 }
 
 function Show-DriverScan($Data) {
@@ -158,6 +172,7 @@ function Show-DriverScan($Data) {
         Update-DriverCount
         return
     }
+    Set-MakerList $Data
     $controls.Tabs.Visibility='Visible'
     $u=if ($Data.ErrorText) { '–' } else { $Data.Offers.Count }
     $controls.Updates.Content=(Get-DText 'Updates' 'التحديثات') + '   ' + $u
@@ -179,6 +194,8 @@ function Set-DriverBusy([bool]$Busy) {
     $controls.Tabs.IsEnabled=!$Busy
     $controls.Search.IsEnabled=!$Busy
     $controls.Rows.IsEnabled=!$Busy
+    $controls.MakerBar.IsEnabled=!$Busy
+    $controls.GroupBar.IsEnabled=!$Busy
     $controls.Primary.IsEnabled=$false
 }
 
@@ -241,8 +258,14 @@ function Start-DriverWorker([string]$Mode,[string[]]$Keys=@()) {
     if ($Mode -eq 'Scan') {
         $controls.Tabs.Visibility='Collapsed'
         $controls.SearchBar.Visibility='Collapsed'
+        $controls.MakerBar.Visibility='Collapsed'
+        $controls.GroupBar.Visibility='Collapsed'
         $controls.Primary.Visibility=if ($adminReview) { 'Visible' } else { 'Collapsed' }
         Set-ListMessage (Get-DText 'Searching for drivers. Nothing will install during this scan.' 'جارٍ فحص التعريفات. ما راح نثبّت أي شي أثناء الفحص.')
+    } elseif ($Mode -eq 'Source') {
+        $panel.Tracker.Status=Get-DText 'Checking the ASUS support page…' 'نفحص صفحة الدعم لأسوس…'
+        $panel.Tracker.Model=$panel.Data.Machine
+        Set-ListMessage $panel.Tracker.Status
     } else {
         $controls.Heading.Text=Get-DText 'Updating drivers' 'تحديث التعريفات'
         $controls.Intro.Text=Get-DText 'Leave the computer on. You will see a result for each driver. This tool never restarts your PC automatically.' 'خلّ جهازك شغّال. بتشوف نتيجة كل تعريف. البرنامج ما يعيد تشغيل الجهاز تلقائياً.'
@@ -263,6 +286,10 @@ function Start-DriverWorker([string]$Mode,[string[]]$Keys=@()) {
             $ErrorActionPreference='Stop'
             . $Engine
             if ($Mode -eq 'Scan') { Get-DriverScan $Tracker }
+            elseif ($Mode -eq 'Source') {
+                try { [pscustomobject]@{Checked=$true;Items=(Get-BoardPage $Tracker.Model)} }
+                catch { [pscustomobject]@{Checked=$false;Items=@{}} }
+            }
             elseif ($Mode -eq 'Install') { Invoke-DriverBatch $Keys $Tracker }
         }
         [void]$panel.Pipe.AddScript($jobCode.ToString()).AddArgument($engineFile).AddArgument($Language).AddArgument($Mode).AddArgument($Keys).AddArgument($panel.Tracker)
@@ -322,7 +349,7 @@ $poll.Add_Tick({
         $panel.Ready=@()
         $panel.Data=$null
         $panel.Issues=@()
-        foreach ($id in 'Updates','Devices','Problems') { $controls[$id].IsEnabled=$false }
+        foreach ($id in 'Updates','Devices','Problems','Source') { $controls[$id].IsEnabled=$false }
         Set-ListMessage $panel.Summary
         return
     }
@@ -335,8 +362,11 @@ $poll.Add_Tick({
         if ($result.Count -ne 1) { throw (Get-DText 'Unexpected Windows response.' 'استجابة غير متوقعة من ويندوز.') }
         Close-DriverWorker
         if ($panel.Mode -eq 'Scan') {
-            foreach ($id in 'Updates','Devices','Problems') { $controls[$id].IsEnabled=$true }
+            foreach ($id in 'Updates','Devices','Problems','Source') { $controls[$id].IsEnabled=$true }
             Show-DriverScan $result[0]
+        } elseif ($panel.Mode -eq 'Source') {
+            $panel.Source=$result[0]
+            Show-DriverTab 'Source'
         } else { Show-DriverResult $result[0] }
     } catch {
         $problem=$_.Exception.GetBaseException().Message
@@ -384,6 +414,18 @@ if ($TestUI) {
     $controls.Search.Text='audio'
     Show-DriverTab 'Devices'
     if ($controls.Rows.Children.Count -ne 1) { throw 'Device search failed.' }
+    $demo | Add-Member Group Audio
+    $demo | Add-Member Version '1.2.3'
+    $panel.Data | Add-Member Machine (Get-SourceModel 'ASUS' 'ROG STRIX X870-A GAMING WIFI' '' 'Windows 11')
+    Set-MakerList $panel.Data
+    Show-DriverTab 'Source'
+    if ($controls.Rows.Children.Count -ne 2 -or !$controls.FindSource.IsEnabled) {throw 'Manufacturer view missing'}
+    $controls.Parts.SelectedIndex=1
+    $controls.NewVersion.Text='1.2.4'
+    $controls.Compare.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+    if (!$controls.Status.Text.Contains('1.2.4')) {throw 'Version comparison failed'}
+    Show-DriverTab 'Devices'
+    if ($controls.Rows.Children.Count -ne 2) {throw 'Device group missing'}
     $controls.Rows.Children.Clear()
     Add-DriverRow $demo -Pick
     $panel.Picks[0].IsChecked=$false

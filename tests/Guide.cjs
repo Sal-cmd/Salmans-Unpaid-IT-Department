@@ -1,5 +1,5 @@
 const vm = require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-const html=fs.readFileSync('docs/Salmans-IT-Guide-Mint-v1.1.html','utf8');
+const html=fs.readFileSync('docs/Salmans-IT-Guide-Mint-v1.2.html','utf8');
 // Visitors should see all ten pictures without expanding a section.
 for(const id of ['walkthrough','introWalkthrough']) assert(html.includes(`<details id="${id}" open>`),id);
 for(const name of ['README.md','README.ar.md']){
@@ -37,8 +37,8 @@ new vm.Script(script).runInNewContext(vm.createContext(sandbox),{timeout:1000});
   if(lang==='ar') els.toggle.onclick();
   assert.equal(doc.documentElement.lang,lang);
   assert.equal(doc.documentElement.dir,lang==='en'?'ltr':'rtl');
-  let btn=doc.querySelectorAll('.navBtn');assert.equal(btn.length,17);
-  assert(doc.title.startsWith('Mint · v1.1 · '));
+  let btn=doc.querySelectorAll('.navBtn');assert.equal(btn.length,18);
+  assert(doc.title.startsWith('Mint · v1.2 · '));
   assert(html.includes('.group,.sectionPicker button{color:var(--mint);background:var(--band)}'));
   assert(!html.includes('data-section'));
   const tabs=els.sectionPicker.children;
@@ -72,7 +72,7 @@ new vm.Script(script).runInNewContext(vm.createContext(sandbox),{timeout:1000});
    els.advanced.open=true; assert.equal(els.command.textContent,expected);
    assert.equal(els.title.textContent,a.title[lang]);assert.equal(els.tip.textContent,a.tip[lang]);assert.equal(els.select.value,a.id);
    await els.copy.onclick();assert.equal(copied,expected);
-   els.next.onclick();assert.equal(els.title.textContent,catalog.tools[(i+1)%17].title[lang]);
+   els.next.onclick();assert.equal(els.title.textContent,catalog.tools[(i+1)%18].title[lang]);
    els.select.value=a.id;els.select.onchange();assert.equal(els.command.textContent,expected);
    assert.equal(btn.filter(b=>b.attr['aria-pressed']==='true').length,1);
   }
@@ -86,10 +86,10 @@ new vm.Script(script).runInNewContext(vm.createContext(sandbox),{timeout:1000});
   assert.equal(els.setupPictures.innerHTML,els.pictureList.innerHTML);
   const sources=Array.from(els.pictureList.innerHTML.matchAll(/src="(walkthrough\/[^"]+\.png)"/g),m=>m[1]);
   assert.equal(sources.length,10);
-  assert(els.pictureList.innerHTML.includes('release/v1.1') && els.pictureList.innerHTML.includes('Download ZIP'));
+  assert(els.pictureList.innerHTML.includes('release/v1.2') && els.pictureList.innerHTML.includes('Download ZIP'));
   assert(els.invoiceTip.textContent.includes(lang==='en'?'coffee':'قهوتك'));
   assert.equal(sources[1],'walkthrough/Windows-ZIP-Help.png');
   for(const pic of sources) assert(fs.existsSync('docs/'+pic),pic);
-  console.log(lang,'17 tools passed navigation / command / simulated clipboard / next / mobile selector / setup tests');
+  console.log(lang,'18 tools passed navigation / command / simulated clipboard / next / mobile selector / setup tests');
  }
 })().catch(ex=>{console.error(ex);process.exitCode=1})

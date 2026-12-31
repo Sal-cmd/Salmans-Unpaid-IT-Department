@@ -144,7 +144,7 @@ function New-SupportText($Reading) {
     # A CPU model may end with a clock speed such as " @ 2.60GHz".
     # Normalize only that suffix before rejecting addresses and paths.
     $processor=([string]$Reading.Cpu) -replace ' +@ +(?=\d+(?:[.,]\d+)? *(?:G|M)Hz *$)','  '
-    $values=@((Get-Text 'Salman''s Unpaid IT Department · v1.1' 'قسم سلمان للدعم الفني بدون راتب · 1.1')
+    $values=@((Get-Text 'Salman''s Unpaid IT Department · v1.2.0-beta.1' 'قسم سلمان للدعم الفني بدون راتب · 1.2')
         (Get-Text 'What happened? [add a short description]' 'وش صار؟ [اكتب وصف قصير]')
         (Get-Text 'When did it start? [add a time]' 'متى بدأت المشكلة؟ [اكتب الوقت]')
         ''

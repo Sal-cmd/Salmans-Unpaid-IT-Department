@@ -152,7 +152,7 @@ function Show-Language {
     $lang = $state.Lang
     $window.FlowDirection = Get-UiText 'LeftToRight' 'RightToLeft'
     $ui.Brand.Text = Get-UiText "Salman’s Unpaid IT Department" 'قسم سلمان للدعم الفني بدون راتب'
-    $window.Title = 'Mint · v1.1 · ' + $ui.Brand.Text
+    $window.Title = 'Mint · v1.2.0-beta.1 · ' + $ui.Brand.Text
     $ui.Tagline.Text = Get-UiText 'Ticket closed. Coffee pending.' 'أغلقنا الطلب. القهوة للحين بذمّتك.'
     $script:Language=$lang
     $ui.Invoice.Content=Get-UiText 'Invoice · 0 QAR' 'الفاتورة · ٠ ريال'
@@ -254,6 +254,9 @@ function Start-Worker {
     if ($state.Current.id -eq 'drivers') {
         $waitText = Get-UiText 'Use the Driver manager window. Close it to return here.' 'كمّل في نافذة إدارة التعريفات. أغلقها عشان ترجع هنا.'
     }
+    if ($state.Current.id -eq 'gaming') {
+        $waitText=Get-UiText 'Use the Game test window. Close it when you have finished comparing.' 'استخدم نافذة اختبار اللعب وسكّرها بعد المقارنة.'
+    }
     if ($state.Current.id -eq 'live') {
         $waitText = Get-UiText 'Use the monitor window. Close it to return here.' 'استخدم نافذة المراقبة. أغلقها عشان ترجع هنا.'
     }
@@ -328,7 +331,7 @@ $ui.Invoice.Add_Click({
 })
 $ui.Guide.Add_Click({
     try {
-        $guide=Join-Path (Split-Path $PSScriptRoot -Parent) 'docs\Salmans-IT-Guide-Mint-v1.1.html'
+        $guide=Join-Path (Split-Path $PSScriptRoot -Parent) 'docs\Salmans-IT-Guide-Mint-v1.2.html'
         Start-Process -FilePath $guide -ErrorAction Stop
     } catch { $ui.Status.Text=Get-UiText 'Open the HTML guide in the docs folder.' 'افتح دليل HTML من مجلد docs.' }
 })
@@ -383,7 +386,7 @@ if ($TestUI) {
             if ($ui.Heading.Text -ne $item.title.$locale -or $ui.Run.Content -ne $item.action.$locale) { throw ('Invalid layout ' + $item.id) }
             if ($ui.CommandBox.Visibility -ne 'Collapsed') { throw 'Commands should be optional.' }
             if ($ui.Output.Text -notlike ('*' + $item.after.$locale + '*')) { throw 'Missing next step.' }
-            if ($window.Title -ne ('Mint · v1.1 · ' + $ui.Brand.Text) -or $ui.Brand.Text -eq '') { throw 'Check the brand.' }
+            if ($window.Title -ne ('Mint · v1.2.0-beta.1 · ' + $ui.Brand.Text) -or $ui.Brand.Text -eq '') { throw 'Check the brand.' }
             $want = '.\START-HERE.cmd ' + $item.id + (Get-UiText '' ' ar')
             if ($ui.Command.Text -ne $want) { throw 'The command must match the language and tool.' }
         }

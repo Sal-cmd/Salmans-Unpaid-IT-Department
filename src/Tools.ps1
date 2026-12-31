@@ -397,6 +397,7 @@ switch -Exact ($Task) {
     'changes'      { Invoke-Changes }
     'check'        { Get-PCInfo }
     'clean'        { Invoke-Cleanup }
+    'gaming'       { & (Join-Path $PSScriptRoot 'GamingWindow.ps1') -Language $Language }
     'drivers'      { Invoke-DriverManager }
     'repair'       { Invoke-Repair }
     'apps'         { Install-GameApps }

@@ -1,7 +1,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Mint · v1.1 · Driver manager" Background="#0C1724" Foreground="#F3F8FC"
-        FontFamily="Segoe UI" FontSize="15" Width="880" Height="714"
+        Title="Mint · v1.2.0-beta.1 · Driver manager" Background="#0C1724" Foreground="#F3F8FC"
+        FontFamily="Segoe UI" FontSize="15" Width="1000" Height="758"
         MinWidth="670" MinHeight="490" WindowStartupLocation="CenterScreen"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
   <Window.Resources>
@@ -54,9 +54,26 @@
         <Button Name="Updates"/>
         <Button Name="Problems"/>
         <Button Name="Devices"/>
+        <Button Name="Source" Foreground="#63E5C2"/>
         <Button Name="Refresh" Background="Transparent" Foreground="#63E5C2"/>
       </WrapPanel>
-      <DockPanel Name="SearchBar" Margin="0,0,0,10" Visibility="Collapsed">
+      <StackPanel Name="MakerBar" Visibility="Collapsed" Margin="0,0,0,8">
+        <WrapPanel>
+          <Button Name="FindSource" Background="#63E5C2" Foreground="#0C1724"/>
+          <Button Name="Visit"/><Button Name="Vendor"/>
+        </WrapPanel>
+        <WrapPanel Margin="0,4,0,0">
+          <ComboBox Name="Parts" Width="316" Padding="6,5" FontSize="13" Foreground="#0C1724"/>
+          <TextBlock Name="VersionLabel" FontSize="13" VerticalAlignment="Center" Margin="12,0,8,0"/>
+          <TextBox Name="NewVersion" Width="132" MaxLength="30" FlowDirection="LeftToRight" Padding="6,4" FontSize="14" VerticalContentAlignment="Center"/>
+          <Button Name="Compare" Margin="8,0" Padding="10,7"/>
+        </WrapPanel>
+      </StackPanel>
+      <WrapPanel Name="GroupBar" Visibility="Collapsed" Margin="0,0,0,7">
+        <ComboBox Name="Groups" Width="190" Padding="7,5" Foreground="#0C1724"/>
+        <CheckBox Name="AllItems" Margin="15,0" Foreground="#F3F8FC" VerticalAlignment="Center"/>
+      </WrapPanel>
+      <DockPanel Name="SearchBar"  Margin="0,0,0,10" Visibility="Collapsed">
         <TextBlock Name="SearchLabel" FontSize="14" Foreground="#C1CEDB" VerticalAlignment="Center" Margin="0,0,12,0"/>
         <TextBox Name="Search" Padding="9,6" BorderThickness="1" BorderBrush="#44736F" Background="#101F2E"
                  Foreground="#F3F8FC" CaretBrush="#63E5C2" FontSize="14" MaxLength="100"/>

@@ -6,7 +6,7 @@ set "bin=%SystemRoot%\System32"
 if exist "%SystemRoot%\Sysnative\cmd.exe" set "bin=%SystemRoot%\Sysnative"
 set "ps=%bin%\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%ps%" goto powershell
-for %%F in (HelpDesk.ps1 Tools.ps1 Files.ps1 Checks.ps1 Snapshots.ps1 Live.ps1 Live.xaml Invoice.ps1 Invoice.xaml DriverManager.ps1 DriverEngine.ps1 DriverWindow.xaml Window.xaml catalog.json) do (
+for %%F in (HelpDesk.ps1 Tools.ps1 Files.ps1 Checks.ps1 Snapshots.ps1 Live.ps1 Live.xaml Invoice.ps1 Invoice.xaml DriverManager.ps1 DriverEngine.ps1 DeviceSources.ps1 SourcePanel.ps1 Gaming.ps1 GamingWindow.ps1 GameCapture.ps1 Gaming.xaml GameMetrics.cs DriverWindow.xaml Window.xaml catalog.json) do (
     if not exist "%~dp0src\%%F" goto missing
 )
 

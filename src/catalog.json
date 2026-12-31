@@ -5,8 +5,8 @@
       "ar": "فحص الجهاز"
     },
     {
-      "en": "New in 1.1",
-      "ar": "جديد ١٫١"
+      "en": "Health & support",
+      "ar": "الصحة والدعم"
     },
     {
       "en": "Space & repairs",
@@ -53,6 +53,43 @@
       "helpText": {
         "en": "Open Settings → System → About to check your processor and memory.",
         "ar": "افتح إعدادات ويندوز ثم النظام ثم «حول» لمراجعة المعالج والذاكرة."
+      }
+    },
+    {
+      "id": "gaming",
+      "group": 0,
+      "level": "save",
+      "nav": {
+        "en": "Game test",
+        "ar": "اختبار اللعب"
+      },
+      "title": {
+        "en": "Did that setting help?",
+        "ar": "هل الإعداد حسّن اللعب؟"
+      },
+      "desc": {
+        "en": "Compare two runs, inspect slow frames and check your screen. Open the game first or try the built-in example.",
+        "ar": "قارن تجربتين وراجع الإطارات البطيئة وشاشتك. شغّل اللعبة أول أو جرّب المثال."
+      },
+      "scope": {
+        "en": "Local recordings",
+        "ar": "تسجيل محلي"
+      },
+      "action": {
+        "en": "Open game test",
+        "ar": "افتح اختبار اللعب"
+      },
+      "tip": {
+        "en": "First time? Choose Try example. To measure a game, press Refresh and pick it. Enter a target FPS and the in-game limit, or 0 if unsure.",
+        "ar": "أول مرة؟ اختر جرّب المثال. للتسجيل اضغط تحديث واختر اللعبة. اكتب هدفك وحد الإطارات، أو صفر إذا ما تعرف الحد."
+      },
+      "after": {
+        "en": "Record A, change one setting, then Record B. The first real recording asks for PresentMon and Windows approval. Choose Pictures for each click.",
+        "ar": "سجّل A وغيّر إعداد واحد ثم سجّل B. أول تسجيل يحتاج أداة PresentMon وموافقة ويندوز. افتح الصور لكل خطوة."
+      },
+      "helpText": {
+        "en": "No frames? Select the game itself and play for the full timer. Try a local PresentMon CSV if capture is unavailable. Leave all game protections on.",
+        "ar": "ما فيه إطارات؟ اختر اللعبة نفسها والعب طول الوقت. إذا تعذّر التسجيل جرّب استيراد CSV من PresentMon. خلّ حماية اللعبة شغّالة."
       }
     },
     {
@@ -565,8 +602,8 @@
         "ar": "الفحص ما يثبّت أي شي. قبل التحديث احفظ شغلك ووصل اللابتوب بالشاحن وخلّ عدة جيجابايت فاضية لنسخة التعريفات."
       },
       "after": {
-        "en": "Open My devices and search for “audio” to see your sound drivers. Needs attention lists problems. Code 28 means a driver is missing.",
-        "ar": "افتح «أجهزتي» وابحث عن «صوت» عشان تشوف تعريفات الصوت. في «تحتاج انتباهك» بتلقى المشاكل. رمز 28 يعني أن التعريف ناقص."
+        "en": "Updates shows Windows offers. Check Needs attention for missing drivers. Use Manufacturer to compare a supported ASUS model or enter another app’s proposed version.",
+        "ar": "التحديثات تعرض عروض ويندوز. شوف تحتاج انتباهك للتعريفات الناقصة. افتح الشركة المصنّعة لموديلات أسوس المدعومة أو أدخل الإصدار المقترح من تطبيق ثاني."
       },
       "helpText": {
         "en": "If the scan fails, check your connection and scan again. If a driver is missing, check your device maker’s support page. Firmware and items marked Manual stay out of Update All. If backup fails, check free space.",

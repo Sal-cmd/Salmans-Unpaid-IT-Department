@@ -20,7 +20,7 @@ foreach ($file in (Get-ChildItem -LiteralPath $src -Filter '*.ps1')) {
     if ($errors.Count) { throw ($errors -join [Environment]::NewLine) }
 }
 $catalog = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $src 'catalog.json') | ConvertFrom-Json
-Assert-Condition (@($catalog.tools.id | Sort-Object -Unique).Count -eq 17) 'Expected 17 different tools.'
+Assert-Condition (@($catalog.tools.id | Sort-Object -Unique).Count -eq 18) 'Expected 18 different tools.'
 foreach ($filename in @('START-HERE.cmd')) {
     $text = Get-Content -Raw -LiteralPath (Join-Path $base $filename)
     Assert-Condition ($text.Contains('src\HelpDesk.ps1')) 'Launcher entry point missing.'
@@ -97,7 +97,10 @@ try {
 }
 & (Join-Path $PSScriptRoot 'Drivers.ps1')
 & (Join-Path $PSScriptRoot 'Features.ps1')
+& (Join-Path $PSScriptRoot 'DeviceSources.ps1')
+& (Join-Path $PSScriptRoot 'Gaming.ps1')
 foreach ($locale in @('en','ar')) {
+    & (Join-Path $src 'GamingWindow.ps1') -Language $locale -TestUI
     & (Join-Path $src 'DriverManager.ps1') -Language $locale -TestUI
 }
 & $launcher -Tool menu -Language en -TestUI

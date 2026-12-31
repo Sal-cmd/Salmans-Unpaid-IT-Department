@@ -6,6 +6,8 @@ function Get-DText([string]$English,[string]$Arabic) {
     return $English
 }
 
+. (Join-Path $PSScriptRoot 'DeviceSources.ps1')
+
 function Test-DriverAdmin {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
     try {
@@ -43,14 +45,18 @@ function Get-DeviceRows($Devices, $Packages) {
         $detail = if ($version) { (Get-DText 'Installed  {0}' 'الإصدار الحالي  ‎{0}‎') -f $version }
                   elseif ($missing) { @($p.HardwareID)[0] }
                   else { Get-DText 'Version unavailable' 'الإصدار غير متوفر' }
-        $tags = switch -Regex ($class + ' ' + $name) {
-            'audio|media|sound|microphone|speaker|headphone' { 'audio sound speaker mic صوت سماعة ميكروفون' }
-            'display|graphics|video' { 'display GPU graphics كرت شاشة' }
-            'net|ethernet|wireless|wi-fi' { 'network wifi ethernet شبكة واي فاي' }
-            'bluetooth' { 'bluetooth بلوتوث' }
-            'usb' { 'usb يو اس بي' }
+        $group=Get-DeviceGroup $class $name
+        $tags = switch ($group) {
+            Audio {'audio sound speaker mic صوت سماعة ميكروفون'}
+            Graphics {'display GPU graphics كرت شاشة'}
+            WiFi {'network wifi wi-fi wireless شبكة واي فاي'}
+            Ethernet {'network ethernet LAN شبكة سلكية'}
+            Bluetooth {'bluetooth بلوتوث'}
+            Chipset {'chipset طقم الرقاقات'}
+            default {if ($class -eq 'USB') {'usb يو اس بي'}}
         }
         [pscustomobject]@{
+            Group=$group; Secondary=(Test-SecondaryDevice $p)
             Title=$name; Version=$version; Provider=$provider; Class=$class
             Detail=(@($class,$provider,$detail) | Where-Object { $_ }) -join '   ·   '
             Note=$status; Tags=($tags -join ' '); Problem=$problem; Missing=$missing
@@ -177,7 +183,7 @@ function Get-DriverScan([hashtable]$ProgressState) {
         $offers = @()
         $problem = (Get-DText 'Scan incomplete. ' 'الفحص غير مكتمل. ') + $_.Exception.Message
     }
-    [pscustomobject]@{ Devices=$devices; Offers=$offers; ErrorText=$problem }
+    [pscustomobject]@{ Devices=$devices; Offers=$offers; ErrorText=$problem; Machine=(Get-DriverMachine) }
 }
 
 function Select-ReviewedDrivers($Offers, [string[]]$Keys) {

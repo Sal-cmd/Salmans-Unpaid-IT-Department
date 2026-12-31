@@ -1,0 +1,55 @@
+﻿#requires -Version 5.1
+# This integration test is restricted to a disposable GitHub-hosted Windows runner.
+$ErrorActionPreference='Stop'
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Hosted test only' }
+$dir=Join-Path (Split-Path $PSScriptRoot -Parent) 'src'
+. (Join-Path $dir 'Tools.ps1') -Task functions
+. (Join-Path $dir 'DriverEngine.ps1')
+. (Join-Path $dir 'Gaming.ps1')
+Initialize-Frames
+if (!(Test-DriverAdmin)) {throw 'Runner missing tracing permissions'}
+$device=Get-SourceModel 'ASUS' 'ROG STRIX X870-A GAMING WIFI' '' 'Windows 11'
+try {
+    $table=Get-BoardPage $device
+    Write-Output ('ASUS product page matches: '+(($table.Keys | Sort-Object) -join ', '))
+} catch {Write-Output ('ASUS returned no verifiable data. Expected fallback: '+$_.Exception.GetBaseException().Message)}
+Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
+[xml]$x='<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Width="540" Height="310" Background="#0C1724" Title="Mint test"><StackPanel Margin="20"><TextBlock Name="Value" Foreground="#63E5C2" FontSize="28"/><ProgressBar Name="Progress" Height="12"/></StackPanel></Window>'
+$w=[Windows.Markup.XamlReader]::Load([Xml.XmlNodeReader]::new($x))
+$tb=$w.FindName('Value');$bar=$w.FindName('Progress')
+$w.Show()
+$poll=[Windows.Threading.DispatcherTimer]::new()
+$poll.Interval=[timespan]::FromMilliseconds(15)
+$state=@{Frame=0;Done=$false}
+$control=[hashtable]::Synchronized(@{Phase='Get'})
+$req=@{GameId=$PID;Name=(Get-Process -Id $PID).ProcessName;Length=5;Ping=$false}
+$worker=[Management.Automation.PowerShell]::Create()
+$work={
+    param($Root,$Req,$ProgressData)
+    $ErrorActionPreference='Stop'
+    . (Join-Path $Root 'Tools.ps1') -Task functions
+    . (Join-Path $Root 'Gaming.ps1')
+    Initialize-Frames
+    Invoke-MintCapture $Req $ProgressData
+}
+[void]$worker.AddScript($work.ToString()).AddArgument($dir).AddArgument($req).AddArgument($control)
+$future=$worker.BeginInvoke()
+$frame=[Windows.Threading.DispatcherFrame]::new()
+$poll.Add_Tick({
+    $state.Frame++
+    $tb.Text='Mint · UI refresh '+$state.Frame
+    $bar.Value=$state.Frame%100
+    if ($future.IsCompleted) {$frame.Continue=$false}
+})
+try {
+    $poll.Start()
+    [Windows.Threading.Dispatcher]::PushFrame($frame)
+    $rows=@($worker.EndInvoke($future))
+    if ($worker.Streams.Error.Count) {throw $worker.Streams.Error[0].Exception}
+    if ($rows.Count -ne 1 -or $rows[0].Stats.Count -lt 30) { throw 'No frame data in the WPF test' }
+    $r=$rows[0]
+    'PresentMon verified. WPF capture of selected process: {0} frames, {1:N1} seconds, {2} aligned system samples.' -f $r.Stats.Count,$r.Stats.Seconds,$r.Samples.Count
+    $reopened=Import-FrameRun $r.Path
+    if ($reopened.Stats.Count -ne $r.Stats.Count -or $reopened.Samples.Count -ne $r.Samples.Count) {throw 'Recording did not reopen'}
+    'Saved CSV and local measurements reopened.'
+} finally { $poll.Stop();$w.Close();$worker.Dispose() }

@@ -35,7 +35,7 @@ This suite uses generated temporary files and fake offers. It also checks the En
 
 Test the app at your usual display scale and with a standard user. Record the Windows build, PowerShell version, tool, exact steps and redacted output when reporting a bug. Avoid uploading backup files or full logs.
 
-## Mint 1.1
+## Mint 1.2
 
 The offline suite now includes tests/Features.ps1 and tests/Desktop.ps1. The first checks calculation logic, both languages, snapshot consent and the report field list. The second exercises the WPF invoice, actual button clicks, exporting a temporary PNG, panel switching and the live window without opening a network connection.
 

@@ -1,0 +1,453 @@
+﻿#requires -Version 5.1
+param([ValidateSet('en','ar')][string]$Language='en',[switch]$TestUI)
+$ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'Tools.ps1') -Task functions -Language $Language
+. (Join-Path $PSScriptRoot 'Gaming.ps1')
+Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Windows.Forms
+Initialize-Frames
+[xml]$doc=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot 'Gaming.xaml')
+$reader=[Xml.XmlNodeReader]::new($doc)
+try { $win=[Windows.Markup.XamlReader]::Load($reader) } finally {$reader.Dispose()}
+$win.Width=[math]::Min($win.Width,[Windows.SystemParameters]::WorkArea.Width)
+$win.Height=[math]::Min($win.Height,[Windows.SystemParameters]::WorkArea.Height)
+$win.FlowDirection=Get-Text 'LeftToRight' 'RightToLeft'
+$v=@{}
+foreach ($n in $doc.SelectNodes('//*[@Name]')) {
+    $key=$n.GetAttribute('Name')
+    $v[$key]=$win.FindName($key)
+    if (!$v[$key]) {throw ('Gaming control missing '+$key)}
+}
+$g=@{A=$null;B=$null;Games=@();Screens=@();History=@();Undo=$null;Job=$null;Pipe=$null;Space=$null;Tracker=$null;Label='';Current='';Limit=60;Ready=$false;Series='A';Second=0;Demo=$false}
+$timer=[Windows.Threading.DispatcherTimer]::new()
+$timer.Interval=[timespan]::FromMilliseconds(250)
+$win.Title=$v.Title.Text=Get-Text 'Game test' 'اختبار اللعب'
+$v.Sub.Text=Get-Text 'One route. One change. Two runs.' 'نفس المسار. تغيير واحد. تجربتين.'
+$v.Practice.Content=Get-Text 'Try example' 'جرّب المثال'
+$v.Guide.Content=Get-Text 'Pictures' 'الصور'
+$v.Done.Content=Get-Text 'Close' 'إغلاق'
+$v.Step1.Text=Get-Text '1   Pick your game' '١   اختر لعبتك'
+$v.GameHint.Text=Get-Text 'Open the game first. Return here and refresh.' 'افتح اللعبة أول ثم ارجع هنا واضغط تحديث.'
+$v.Refresh.Content=Get-Text 'Refresh' 'تحديث'
+$v.MonitorLabel.Text=Get-Text 'Screen you play on' 'الشاشة اللي تلعب عليها'
+$v.TargetLabel.Text=Get-Text 'Target FPS' 'هدف الإطارات'
+$v.CapLabel.Text=Get-Text 'Game cap · 0 if unsure' 'حد اللعبة · صفر إذا ما تدري'
+$v.OpenDisplay.Content=Get-Text 'Advanced display' 'العرض المتقدم'
+$v.Step2.Text=Get-Text '2   Play the same route' '٢   العب نفس المسار'
+$v.GoalLabel.Text=Get-Text 'Your goal and test time' 'هدفك ومدة الاختبار'
+$v.NoteLabel.Text=Get-Text 'Optional note, e.g. Shadows high' 'ملاحظة اختيارية مثل الظلال عالية'
+$v.NetLabel.Text=Get-Text 'Also ping router and Cloudflare (1.1.1.1)' 'افحص بنق الراوتر وكلاودفلير بعد (1.1.1.1)'
+$v.CaptureHint.Text=Get-Text 'After approval, switch to your game within 10 seconds. Play until the timer ends. Come back with Alt + Tab.' 'بعد الموافقة ارجع للعبة خلال عشر ثواني. العب لين يخلص الوقت ثم ارجع بمفاتيح Alt + Tab.'
+$v.Folder.Content=Get-Text 'My recordings' 'تسجيلاتي'
+$v.Reset.Content=Get-Text 'Start over' 'من جديد'
+$v.Step3.Text=Get-Text '3   Compare the runs' '٣   قارن التجربتين'
+$v.ProfileTitle.Text=Get-Text 'Keep my settings' 'احفظ إعداداتي'
+$v.ProfileHelp.Text=Get-Text 'Save a local record for this game. Preview it below before loading. Changes here only fill this form. Set the actual options in your game.' 'احفظ نسخة محلية للعبة وراجعها تحت قبل التحميل. التغيير هنا يعبّي النموذج بس. عدّل الخيارات بنفسك داخل اللعبة.'
+$v.Save.Content=Get-Text 'Save preset' 'احفظ الإعدادات'
+$v.Load.Content=Get-Text 'Load preset' 'استرجع الإعدادات'
+$v.Undo.Content=Get-Text 'Undo load' 'تراجع'
+$v.ApplyA.Content=Get-Text 'Restore A fields' 'رجّع خانات أ'
+$v.Status.Text=Get-Text 'First visit? Click Try example. No downloads or PC changes. For a real test, open the game and select it on the left.' 'أول مرة؟ اضغط جرّب المثال. بدون تحميل أو تغيير بالجهاز. للتجربة الحقيقية افتح اللعبة واخترها.'
+[void]$v.Goal.Items.Add((Get-Text 'Smoothness' 'السلاسة'))
+[void]$v.Goal.Items.Add((Get-Text 'Image quality' 'جودة الصورة'))
+$v.Goal.SelectedIndex=0
+$secondsList=@(30,60,120)
+foreach ($duration in $secondsList) {[void]$v.Duration.Items.Add(("$duration "+(Get-Text 'sec' 'ثانية')))}
+$v.Duration.SelectedIndex=1
+foreach ($spec in 'Note:NoteLabel','Screen:MonitorLabel','Target:TargetLabel','Cap:CapLabel','Duration:GoalLabel','Goal:GoalLabel','Plans:ProfileTitle','GameList:Step1') {
+    $k,$label=$spec.Split(':')
+    [Windows.Automation.AutomationProperties]::SetName($v[$k],$v[$label].Text)
+}
+function Get-Games {
+    $last=$null
+    if ($v.GameList.SelectedIndex -gt 0) {$last=$g.Games[$v.GameList.SelectedIndex-1].Id}
+    $v.GameList.Items.Clear()
+    [void]$v.GameList.Items.Add((Get-Text 'Choose a running game…' 'اختر اللعبة المفتوحة…'))
+    if ($TestUI) { $g.Games=@([pscustomobject]@{ProcessName='Example';Id=75;MainWindowTitle='Test'}) }
+    else {
+        $currentSession=[Diagnostics.Process]::GetCurrentProcess().SessionId
+        $g.Games=@(Get-Process -ErrorAction SilentlyContinue | Where-Object {
+            $_.Id -ne $PID -and $_.SessionId -eq $currentSession -and $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -and $_.ProcessName -notin 'ShellExperienceHost','TextInputHost','SearchHost','ApplicationFrameHost'
+        } | Sort-Object ProcessName)
+    }
+    $index=0
+    foreach ($p in $g.Games) {
+        $i=$v.GameList.Items.Add(('{0}   ·   {1}' -f $p.ProcessName,$p.Id))
+        if ($p.Id -eq $last) {$index=$i}
+    }
+    $v.GameList.SelectedIndex=$index
+    if (!$TestUI -and !$g.Games.Count) {$v.Status.Text=Get-Text 'Open your game and press Refresh. You can also import a PresentMon CSV.' 'افتح اللعبة واضغط تحديث. تقدر تستورد ملف من PresentMon بعد.'}
+}
+function Get-Screens {
+    $v.Screen.Items.Clear()
+    $g.Screens=@(foreach ($s in [Windows.Forms.Screen]::AllScreens) {
+        $hertz=0
+        try {$hertz=[Mint12.ScreenRate]::Get($s.DeviceName)} catch {}
+        $hzLabel=if ($hertz) {"$hertz Hz"} else {'— Hz'}
+        $name=$s.DeviceName -replace '^.*DISPLAY','Display '
+        $txt=('{0}  ·  {1} × {2}  ·  {3}' -f $name,$s.Bounds.Width,$s.Bounds.Height,$hzLabel)
+        [pscustomobject]@{Text=$txt;Hz=$hertz;Main=$s.Primary}
+    })
+    $selected=0
+    foreach ($d in $g.Screens) {
+        $i=$v.Screen.Items.Add($d.Text)
+        if ($d.Main) {$selected=$i}
+    }
+    if (!$g.Screens.Count) {
+        $g.Screens=@([pscustomobject]@{Text='—';Hz=0})
+        [void]$v.Screen.Items.Add('—')
+    }
+    $v.Screen.SelectedIndex=$selected
+}
+function Get-Selections {
+    $i=$v.GameList.SelectedIndex
+    $title=if ($i -gt 0) {$g.Games[$i-1].ProcessName} elseif ($g.Current) {$g.Current} else {''}
+    [pscustomobject]@{Game=$title;Target=[int]$v.Target.Text;Cap=[int]$v.Cap.Text;Screen=$v.Screen.Text;Goal=$v.Goal.SelectedIndex;Note=$v.Note.Text.Trim();Length=$secondsList[$v.Duration.SelectedIndex]}
+}
+function Test-Choices {
+    return ($v.Target.Text -match '^[0-9]{1,4}$' -and [int]$v.Target.Text -ge 1 -and [int]$v.Target.Text -le 1000 -and $v.Cap.Text -match '^[0-9]{1,4}$' -and [int]$v.Cap.Text -le 1000)
+}
+function Update-ScreenInfo {
+    if (!$g.Ready) {return}
+    if (!(Test-Choices)) { $v.DisplayHint.Text=Get-Text 'Enter a target from 1 to 1000. Use 0 for an unknown cap.' 'اكتب هدف من 1 إلى 1000. إذا ما تعرف الحد حط صفر.';return }
+    $v.DisplayHint.Text=Get-MonitorAdvice $g.Screens[$v.Screen.SelectedIndex].Hz ([int]$v.Target.Text) ([int]$v.Cap.Text)
+    $v.Advice.Text=Get-TuneAdvice $v.Goal.SelectedIndex $g[$g.Series] ([int]$v.Target.Text)
+}
+function Show-History {
+    $v.Plans.Items.Clear()
+    $g.History=if ($TestUI) { @() } else { @(Read-GamePlans) }
+    $g.History=@($g.History | Where-Object {$_})
+    [void]$v.Plans.Items.Add((Get-Text 'Choose a saved preset…' 'اختر من الإعدادات المحفوظة…'))
+    foreach ($item in $g.History) {
+        [void]$v.Plans.Items.Add(($item.Setup.Game+'   /   '+$item.Saved+'   ·   '+$item.Setup.Note))
+    }
+    $v.Plans.SelectedIndex=0
+}
+function Set-PlanFields($Setup) {
+    $v.Target.Text=[string]$Setup.Target; $v.Cap.Text=[string]$Setup.Cap; $v.Goal.SelectedIndex=[int]$Setup.Goal
+    $v.Note.Text=[string]$Setup.Note
+    if ($v.Screen.Items.Contains($Setup.Screen)) { $v.Screen.SelectedItem=$Setup.Screen }
+    if ($secondsList -contains [int]$Setup.Length) { $v.Duration.SelectedIndex=[array]::IndexOf($secondsList,[int]$Setup.Length) }
+    $v.GameList.SelectedIndex=0
+    for ($i=0;$i -lt $g.Games.Count;$i++) { if ($g.Games[$i].ProcessName -eq $Setup.Game) { $v.GameList.SelectedIndex=$i+1;break } }
+    $g.Current=$Setup.Game
+    Update-ScreenInfo
+}
+function Get-PlanText($Setup) {
+    if (!$Setup) {return ''}
+    return ('{0}   ·   {1} FPS   ·   {2} {3}   ·   {4}   {5}' -f $Setup.Game,$Setup.Target,(Get-Text 'Cap' 'الحد'),$Setup.Cap,$Setup.Screen,$Setup.Note)
+}
+function Format-Reading($Value,[string]$Unit) {
+    if ($null -eq $Value -or $Value -lt 0) {return '—'}
+    return ([string]$Value+$Unit)
+}
+function Show-Second([string]$Series,[int]$Index) {
+    $run=$g[$Series]
+    if (!$run) {return}
+    $i=[math]::Max(0,[math]::Min([int]$Index,[int]($run.Stats.Peaks.Count-1)))
+    $g.Series=$Series; $g.Second=$i
+    $sample=Get-SampleAt $run $i
+    $v.Focus.Text=('{0}   ·   {1:00} s   ·   {2:N1} ms   ·   GPU busy {3}' -f $Series,$i,$run.Stats.Peaks[$i],(Format-Reading ([math]::Round([double]$run.Stats.Busy[$i],1)) ' ms'))
+    $v.Reading.Text=('CPU {0}    GPU {1}    VRAM {2}    Disk {3}    Router {4}    Web {5}' -f (Format-Reading $sample.Cpu '%'),(Format-Reading $sample.Gpu '%'),(Format-Reading $sample.Vram ' MiB'),(Format-Reading $sample.Disk ' MiB/s'),(Format-Reading $sample.Local ' ms'),(Format-Reading $sample.Web ' ms'))
+    $v.Clue.Text=Get-PingHint $run $i
+    Update-ScreenInfo
+}
+function Draw-Charts {
+    $maximum=30.0
+    foreach ($side in 'A','B') {
+        if ($g[$side]) { $maximum=[math]::Max($maximum,[double]$g[$side].Stats.Worst) }
+    }
+    foreach ($side in 'A','B') {
+        $graph=$v['Graph'+$side]
+        $graph.Children.Clear()
+        if (!$g[$side] -or $graph.ActualWidth -lt 10) {continue}
+        $stats=$g[$side].Stats
+        $series=$stats.Peaks
+        $unit=$graph.ActualWidth/$series.Count
+        $base=if ($side -eq 'A') { '#FFCF80' } else {'#63E5C2'}
+        for ($j=0;$j -lt $series.Count;$j++) {
+            $bar=[Windows.Shapes.Rectangle]::new()
+            $bar.Height=[math]::Max(1.0,[double](75*$series[$j]/$maximum))
+            $bar.Width=[math]::Max(0.5,[double]($unit*0.86))
+            $bar.Fill=if ($series[$j] -gt 25) {'#FF8F95'} else {$base}
+            $bar.ToolTip=('{0}  ·  {1} s  ·  {2:N2} ms' -f $side,$j,$series[$j])
+            [Windows.Controls.Canvas]::SetLeft($bar,[double]($j*$unit))
+            [Windows.Controls.Canvas]::SetBottom($bar,0)
+            [void]$graph.Children.Add($bar)
+        }
+        $guide=[Windows.Shapes.Line]::new()
+        $guide.X2=$graph.ActualWidth
+        $guide.Y1=$guide.Y2=80-75*25/$maximum
+        $guide.Stroke='#9AAFC0';$guide.StrokeDashArray='3 3';$guide.IsHitTestVisible=$false
+        [void]$graph.Children.Add($guide)
+    }
+    $v.Scale.Text=(Get-Text 'Click a bar for that second. Red = over 25 ms. Shared scale 0–{0:N0} ms.' 'اضغط على عمود لقراءة الثانية. الأحمر فوق 25 ملّي ثانية. المقياس المشترك من 0 إلى {0:N0}.') -f $maximum
+}
+function Paint-Game {
+    $next=if ($g.A -and !$g.B) {'B'} else {'A'}
+    $v.Capture.Content=(Get-Text 'Record {0}' 'سجّل {0}') -f $next
+    $v.Import.Content=(Get-Text 'Import CSV {0}' 'استورد CSV {0}') -f $next
+    $v.Undo.IsEnabled=[bool]$g.Undo
+    $v.ApplyA.IsEnabled=($null -ne $g.A -and !$g.Demo)
+    $v.Reset.IsEnabled=[bool]$g.A
+    $v.Badge.Text=if ($g.Demo) { Get-Text 'EXAMPLE ONLY' 'مثال فقط' } elseif (!$g.A) {''} elseif ($g[$g.Series].Source -eq 'File') {'CSV'} else {'PresentMon'}
+    foreach ($side in 'A','B') {
+        $run=$g[$side]
+        $v[$side+'row'].Visibility=if ($run) {'Visible'} else {'Collapsed'}
+        if (!$run) {continue}
+        $s=$run.Stats
+        $v['Summary'+$side].Text=('{0}   {1}   ·   {2:N1} s   ·   {3:N1} FPS   ·   1% low {4:N1}   ·   {5} >25 ms' -f $side,$s.App,$s.Seconds,$s.Average,$s.Low,$s.Spikes)
+        if ($run.Setup.Note) { $v['Summary'+$side].Text+='   ·   '+$run.Setup.Note }
+    }
+    if (!$g.A) {
+        $v.Lead.Text=Get-Text 'Start with Try example, or select a game and press Record A.' 'ابدأ بجرّب المثال، أو اختر اللعبة واضغط سجّل A.'
+        $v.Focus.Text=Get-Text 'A = before. B = after.' 'A قبل التعديل. B بعد التعديل.'
+        $v.Reading.Text=''
+        $v.Clue.Text=Get-Text 'Warm up first. Change just one setting between runs. Keep the route and test length the same.' 'شغّل اللعبة شوي. غيّر خيار واحد بس بين التجربتين وكرّر نفس المسار والمدة.'
+        $v.Scale.Text=''
+        $v.Explain.Text=Get-Text 'The example uses made-up frames. Real captures use the official PresentMon helper. Import CSV also works without the helper.' 'المثال بأرقام للتجربة. التسجيل الفعلي يحتاج أداة PresentMon الرسمية. استيراد ملف CSV يشتغل بدونها.'
+    } else {
+        $v.Lead.Text=Get-DeltaNote $g.A $g.B
+        Draw-Charts
+        Show-Second $g.Series $g.Second
+        $v.Explain.Text=Get-Text 'Higher 1% low means the slowest frames ran faster. A dash is missing data. Sensors are approximate. Router and web are separate from game ping.' 'ارتفاع أداء أبطأ 1 بالمية يعني الإطارات البطيئة صارت أسرع. الشرطة تعني قراءة غير متاحة. القياسات تقريبية وبنق اللعبة يختلف.'
+    }
+    Update-ScreenInfo
+}
+
+function Use-Run($Run,$Plan) {
+    if ($g.Demo -or $g.B) { $g.A=$null; $g.B=$null }
+    $g.Demo=$false
+    if ($Run.Source -eq 'File') { $Plan.Game=$Run.Stats.App; $v.GameList.SelectedIndex=0 }
+    $g.Current=$Plan.Game
+    $Run | Add-Member Setup $Plan
+    $g.Series=if ($g.A) {'B'} else {'A'}
+    $g[$g.Series]=$Run
+    $g.Second=$Run.Stats.PeakSecond
+    Paint-Game
+    $v.Status.Text=(Get-Text '{0:N0} frames read. Showing the busiest stream of {1}. Invalid rows skipped: {2}. Click a bar for details.' 'قرأنا {0:N0} إطار. نعرض أكثر مسار فيه إطارات من {1}. تجاهلنا {2} قراءة غير صالحة. اضغط على عمود للتفاصيل.') -f $Run.Stats.Count,$Run.Stats.Streams,$Run.Stats.Skipped
+    if ($Run.Source -eq 'Capture' -and $Run.Stats.Seconds -lt ($Plan.Length*0.85)) {
+        $v.Status.Text=Get-Text 'Short capture. Keep the game in front and moving until the timer ends. Try again.' 'التسجيل قصير. خلك داخل اللعبة وتحرك لين ينتهي الوقت ثم أعد المحاولة.'
+    }
+}
+function Show-CaptureError([string]$Message) {
+    $v.Status.Text=switch -Regex ($Message) {
+        'WrongHash' {Get-Text 'PresentMon verification failed. Nothing was launched. Use Import CSV or check the official release.' 'فشل التحقق من الأداة وما اشتغلت. استورد CSV أو راجع الإصدار الرسمي.';break}
+        'BadTarget' {Get-Text 'That game closed. Start the game, press Refresh and select it again.' 'اللعبة تسكّرت. افتحها واضغط تحديث واخترها مرة ثانية.';break}
+        'NoFrames' {Get-Text 'No usable frames. Select the game window, not its launcher. Play during the test or import a CSV. Do not disable game protection.' 'ما لقينا إطارات كافية. اختر نافذة اللعبة نفسها والعب أثناء التسجيل أو استورد CSV. لا تعطّل حماية اللعبة.';break}
+        'NoHelper|Download|Need64' {Get-Text 'Could not get PresentMon for Windows x64. Check your connection or import a local PresentMon CSV.' 'ما قدرنا نحمل أداة ويندوز x64. تأكد من الاتصال أو استورد ملف CSV محلي.';break}
+        'Launch' {Get-Text 'Recording did not start. Windows approval may have been cancelled. You can use Import CSV.' 'ما بدأ التسجيل. يمكن ألغيت موافقة ويندوز. تقدر تستورد CSV.';break}
+        'LargeCSV' {Get-Text 'Choose a shorter run. Limit 10 minutes, 64 MiB and 250,000 rows.' 'اختر ملف أقصر. الحد عشر دقايق و64 ميجابايت و250 ألف سطر.';break}
+        'Header' {Get-Text 'Choose a local PresentMon CSV with FrameTime or MsBetweenPresents, in milliseconds.' 'اختر ملف CSV محلي من PresentMon فيه FrameTime أو MsBetweenPresents بالملّي ثانية.';break}
+        'CaptureTimeout' {Get-Text 'The recorder took too long. Check PresentMon before retrying. No result was assumed.' 'تأخرت أداة التسجيل. تأكد إنها وقفت قبل المحاولة من جديد.';break}
+        default {(Get-Text 'Could not finish. Previous results are kept. ' 'تعذّر الإكمال. حافظنا على النتايج السابقة. ')+$Message}
+    }
+}
+function Set-Recording([bool]$Busy) {
+    $v.Work.IsEnabled=!$Busy; $v.Done.IsEnabled=!$Busy; $v.Practice.IsEnabled=!$Busy
+    $v.Bar.IsIndeterminate=$Busy
+    if (!$Busy) { $timer.Stop(); $v.Bar.Value=0 }
+}
+function Dispose-Recording {
+    $g.Job=$null
+    if ($g.Pipe) {$g.Pipe.Dispose();$g.Pipe=$null}
+    if ($g.Space) {$g.Space.Dispose();$g.Space=$null}
+    Set-Recording $false
+}
+function Start-Recording {
+    if ($TestUI -or $g.Job) {return}
+    if ($v.GameList.SelectedIndex -lt 1) { $v.Status.Text=Get-Text 'Open your game first. Press Refresh and choose it in step 1.' 'افتح لعبتك أول. اضغط تحديث واخترها بالخطوة الأولى.'; return }
+    if (!(Test-Choices)) { $v.Status.Text=$v.DisplayHint.Text;return }
+    $targetGame=$g.Games[$v.GameList.SelectedIndex-1]
+    $plan=Get-Selections
+    if ($g.A -and !$g.B -and $g.A.Setup.Game -ne $plan.Game) {
+        $v.Status.Text=Get-Text 'Select the same game for B or click Start over to switch games.' 'اختر نفس اللعبة في B أو اضغط من جديد عشان تغيّر اللعبة.';return
+    }
+    $msg=Get-Text 'Record {0} for {1} seconds? On first use, Mint downloads PresentMon 2.6.1 x64 from its official GitHub release and verifies the file. Windows may ask for permission to run PresentMon. Only performance data is saved locally, not video. After approval switch to the game within 10 seconds.' 'نسجّل أداء {0} لمدة {1} ثانية؟ أول مرة نحمّل PresentMon 2.6.1 x64 من إصداره الرسمي على جيت هب ونتحقق من الملف. ممكن يطلب ويندوز موافقتك لتشغيل الأداة. نحفظ قياسات محلية بدون فيديو. بعد الموافقة ارجع للعبة خلال عشر ثواني.'
+    $msg=$msg -f $plan.Game,$plan.Length
+    if ($g.B -and !$g.Demo) { $msg+=[Environment]::NewLine+(Get-Text 'A new pair will replace this comparison on screen. Saved files stay on your PC.' 'التجربة الجديدة بتستبدل المقارنة على الشاشة. الملفات المحفوظة تبقى بجهازك.') }
+    if ([Windows.MessageBox]::Show($win,$msg,$win.Title,'YesNo','Question','No') -ne 'Yes') {return}
+    $g.Plan=$plan
+    $req=@{GameId=$targetGame.Id;Name=$targetGame.ProcessName;Length=$plan.Length;Ping=[bool]$v.Network.IsChecked}
+    $g.Tracker=[hashtable]::Synchronized(@{Phase='Get';Start=$null})
+    try {
+        Set-Recording $true
+        $g.Space=[Management.Automation.Runspaces.RunspaceFactory]::CreateRunspace()
+        $g.Space.ApartmentState='STA'
+        $g.Space.ThreadOptions='ReuseThread'
+        $g.Space.Open()
+        $g.Pipe=[Management.Automation.PowerShell]::Create()
+        $g.Pipe.Runspace=$g.Space
+        $worker={
+            param($Dir,$Language,$Request,$ProgressData)
+            $ErrorActionPreference='Stop'
+            . (Join-Path $Dir 'Tools.ps1') -Task functions -Language $Language
+            . (Join-Path $Dir 'Gaming.ps1')
+            Initialize-Frames
+            Invoke-MintCapture $Request $ProgressData
+        }
+        [void]$g.Pipe.AddScript($worker.ToString()).AddArgument($PSScriptRoot).AddArgument($Language).AddArgument($req).AddArgument($g.Tracker)
+        $g.Job=$g.Pipe.BeginInvoke()
+        $timer.Start()
+    } catch { $why=$_.Exception.GetBaseException().Message; Dispose-Recording;Show-CaptureError $why }
+}
+$timer.Add_Tick({
+    if (!$g.Job) {return}
+    if (!$g.Job.IsCompleted) {
+        $v.Status.Text=switch ($g.Tracker.Phase) {
+            Get {Get-Text 'Preparing and verifying PresentMon. First use needs internet.' 'نجهز الأداة ونتحقق منها. أول مرة تحتاج إنترنت.'}
+            Launch {Get-Text 'Look for the Windows permission prompt for PresentMon.' 'راجع طلب الموافقة من ويندوز لأداة PresentMon.'}
+            Read {Get-Text 'Reading the recorded frames…' 'نقرأ الإطارات المسجّلة…'}
+            Run {
+                $elapsed=([datetime]::UtcNow-$g.Tracker.Start).TotalSeconds-10
+                $left=[math]::Max(0.0,[math]::Ceiling($g.Plan.Length-$elapsed))
+                $v.Bar.IsIndeterminate=$false
+                $v.Bar.Value=[math]::Min(100.0,[math]::Max(0.0,(100*$elapsed/$g.Plan.Length)))
+                if ($elapsed -lt 0) {(Get-Text 'Switch to your game now. Starts in {0} s.' 'ارجع للعبة الحين. البداية خلال {0} ثانية.') -f [math]::Ceiling(-$elapsed)}
+                elseif ($left -gt 0) {(Get-Text 'Play now · about {0} s left. Use Alt + Tab to return when done.' 'العب الحين · باقي تقريبًا {0} ثانية. ارجع بـ Alt + Tab بعد ما تخلص.') -f $left}
+                else {Get-Text 'Finishing the capture…' 'ننهي التسجيل…'}
+            }
+        }
+        return
+    }
+    try {
+        $outcome=@($g.Pipe.EndInvoke($g.Job))
+        if ($g.Pipe.Streams.Error.Count) {throw $g.Pipe.Streams.Error[0].Exception}
+        if ($outcome.Count -ne 1 -or !$outcome[0].Stats) {throw 'NoFrames'}
+        Use-Run $outcome[0] $g.Plan
+    } catch { Show-CaptureError $_.Exception.GetBaseException().Message }
+    finally { Dispose-Recording }
+})
+$v.Practice.Add_Click({
+    if ($g.A -and !$g.Demo -and [Windows.MessageBox]::Show($win,(Get-Text 'Replace the displayed results with an example? Files stay on this PC.' 'نعرض المثال بدل النتايج الحالية؟ الملفات تبقى بجهازك.'),$win.Title,'YesNo','Question','No') -ne 'Yes') {return}
+    $g.A=Get-MintExample $false; $g.B=Get-MintExample $true; $g.Series='A'; $g.Demo=$true
+    $g.Second=$g.A.Stats.PeakSecond
+    Paint-Game
+    $v.Status.Text=Get-Text 'Example only. Compare the red spikes. To try it yourself, open your game, press Refresh and choose Record A.' 'هذا مثال فقط. قارن الأعمدة الحمراء. للتجربة افتح لعبتك واضغط تحديث ثم سجّل A.'
+})
+$v.Refresh.Add_Click({Get-Games;Get-Screens;Update-ScreenInfo})
+$v.Capture.Add_Click({Start-Recording})
+$v.Import.Add_Click({
+    if ($TestUI) {return}
+    if (!(Test-Choices)) {$v.Status.Text=$v.DisplayHint.Text;return}
+    $picker=[Microsoft.Win32.OpenFileDialog]::new()
+    $picker.Filter='PresentMon CSV (*.csv)|*.csv'
+    $picker.Multiselect=$false
+    if ($picker.ShowDialog($win)) {
+        try {
+            $fileRun=Import-FrameRun $picker.FileName
+            $newPlan=Get-Selections
+            if ($g.A -and !$g.B -and $g.A.Path -eq $fileRun.Path) {
+                $v.Status.Text=Get-Text 'Choose a different CSV for B. You already used this file for A.' 'اختر ملف ثاني للتجربة B. هذا نفس ملف A.'
+                return
+            }
+            Use-Run $fileRun $newPlan
+        } catch {Show-CaptureError $_.Exception.GetBaseException().Message}
+    }
+})
+$v.Reset.Add_Click({
+    $g.A=$null;$g.B=$null;$g.Demo=$false;$g.Series='A';$g.Second=0
+    Paint-Game
+    $v.Status.Text=Get-Text 'Ready for A. Recordings and saved presets are unchanged.' 'جاهز للتجربة A. التسجيلات والإعدادات المحفوظة ما تغيّرت.'
+})
+$v.Save.Add_Click({
+    if ($TestUI) {return}
+    if (!(Test-Choices)) {$v.Status.Text=$v.DisplayHint.Text;return}
+    $snapshot=Get-Selections
+    if (!$snapshot.Game) { $v.Status.Text=Get-Text 'Choose a game or import a game CSV first.' 'اختر لعبة أو استورد ملف اللعبة أول.'; return }
+    try {
+        $matched=$g[$g.Series]
+        if ($matched -and ((Get-PlanText $matched.Setup) -ne (Get-PlanText $snapshot) -or $matched.Setup.Goal -ne $snapshot.Goal)) { $matched=$null }
+        $saved=Save-GamePlan $snapshot $matched
+        Show-History
+        $v.Plans.SelectedIndex=1
+        $v.Status.Text=Get-Text 'Saved on this PC. Scores appear only for matching settings. Use Load preset to fill this form.' 'حفظناها محليًا. الأرقام تظهر للإعدادات المطابقة فقط. اضغط استرجع الإعدادات لتعبئة النموذج.'
+        $v.Status.ToolTip=$saved
+    } catch {$v.Status.Text=Get-Text 'Could not save. Check your local profile folder.' 'تعذّر الحفظ. راجع مجلد المستخدم.'}
+})
+$v.Plans.Add_SelectionChanged({
+    $v.Load.IsEnabled=($v.Plans.SelectedIndex -gt 0)
+    $v.Preview.Text=''
+    if ($v.Load.IsEnabled) {
+        $item=$g.History[$v.Plans.SelectedIndex-1]
+        $v.Preview.Text=Get-PlanText $item.Setup
+        if ($item.Score) {$v.Preview.Text+='   /   '+$item.Score.Fps+' FPS   ·   1% '+$item.Score.Low}
+    }
+})
+$v.Load.Add_Click({
+    if (!(Test-Choices)) {$v.Status.Text=$v.DisplayHint.Text;return}
+    $g.Undo=Get-Selections
+    Set-PlanFields $g.History[$v.Plans.SelectedIndex-1].Setup
+    $v.Undo.IsEnabled=$true
+    $v.Status.Text=Get-Text 'Preset loaded into this form. Check the selected monitor. Match the settings in your game manually.' 'استرجعنا الإعدادات بالنموذج. تأكّد من الشاشة وطبّق الخيارات في اللعبة بنفسك.'
+})
+$v.ApplyA.Add_Click({
+    if (!(Test-Choices)) {$v.Status.Text=$v.DisplayHint.Text;return}
+    $g.Undo=Get-Selections; Set-PlanFields $g.A.Setup; $v.Undo.IsEnabled=$true
+    $v.Status.Text=Get-Text 'A settings restored on this form. Change the settings inside your game yourself.' 'رجعنا إعدادات A في النموذج. عدّل اللعبة بنفسك.'
+})
+$v.Undo.Add_Click({ if ($g.Undo) {Set-PlanFields $g.Undo;$g.Undo=$null;$v.Undo.IsEnabled=$false} })
+$v.Folder.Add_Click({
+    if (!$TestUI) {
+        try { $root=Get-MintFolder 'Runs'; Start-Process -FilePath (Join-Path ([Environment]::GetFolderPath('Windows')) 'explorer.exe') -ArgumentList ('"'+$root+'"') -ErrorAction Stop }
+        catch { $v.Status.Text='%LOCALAPPDATA%\SalmanIT\Runs' }
+    }
+})
+$v.Guide.Add_Click({
+    if (!$TestUI) {
+        try {Start-Process -FilePath (Join-Path (Split-Path $PSScriptRoot -Parent) 'docs/First-Test.html') -ErrorAction Stop}
+        catch {$v.Status.Text='docs\First-Test.html'}
+    }
+})
+$v.OpenDisplay.Add_Click({if (!$TestUI) {try {Start-Process 'ms-settings:display-advanced' -ErrorAction Stop} catch {$v.Status.Text='Settings / System / Display'}}})
+$v.Target.Add_TextChanged({Update-ScreenInfo})
+$v.Cap.Add_TextChanged({Update-ScreenInfo})
+$v.Screen.Add_SelectionChanged({if ($v.Screen.SelectedIndex -ge 0) {Update-ScreenInfo}})
+$v.Goal.Add_SelectionChanged({Update-ScreenInfo})
+foreach ($graph in $v.GraphA,$v.GraphB) {
+    $graph.Cursor='Hand'
+    $graph.Add_SizeChanged({if ($g.Ready -and $g.A) { Draw-Charts }})
+    $graph.Add_MouseLeftButtonDown({
+        param($sender,$e)
+        $side=$sender.Name.Substring(5)
+        $slot=[int][math]::Floor($e.GetPosition($sender).X/$sender.ActualWidth*$g[$side].Stats.Peaks.Count)
+        Show-Second $side $slot
+    })
+}
+$v.Done.Add_Click({$win.Close()})
+$win.Add_Closing({ param($sender,$ev); if ($g.Job) {$ev.Cancel=$true} })
+Get-Screens
+Get-Games
+try {Show-History} catch {$v.Status.Text=Get-Text 'Preset folder unavailable. The example still works.' 'ما قدرنا نفتح مجلد الإعدادات. المثال يشتغل.'}
+$g.Ready=$true
+Paint-Game
+if ($TestUI) {
+    $win.ShowInTaskbar=$false; $win.ShowActivated=$false; $win.WindowStartupLocation='Manual'; $win.Left=-10000; $win.Top=-10000
+    $win.Show(); $win.UpdateLayout()
+    $click=[Windows.Controls.Button]::ClickEvent
+    $v.Practice.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    $win.UpdateLayout(); Draw-Charts
+    if (!$g.Demo -or $v.GraphA.Children.Count -lt 60 -or !$v.SummaryB.Text.Contains('FPS')) { throw 'Game example drawing failed' }
+    Show-Second 'B' 5
+    if ($g.Second -ne 5 -or !$v.Reading.Text.Contains('VRAM')) {throw 'Selecting a bar failed'}
+    $v.Reset.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    if ($g.A -or $g.B -or $g.Job) {throw 'Reset leaked data'}
+    $v.GameList.SelectedIndex=1
+    $v.Target.Text='180';$v.Cap.Text='60'
+    $base=Get-Selections
+    Use-Run (Get-MintExample $false) $base
+    $v.Cap.Text='90'
+    Use-Run (Get-MintExample $true) (Get-Selections)
+    $v.ApplyA.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    if ($v.Cap.Text -ne '60') {throw 'Restoring A failed'}
+    $v.Undo.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    if ($v.Cap.Text -ne '90') {throw 'Undo failed'}
+    $win.Close()
+    'Both timing charts, sensor sample, restore and undo passed.'
+    return
+}
+try {[void]$win.ShowDialog()} finally { $timer.Stop() }
+if (!$g.A -or $g.Demo) { Show-Cancelled; return }
+foreach ($side in 'A','B') {
+    if ($g[$side]) {$v['Summary'+$side].Text; $g[$side].Path}
+}
+$v.Lead.Text

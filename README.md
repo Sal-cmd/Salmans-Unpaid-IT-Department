@@ -1,22 +1,24 @@
-# Salman’s Unpaid IT Department · v1.1
+# Salman’s Unpaid IT Department · v1.2
 
 *Ticket closed. Coffee pending.*
 
-[العربية](README.ar.md) · [Step-by-step guide](docs/Salmans-IT-Guide-Mint-v1.1.html) · [Testing](#testing) · [License](LICENSE)
+[العربية](README.ar.md) · [Step-by-step guide](docs/Salmans-IT-Guide-Mint-v1.2.html) · [Testing](#testing) · [License](LICENSE)
 
 One menu for 17 common gaming PC tasks on Windows 11. The app opens in English. Select **العربية** at the top for Arabic. You can switch back with **English**.
 
+**v1.2.0-beta.1 · Gaming & Drivers Edition · Test build**
+
 ## Picture walkthrough
 
-**[Download v1.1 preview for Windows 11](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/archive/refs/heads/release/v1.1.zip)** · [GitHub profile](https://github.com/Sal-cmd) · [Release notes](docs/RELEASE.md)
+**[Download v1.2 preview for Windows 11](https://github.com/Sal-cmd/Salmans-Unpaid-IT-Department/archive/refs/heads/release/v1.2.zip)** · [GitHub profile](https://github.com/Sal-cmd) · [Release notes](docs/RELEASE.md)
 
 Select a picture to enlarge it. The Windows and app illustrations use sample data. For offline viewing, open `docs/walkthrough` in the extracted folder.
 
 | Download from GitHub | Unblock the ZIP if needed | Extract and open |
 | :--: | :--: | :--: |
-| [![Open Sal-cmd on GitHub, choose the project, switch to release/v1.1 and select Code then Download ZIP.](docs/walkthrough/01-GitHub.png)](docs/walkthrough/01-GitHub.png) | [![Only for a reviewed, trusted ZIP where allowed. Right-click it, select Properties, General, Unblock if shown, Apply and OK.](docs/walkthrough/Windows-ZIP-Help.png)](docs/walkthrough/Windows-ZIP-Help.png) | [![Choose Extract All and then Extract. Open the new folder and double-click START-HERE.cmd.](docs/walkthrough/02-Windows.png)](docs/walkthrough/02-Windows.png) |
+| [![Open Sal-cmd on GitHub, choose the project, switch to release/v1.2 and select Code then Download ZIP.](docs/walkthrough/01-GitHub.png)](docs/walkthrough/01-GitHub.png) | [![Only for a reviewed, trusted ZIP where allowed. Right-click it, select Properties, General, Unblock if shown, Apply and OK.](docs/walkthrough/Windows-ZIP-Help.png)](docs/walkthrough/Windows-ZIP-Help.png) | [![Choose Extract All and then Extract. Open the new folder and double-click START-HERE.cmd.](docs/walkthrough/02-Windows.png)](docs/walkthrough/02-Windows.png) |
 
-| Your first PC check | Explore all 17 tools |
+| Your first PC check | Explore all 18 tools |
 | :--: | :--: |
 | [![Choose My PC specs, then Show my specs. Click العربية for Arabic.](docs/walkthrough/03-First-Check.png)](docs/walkthrough/03-First-Check.png) | [![Use Picture guide in the top bar. Select a tool for instructions or open the guide in docs.](docs/walkthrough/04-Tools.png)](docs/walkthrough/04-Tools.png) |
 
@@ -30,15 +32,15 @@ Select a picture to enlarge it. The Windows and app illustrations use sample dat
 
 ## First run
 
-**Preview download** — Use the ZIP above while v1.1 is in testing. The GitHub branch ZIP may have a different filename and an extra outer folder. Open the folder containing `START-HERE.cmd`.
+**Preview download** — Use the ZIP above while v1.2 is in testing. The GitHub branch ZIP may have a different filename and an extra outer folder. Open the folder containing `START-HERE.cmd`.
 
 1. **If PowerShell says `HelpDesk.ps1` is not digitally signed**, review the files and their source first. Only if you trust the download and your device permits it, right-click the original ZIP in Downloads and open **Properties → General**. If **Unblock** appears, tick it, then choose **Apply → OK**. [See the picture](docs/walkthrough/Windows-ZIP-Help.png).
-2. Right-click **Salmans-Unpaid-IT-Department-Mint-v1.1.zip** and select **Extract All**. If you extracted it before, choose a **new folder**. Click **Extract**. Open the new folder and keep the files together.
+2. Right-click **Salmans-Unpaid-IT-Department-Mint-v1.2.zip** and select **Extract All**. If you extracted it before, choose a **new folder**. Click **Extract**. Open the new folder and keep the files together.
 3. Check the source and review the included scripts. Double-click **START-HERE.cmd** from your usual account. Windows may hide the extension and show **START-HERE**. Leave the black window open while using the app.
 4. Select **My PC specs** and click **Show my specs**. This displays information without changing your PC.
 5. Pick a different task from the side menu whenever you like. Selecting a task only shows its instructions. Read them before clicking the mint-colored action button.
 
-Open **[Salmans-IT-Guide-Mint-v1.1.html](docs/Salmans-IT-Guide-Mint-v1.1.html)** in your browser for the exact buttons to press. The guide works offline and cannot run anything on your computer.
+Open **[Salmans-IT-Guide-Mint-v1.2.html](docs/Salmans-IT-Guide-Mint-v1.2.html)** in your browser for the exact buttons to press. The guide works offline and cannot run anything on your computer.
 
 > This preview still needs hands-on testing on a Windows 11 PC. Keep an independent copy of important files. Check every backup before formatting a drive.
 
@@ -52,7 +54,7 @@ Each tool appears once per ticket. A tool name records a visit, not proof of a r
 
 ## Five new tools and startup help
 
-Open **New in 1.1** in the side menu. Pick a tool and press the mint button. Choosing a tool alone makes no changes.
+Open **Health & support** in the side menu. Pick a tool and press the mint button. Choosing a tool alone makes no changes.
 
 - **PC health** shows free memory and Windows disk space, two common restart flags and the physical drive status Windows reports. General reminders turn yellow below 4 GiB of free RAM or 20 GiB of disk space, red below 1 GiB or 5 GiB. Grey means a reading is missing. Keep a separate backup even when the indicators are green.
 - **Gaming readiness** also checks power, reported refresh rates and three of the largest apps by memory in your session. A 60 Hz or lower reading is a reminder to check the right monitor. Nothing closes and no settings change.
