@@ -18,6 +18,8 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
 $w=[Windows.Markup.XamlReader]::Load([Xml.XmlNodeReader]::new($x))
 $tb=$w.FindName('Value');$bar=$w.FindName('Progress')
 $w.Show()
+Add-Type -Path (Join-Path $PSScriptRoot 'FrameWindow.cs')
+$drawer=[FrameWindow]::new(([Windows.Interop.WindowInteropHelper]::new($w)).Handle)
 $poll=[Windows.Threading.DispatcherTimer]::new()
 $poll.Interval=[timespan]::FromMilliseconds(15)
 $state=@{Frame=0;Done=$false}
@@ -37,6 +39,7 @@ $future=$worker.BeginInvoke()
 $frame=[Windows.Threading.DispatcherFrame]::new()
 $poll.Add_Tick({
     $state.Frame++
+    $state.Result=$drawer.Draw()
     $tb.Text='Mint · UI refresh '+$state.Frame
     $bar.Value=$state.Frame%100
     if ($future.IsCompleted) {$frame.Continue=$false}
@@ -44,12 +47,18 @@ $poll.Add_Tick({
 try {
     $poll.Start()
     [Windows.Threading.Dispatcher]::PushFrame($frame)
+    'DXGI presentations attempted: {0}, HRESULT {1}, capture phase {2}, exit {3}.' -f $state.Frame,$state.Result,$control.Phase,$control.Exit
+    if ($control.File -and [IO.File]::Exists($control.File)) {
+        $lines=@([IO.File]::ReadAllLines($control.File))
+        'Synthetic CSV lines: '+$lines.Count
+        if ($lines.Count) { $lines[0] }
+    }
     $rows=@($worker.EndInvoke($future))
     if ($worker.Streams.Error.Count) {throw $worker.Streams.Error[0].Exception}
     if ($rows.Count -ne 1 -or $rows[0].Stats.Count -lt 30) { throw 'No frame data in the WPF test' }
     $r=$rows[0]
-    'PresentMon verified. WPF capture of selected process: {0} frames, {1:N1} seconds, {2} aligned system samples.' -f $r.Stats.Count,$r.Stats.Seconds,$r.Samples.Count
+    'PresentMon verified. Direct3D capture of selected process: {0} frames, {1:N1} seconds, {2} aligned system samples.' -f $r.Stats.Count,$r.Stats.Seconds,$r.Samples.Count
     $reopened=Import-FrameRun $r.Path
     if ($reopened.Stats.Count -ne $r.Stats.Count -or $reopened.Samples.Count -ne $r.Samples.Count) {throw 'Recording did not reopen'}
     'Saved CSV and local measurements reopened.'
-} finally { $poll.Stop();$w.Close();$worker.Dispose() }
+} finally { $poll.Stop();$drawer.Dispose();$w.Close();$worker.Dispose() }

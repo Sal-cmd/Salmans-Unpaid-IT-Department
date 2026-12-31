@@ -110,6 +110,8 @@ function Invoke-MintCapture($Request,$ProgressData) {
             $samples.Add((Get-RunSample $idNumber $router $Request.Ping))
         }
         $app.WaitForExit()
+        $ProgressData.Exit=$app.ExitCode
+        $ProgressData.File=$path
         if ($app.ExitCode -ne 0 -or ![IO.File]::Exists($path)) {throw 'NoFrames'}
         $ProgressData.Phase='Read'
         $stats=[Mint12.Frames]::Read($path,$idNumber)
