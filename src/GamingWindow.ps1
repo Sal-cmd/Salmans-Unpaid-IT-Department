@@ -109,7 +109,7 @@ function Get-Screens {
 function Get-Selections {
     $i=$v.GameList.SelectedIndex
     $title=if ($i -gt 0) {$g.Games[$i-1].ProcessName} elseif ($g.Current) {$g.Current} else {''}
-    [pscustomobject]@{Game=$title;Target=[int]$v.Target.Text;Cap=[int]$v.Cap.Text;Screen=[string]$v.Screen.SelectedItem;Detailed=[bool]$v.Detailed.IsChecked;Goal=$v.Goal.SelectedIndex;Note=$v.Note.Text.Trim();Length=$secondsList[$v.Duration.SelectedIndex]}
+    [pscustomobject]@{Game=$title;Target=[int]$v.Target.Text;Cap=[int]$v.Cap.Text;Screen=[string]$v.Screen.SelectedItem;Detailed=[bool]$v.Detailed.IsChecked;Network=[bool]$v.Network.IsChecked;Goal=$v.Goal.SelectedIndex;Note=$v.Note.Text.Trim();Length=$secondsList[$v.Duration.SelectedIndex]}
 }
 function Test-Choices {
     return ($v.Target.Text -match '^[0-9]{1,4}$' -and [int]$v.Target.Text -ge 1 -and [int]$v.Target.Text -le 1000 -and $v.Cap.Text -match '^[0-9]{1,4}$' -and [int]$v.Cap.Text -le 1000)
@@ -218,6 +218,9 @@ function Show-Second([string]$Series,[int]$Index) {
     $v.Focus.Text=('{0}   ·   {1:00} s   ·   {2:N1} ms   ·   GPU busy {3}' -f $Series,$i,$run.Stats.Peaks[$i],(Format-Reading ([math]::Round([double]$run.Stats.Busy[$i],1)) ' ms'))
     $v.Reading.Text=('CPU {0}    GPU {1}    VRAM {2}    Disk {3}    Router {4}    Web {5}' -f (Format-Reading $sample.Cpu '%'),(Format-Reading $sample.Gpu '%'),(Format-Reading $sample.Vram ' MiB'),(Format-Reading $sample.Disk ' MiB/s'),(Format-Reading $sample.Local ' ms'),(Format-Reading $sample.Web ' ms'))
     $v.Clue.Text=Get-PingHint $run $i
+    if ($run.Source -eq 'Capture' -and !$run.Setup.Network) {
+        $v.Clue.Text=Get-Text 'Ping was off for this run. Enable it before recording if you want to compare your connection.' 'فحص البنق كان مطفي. فعّله قبل التسجيل إذا تبي تقارن الاتصال.'
+    }
     foreach ($id in 'A','B') {
         $canvas=$v['Graph'+$id]
         if ($canvas.Tag) {$canvas.Children.Remove($canvas.Tag);$canvas.Tag=$null}
@@ -564,6 +567,9 @@ if ($TestUI) {
     if ($v.Cap.Text -ne '60') {throw 'Restoring A failed'}
     $v.Undo.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     if ($v.Cap.Text -ne '90') {throw 'Undo failed'}
+    $win.Width=760; $win.Height=525; $win.UpdateLayout()
+    $spot=$v.Capture.TranslatePoint([Windows.Point]::new(0,0),$win)
+    if ($spot.Y -lt 15 -or $spot.Y+$v.Capture.ActualHeight -gt $win.ActualHeight -or $v.Capture.ActualWidth -lt 70) {throw 'Record button clipped at small size'}
     $win.Close()
     'Both frame charts, all four sensor views, missing readings, restore and undo passed.'
     return

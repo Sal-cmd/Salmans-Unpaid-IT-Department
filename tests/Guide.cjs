@@ -4,6 +4,9 @@ const html=fs.readFileSync('docs/Salmans-IT-Guide-Mint-v1.2.html','utf8');
 for(const id of ['walkthrough','introWalkthrough']) assert(html.includes(`<details id="${id}" open>`),id);
 for(const name of ['README.md','README.ar.md']){
  const readme=fs.readFileSync(name,'utf8');
+ const cmds=Array.from(readme.matchAll(/^\| [^|]+ \| .\.\\START-HERE\.cmd (\w+)(?: ar)?. \|/gm),m=>m[1]);
+ const expected=JSON.parse(fs.readFileSync('src/catalog.json','utf8')).tools.map(t=>t.id);
+ assert.deepEqual(cmds,expected,'task order in '+name);
  const gallery=readme.split('\n## ')[1];
  assert(!gallery.includes('<details'),name);
  const pictures=Array.from(gallery.matchAll(/!\[[^\]]+\]\(docs\/walkthrough\/([^)]+)\)/g),m=>m[1]);

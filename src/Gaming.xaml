@@ -46,7 +46,15 @@
   <Grid Grid.Row="1" Name="Work">
    <Grid.ColumnDefinitions><ColumnDefinition Width="35*" MinWidth="298"/><ColumnDefinition Width="65*"/></Grid.ColumnDefinitions>
    <Border Background="#132231" CornerRadius="11" Margin="0,0,11,0">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <DockPanel>
+     <StackPanel DockPanel.Dock="Bottom" Margin="15,4,12,9">
+      <UniformGrid Rows="1" Columns="2">
+       <Button Name="Capture" Background="#63E5C2" Foreground="#06211B" Padding="5,11"/>
+       <Button Name="Import" Padding="4,11"/>
+      </UniformGrid>
+      <WrapPanel><Button Name="Folder" FontSize="13" Padding="8,5"/><Button Name="Reset" FontSize="13" Padding="8,5"/></WrapPanel>
+     </StackPanel>
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
      <StackPanel Margin="15,14">
       <TextBlock Name="Step1" Style="{StaticResource head}"/>
       <TextBlock Name="GameHint" Style="{StaticResource hint}"/>
@@ -71,13 +79,9 @@
       <CheckBox Name="Detailed" Margin="0,3,0,3" Foreground="#E3F3FA"><TextBlock Name="DetailedLabel" FontSize="13"/></CheckBox>
       <CheckBox Name="Chime" Margin="0,3,0,3" IsChecked="True" Foreground="#E3F3FA"><TextBlock Name="ChimeLabel" FontSize="13"/></CheckBox>
       <TextBlock Name="CaptureHint" Style="{StaticResource hint}"/>
-      <UniformGrid Rows="1" Columns="2">
-       <Button Name="Capture" Background="#63E5C2" Foreground="#06211B" Padding="5,11"/>
-       <Button Name="Import" Padding="4,11"/>
-      </UniformGrid>
-      <WrapPanel><Button Name="Folder" FontSize="13" Padding="8,5"/><Button Name="Reset" FontSize="13" Padding="8,5"/></WrapPanel>
      </StackPanel>
-    </ScrollViewer>
+     </ScrollViewer>
+    </DockPanel>
    </Border>
    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="2,0,5,0">

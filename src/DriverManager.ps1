@@ -28,6 +28,17 @@ foreach ($widget in $layout.SelectNodes('//*[@Name]')) {
     $controls[$key]=$dialog.FindName($key)
     if (!$controls[$key]) { throw ('Driver manager control missing  ' + $key) }
 }
+$dialog.Add_SizeChanged({
+    $small=$dialog.ActualHeight -lt 640 -or $dialog.ActualWidth -lt 815
+    $controls.TopLine.Visibility=if ($small) {'Collapsed'} else {'Visible'}
+    $controls.Heading.FontSize=if ($small) {19} else {26}
+    $controls.Parts.Width=if ($small) {238} else {316}
+    $controls.Status.LineHeight=if ($small) {18} else {21}
+    foreach ($key in 'Updates','Problems','Devices','Source','Refresh','Visit','Vendor','FindSource','Optional','CloseDriver') {
+        $controls[$key].Padding=if ($small) {'6,5'} else {'14,9'}
+        $controls[$key].FontSize=if ($small) {13} else {14}
+    }
+})
 $panel=@{
     Tab='Updates'; Data=$null; Ready=@(); Issues=@(); Picks=@(); Job=$null; Session=$null
     Pipe=$null; Mode=''; Tracker=$null; Child=$null; Folder=''; Exit=10; Summary=''
@@ -420,6 +431,10 @@ if ($TestUI) {
     Set-MakerList $panel.Data
     Show-DriverTab 'Source'
     if ($controls.Rows.Children.Count -ne 2 -or !$controls.FindSource.IsEnabled) {throw 'Manufacturer view missing'}
+    $dialog.ShowInTaskbar=$false; $dialog.ShowActivated=$false
+    $dialog.WindowStartupLocation='Manual'; $dialog.Left=-10000; $dialog.Top=-10000
+    $dialog.Width=760; $dialog.Height=525; $dialog.Show(); $dialog.UpdateLayout()
+    if ($controls.Scroll.ActualHeight -lt 65) {throw ('Manufacturer rows hidden on a short screen '+$controls.Scroll.ActualHeight)}
     $controls.Parts.SelectedIndex=1
     $controls.NewVersion.Text='1.2.4'
     $controls.Compare.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))

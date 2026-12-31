@@ -99,7 +99,6 @@ Open **Health & support** in the side menu. Pick a tool and press the mint butto
 ### Optional commands
 
 No typing is required. If you already use Terminal, open it in the extracted folder and run `.\START-HERE.cmd check`. For Arabic use `.\START-HERE.cmd ar` or add `ar` after the task, as in `.\START-HERE.cmd ping ar`. Some system and installer messages follow the Windows language.
-| Game test | `.\START-HERE.cmd gaming` | Compare frame times and system readings, then save your settings as notes. |
 
 ### Requirements and trust
 
@@ -113,6 +112,7 @@ No typing is required. If you already use Terminal, open it in the extracted fol
 | In the menu | Optional command | What happens |
 | --- | --- | --- |
 | My PC specs | `.\START-HERE.cmd check` | Shows CPU, RAM, graphics adapters, driver versions, refresh rates and free space. |
+| Game test | `.\START-HERE.cmd gaming` | Compare frame times and system readings, then save your settings as notes. |
 | High ping or lag | `.\START-HERE.cmd ping` | Compares 10 router probes with 10 probes to Cloudflare and checks DNS resolution for the Steam store. |
 | Crashes & restarts | `.\START-HERE.cmd crashes` | Groups recent failures and restarts from Windows event logs, with suggestions for each event type. |
 | Save a PC report | `.\START-HERE.cmd report` | Saves a new text file with hardware, Windows build, uptime, display and disk information. |
