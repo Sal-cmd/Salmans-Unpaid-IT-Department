@@ -19,6 +19,11 @@ foreach ($file in (Get-ChildItem -LiteralPath $src -Filter '*.ps1')) {
     [void][Management.Automation.Language.Parser]::ParseFile($file.FullName,[ref]$tokens,[ref]$errors)
     if ($errors.Count) { throw ($errors -join [Environment]::NewLine) }
 }
+foreach ($form in (Get-ChildItem -LiteralPath $src -Filter '*.xaml')) {
+    [xml]$xml=Get-Content -LiteralPath $form.FullName -Encoding UTF8 -Raw
+    $nested=$xml.SelectNodes('//*[@Name and ancestor::*[local-name()="ControlTemplate" or local-name()="DataTemplate"]]')
+    Assert-Condition ($nested.Count -eq 0) ('Template controls need x:Name, outside the window name scope in '+$form.Name)
+}
 $catalog = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $src 'catalog.json') | ConvertFrom-Json
 Assert-Condition (@($catalog.tools.id | Sort-Object -Unique).Count -eq 18) 'Expected 18 different tools.'
 foreach ($filename in @('START-HERE.cmd')) {
@@ -99,10 +104,18 @@ try {
 & (Join-Path $PSScriptRoot 'Drivers.ps1')
 & (Join-Path $PSScriptRoot 'Features.ps1')
 & (Join-Path $PSScriptRoot 'DeviceSources.ps1')
+$viewErrors=@()
 foreach ($locale in @('en','ar')) {
-    & (Join-Path $src 'GamingWindow.ps1') -Language $locale -TestUI
-    & (Join-Path $src 'DriverManager.ps1') -Language $locale -TestUI
+    foreach ($view in 'GamingWindow.ps1','DriverManager.ps1') {
+        try { & (Join-Path $src $view) -Language $locale -TestUI }
+        catch { $viewErrors+=($view+' '+$locale+' '+$_.Exception.GetBaseException().Message+' '+$_.ScriptStackTrace) }
+    }
 }
-& $launcher -Tool menu -Language en -TestUI
+try { & $launcher -Tool menu -Language en -TestUI }
+catch { $viewErrors+=('Menu '+$_.Exception.GetBaseException().Message+' '+$_.ScriptStackTrace) }
 & (Join-Path $PSScriptRoot 'Gaming.ps1')
+if ($viewErrors.Count) {
+    $viewErrors | ForEach-Object {Write-Output $_}
+    throw 'One or more Windows layout checks failed. See the view names above.'
+}
 'All offline Windows checks passed.'

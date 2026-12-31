@@ -16,7 +16,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border Name="Frame" Background="{TemplateBinding Background}" CornerRadius="7"
+            <Border x:Name="Frame" Background="{TemplateBinding Background}" CornerRadius="7"
                     Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="Transparent">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>

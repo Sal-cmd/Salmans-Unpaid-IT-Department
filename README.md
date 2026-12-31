@@ -43,7 +43,7 @@ Select a picture to enlarge it. The Windows and app illustrations use sample dat
 **Preview download** — Use the ZIP above while v1.2 is in testing. The GitHub branch ZIP may have a different filename and an extra outer folder. Open the folder containing `START-HERE.cmd`.
 
 1. **If PowerShell says `HelpDesk.ps1` is not digitally signed**, review the files and their source first. Only if you trust the download and your device permits it, right-click the original ZIP in Downloads and open **Properties → General**. If **Unblock** appears, tick it, then choose **Apply → OK**. [See the picture](docs/walkthrough/Windows-ZIP-Help.png).
-2. Right-click **Salmans-Unpaid-IT-Department-Mint-v1.2.zip** and select **Extract All**. If you extracted it before, choose a **new folder**. Click **Extract**. Open the new folder and keep the files together.
+2. Right-click **Salmans-Unpaid-IT-Department-Mint-v1.2-Beta-2.zip** and select **Extract All**. If you extracted it before, choose a **new folder**. Click **Extract**. Open the new folder and keep the files together.
 3. Check the source and review the included scripts. Double-click **START-HERE.cmd** from your usual account. Windows may hide the extension and show **START-HERE**. Leave the black window open while using the app.
 4. Select **My PC specs** and click **Show my specs**. This displays information without changing your PC.
 5. Pick a different task from the side menu whenever you like. Selecting a task only shows its instructions. Read them before clicking the mint-colored action button.
@@ -51,6 +51,21 @@ Select a picture to enlarge it. The Windows and app illustrations use sample dat
 Open **[Salmans-IT-Guide-Mint-v1.2.html](docs/Salmans-IT-Guide-Mint-v1.2.html)** in your browser for the exact buttons to press. The guide works offline and cannot run anything on your computer.
 
 > This preview still needs hands-on testing on a Windows 11 PC. Keep an independent copy of important files. Check every backup before formatting a drive.
+
+## Two routes for your first comparison
+
+In **Game test**, choose the game, press **Refresh** and check the selected window. If the only result is a launcher, enter the game and refresh again. **Other** keeps manual selection available. For a repeatable test, start at the same spot and play for 60 seconds in each run.
+
+| Game | A · warm up first | B · change just one setting |
+| --- | --- | --- |
+| **Call of Duty** | Wait for shader preparation if shown. Use a private match or training area. Keep the map, bot count and loadout fixed. Sprint to cover, aim, fire and return. | Try one lower shadow setting if available. Keep render resolution, upscaling and the frame cap fixed. |
+| **Marvel Rivals** | In Practice Range, keep the hero and targets fixed. Strafe, fire and repeat the same ability sequence. | Try one lower effects setting if available. Watch whether ability cues are still easy to see. |
+
+Check **Frame generation or Lossless Scaling is on** if applicable. Keep it the same in A and B. For a baseline, switch it off in the game or scaling app for both runs. Frame generation can make an overlay show a different FPS count. No game options are changed for you.
+
+**At 240 FPS** each frame has about 4.17 ms. The new count flags frames over twice that budget, about 8.33 ms. The red chart bars still flag frames above 25 ms. **P99** shows the time that 99% of frames met or beat. Lower is better. Click A or B to read that run. Repeat a close result. The sample demonstrates the idea without measuring a game.
+
+Recordings can include your route, notes, game process and display settings. Keep that information private. If you move a recording, move its matching **.mint.json** with it. The CSV contains timing values only alongside PresentMon's process and graphics fields.
 
 ## Your first game test
 

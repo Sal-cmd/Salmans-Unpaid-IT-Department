@@ -22,9 +22,8 @@ $dialog.Width=[Math]::Min($dialog.Width,$area.Width)
 $dialog.Height=[Math]::Min($dialog.Height,$area.Height)
 $dialog.FlowDirection=Get-DText 'LeftToRight' 'RightToLeft'
 $controls=@{}
-foreach ($widget in $layout.SelectNodes('//*[@Name]')) {
+foreach ($widget in $layout.SelectNodes('//*[@Name and not(ancestor::*[local-name()="ControlTemplate" or local-name()="DataTemplate"])]')) {
     $key=$widget.GetAttribute('Name')
-    if ($key -eq 'Frame') { continue }
     $controls[$key]=$dialog.FindName($key)
     if (!$controls[$key]) { throw ('Driver manager control missing  ' + $key) }
 }

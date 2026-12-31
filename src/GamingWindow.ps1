@@ -12,7 +12,7 @@ $win.Width=[math]::Min($win.Width,[Windows.SystemParameters]::WorkArea.Width)
 $win.Height=[math]::Min($win.Height,[Windows.SystemParameters]::WorkArea.Height)
 $win.FlowDirection=Get-Text 'LeftToRight' 'RightToLeft'
 $v=@{}
-foreach ($n in $doc.SelectNodes('//*[@Name]')) {
+foreach ($n in $doc.SelectNodes('//*[@Name and not(ancestor::*[local-name()="ControlTemplate" or local-name()="DataTemplate"])]')) {
     $key=$n.GetAttribute('Name')
     $v[$key]=$win.FindName($key)
     if (!$v[$key]) {throw ('Gaming control missing '+$key)}
@@ -90,11 +90,12 @@ function Update-Route {
     $v.RouteName.Text=$profile.Title
     $v.Prep.Text=$profile.Prep
     $v.PathHint.Text=$profile.Play
-    $v.Insignia.Data=switch ($g.Family) {
+    $shapeData=switch ($g.Family) {
         Cod {'M70 36 V48 M70 56 V68 M54 52 H66 M74 52 H86'}
         Rivals {'M73 34 L57 54 H69 L65 70 83 48 H71 Z'}
         default {'M51,53 H60 L65,40 72,64 78,52 H89'}
     }
+    $v.Insignia.Data=[Windows.Media.Geometry]::Parse($shapeData)
 }
 function Set-Family([string]$Family,[bool]$Pick=$true) {
     if ($Family -notin 'Cod','Rivals','Other') { $Family='Other' }

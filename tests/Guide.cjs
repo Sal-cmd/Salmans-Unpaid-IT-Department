@@ -12,6 +12,12 @@ for(const name of ['README.md','README.ar.md']){
  const pictures=Array.from(gallery.matchAll(/!\[[^\]]+\]\(docs\/walkthrough\/([^)]+)\)/g),m=>m[1]);
  assert.deepEqual(pictures,["01-GitHub.png","Windows-ZIP-Help.png","02-Windows.png","03-First-Check.png","04-Tools.png","05-Readiness.png","06-Live-Ping.png","07-Changes.png","08-Share.png","09-Invoice.png","10-Game-Test.png","11-Record.png","12-Compare.png","13-Drivers.png","14-Manufacturer.png"],name);
 }
+for(const file of fs.readdirSync('src').filter(n=>n.endsWith('.xaml'))){
+ const source=fs.readFileSync('src/'+file,'utf8');
+ for (const m of source.matchAll(/<(ControlTemplate|DataTemplate)\b[\s\S]*?<\/\1>/g)){
+  assert(!/\sName="/.test(m[0]),'Template part registered as a window control in '+file);
+ }
+}
 const quick=fs.readFileSync('docs/First-Test.html','utf8');
 for (const pic of ["10-Game-Test.png","11-Record.png","12-Compare.png","13-Drivers.png","14-Manufacturer.png"]) assert(quick.includes('src="walkthrough/'+pic+'"'),pic);
 assert(html.includes('href="First-Test.html"'));

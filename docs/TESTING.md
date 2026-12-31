@@ -66,3 +66,18 @@ Start with the [illustrated test guide](First-Test.html). The trial is complete 
 | Usability | Try English and Arabic at 100%, 125% and 150% scaling. Check the two scrollable panes, startup guide, zoomable pictures, short window and keyboard navigation. |
 
 `tests/Gaming.ps1` and `tests/DeviceSources.ps1` use synthetic fixtures, including the comparison edge cases. `tests/Hosted.ps1` is an additional online integration step restricted to disposable GitHub-hosted Windows runners on the test branch. It attempts a public ASUS lookup, verifies PresentMon, presents software-rendered Direct3D frames, records them and reopens the CSV. This cannot validate a particular PC, game, GPU, UAC policy, real install or anti-cheat behavior. No photos or third-party driver packages are bundled.
+
+
+## Beta 2 game and layout checks
+
+Each push to release/v1.2 still runs the Windows suite. The tests produce short-lived window renders from the sample data. The Windows runner has no game installation. It runs PresentMon against a software-rendered Direct3D window. The ASUS lookup can report an unavailable site without offering a driver.
+
+The profile suite uses generated 30-second files at 60, 120, 144, 165, 240, 280, 360, 540 and 1,000 FPS, two game executable labels and three regional settings. It also checks the exact 2× boundary, percentile rounding, rate limits, known launchers, incompatible runs, modified CSVs, old recordings and different languages. No test changes a game setting.
+
+### Before a public release
+
+1. Test COD with shaders ready, then repeat the same private route with a single change. Compare P99, 1% low, the two-budget count and visibility. Repeat in reverse order.
+2. Test Marvel Rivals with a fixed hero and sequence in Practice Range, including one test with external scaling off. Use the same frame generation mode within a pair.
+3. Verify process selection, real GPU readings, Alt + Tab, the consent dialog and standard-user UAC. Confirm the GUI still gives a helpful result when a protected game provides no data. Do not disable protection.
+4. Verify driver inventory on the real board and an unsupported model. Compare the proposed version from Norton against the correct device. No install is required for this test.
+5. Keep updated graphics, route and monitor notes with test results. A chart cannot establish input lag, prove a performance gain or replicate every multiplayer map.
