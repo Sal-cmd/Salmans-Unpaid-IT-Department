@@ -125,11 +125,20 @@ function Invoke-MintCapture($Request,$ProgressData) {
                 }
             })
         } else { $sync=@() }
-        if ($sync.Count -or $Request.Plan) {
-            $meta=[IO.Path]::ChangeExtension($path,'.mint.json')
-            $envelope=[pscustomobject]@{Schema=2;Samples=$sync;Setup=$Request.Plan;Frames=$stats.Count;FileHash=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash}
-            Write-NewText $meta (ConvertTo-Json -InputObject $envelope -Depth 5 -Compress)
-        }
-        [pscustomobject]@{Stats=$stats;Samples=$sync;Path=$path;Source='Capture'}
+        $didSave=$true
+        if ($sync.Count -or $Request.Plan) { $didSave=Save-RunDetails $path $stats $sync $Request.Plan }
+        [pscustomobject]@{Stats=$stats;Samples=$sync;Path=$path;Source='Capture';DetailsUnavailable=(!$didSave)}
     } finally { $guard.Dispose(); if ($app) {$app.Dispose()} }
+}
+
+function Save-RunDetails([string]$File,$Stats,$Samples,$Plan) {
+    try {
+        $meta=[IO.Path]::ChangeExtension($File,'.mint.json')
+        $envelope=[pscustomobject]@{Schema=2;Samples=$Samples;Setup=$Plan;Frames=$Stats.Count;FileHash=(Get-FileHash -LiteralPath $File -Algorithm SHA256 -ErrorAction Stop).Hash}
+        $null=Write-NewText $meta (ConvertTo-Json -InputObject $envelope -Depth 5 -Compress)
+        return $true
+    } catch {
+        # Frame data is still usable in memory even if a matching settings file cannot be created.
+        return $false
+    }
 }

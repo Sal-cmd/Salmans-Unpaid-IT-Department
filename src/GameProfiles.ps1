@@ -64,6 +64,16 @@ function Get-FrameAdvice($Family,$Run,[int]$Goal,[int]$Target,[int]$Cap,[bool]$G
     }
     return (Get-TestRoute $Family).Test
 }
+function Test-IncompleteRun($Stats,$Setup) {
+    return ($Setup.Length -gt 0 -and ($Stats.Seconds -lt $Setup.Length*0.85 -or $Stats.Seconds -gt $Setup.Length*1.15))
+}
+function Test-PlanMatch($A,$B) {
+    if (!$A -or !$B) {return $false}
+    foreach ($field in 'Game','Family','Route','Target','Cap','Screen','Length','Goal','Note','Generated','Detailed','Network') {
+        if ([string]$A.$field -cne [string]$B.$field) {return $false}
+    }
+    $true
+}
 function Get-PairIssue($A,$B) {
     if (!$A -or !$B) {return ''}
     if ($A.Source -ne $B.Source -or $A.Stats.App -ne $B.Stats.App -or $A.Stats.Metric -ne $B.Stats.Metric -or
@@ -73,7 +83,12 @@ function Get-PairIssue($A,$B) {
     if ($A.Setup.Route -ne $B.Setup.Route -or $A.Setup.Target -ne $B.Setup.Target -or [bool]$A.Setup.Generated -ne [bool]$B.Setup.Generated) {
         return (Get-Text 'Match the route, target and frame generation setting before comparing.' 'ثبّت المسار والهدف ووضع توليد الإطارات قبل المقارنة.')
     }
-    if ($A.Source -eq 'Capture' -and ($A.Stats.Seconds -lt $A.Setup.Length*0.85 -or $B.Stats.Seconds -lt $B.Setup.Length*0.85 -or $A.Setup.Detailed -ne $B.Setup.Detailed)) {
+    if ($A.Source -eq 'File' -and [bool]$A.RecordedSetup -ne [bool]$B.RecordedSetup) {
+        return (Get-Text 'Only one file has saved settings. Keep each Mint CSV with its matching .mint.json file and try again.' 'ملف واحد بس معه الإعدادات. خلّ كل CSV بجانب ملف .mint.json المطابق وجرّب من جديد.')
+    }
+    if (($A.Source -eq 'Capture' -or $A.RecordedSetup) -and
+        ((Test-IncompleteRun $A.Stats $A.Setup) -or (Test-IncompleteRun $B.Stats $B.Setup) -or $A.Setup.Length -ne $B.Setup.Length -or
+        $A.Setup.Detailed -ne $B.Setup.Detailed -or [bool]$A.Setup.Network -ne [bool]$B.Setup.Network)) {
         return (Get-Text 'Repeat both full runs with the same recording mode.' 'كرّر التجربتين كاملتين بنفس طريقة التسجيل.')
     }
     if ($A.Stats.Seconds -lt 10 -or $B.Stats.Seconds -lt 10 -or [math]::Abs($A.Stats.Seconds-$B.Stats.Seconds) -gt [math]::Max(2.0,$A.Stats.Seconds*0.08) -or ($A.Setup.Screen -and $B.Setup.Screen -and $A.Setup.Screen -ne $B.Setup.Screen)) {

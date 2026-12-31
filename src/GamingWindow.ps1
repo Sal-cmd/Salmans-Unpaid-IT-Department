@@ -22,6 +22,8 @@ $timer=[Windows.Threading.DispatcherTimer]::new()
 $timer.Interval=[timespan]::FromMilliseconds(250)
 $win.Title=$v.Title.Text=Get-Text 'Game test' 'اختبار اللعب'
 $v.Sub.Text=Get-Text 'One route. One change. Two runs.' 'نفس المسار. تغيير واحد. تجربتين.'
+$v.PeakA.Content=Get-Text 'Slowest frame in A' 'أبطأ إطار في A'
+$v.PeakB.Content=Get-Text 'Slowest frame in B' 'أبطأ إطار في B'
 $v.Practice.Content=Get-Text 'Try example' 'جرّب المثال'
 $v.Guide.Content=Get-Text 'Pictures' 'الصور'
 $v.Done.Content=Get-Text 'Close' 'إغلاق'
@@ -160,7 +162,7 @@ function Get-Games {
     $index=0
     foreach ($p in $g.Games) {
         $kind=Get-GameFamily $p.ProcessName
-        $label=if ($kind -in 'Cod','Rivals') {(Get-MatchLabel $kind)+'   /   '+$p.ProcessName} else {$p.ProcessName}
+        $label=if ($kind -in 'Cod','Rivals') {Get-MatchLabel $kind} else {$p.ProcessName}
         $i=$v.GameList.Items.Add(('{0}   ·   {1}' -f $label,$p.Id))
         if ($p.Id -eq $last) {$index=$i}
     }
@@ -180,6 +182,10 @@ function Get-Screens {
         $txt=('{0}  ·  {1} × {2}  ·  {3}' -f $name,$s.Bounds.Width,$s.Bounds.Height,$hzLabel)
         [pscustomobject]@{Text=$txt;Hz=$hertz;Main=$s.Primary}
     })
+    if ($TestUI) {
+        $g.Screens=@([pscustomobject]@{Text='Display 1  ·  2560 × 1440  ·  240 Hz';Hz=240;Main=$true},
+            [pscustomobject]@{Text='Display 2  ·  1920 × 1080  ·  60 Hz';Hz=60;Main=$false})
+    }
     $selected=0
     foreach ($d in $g.Screens) {
         $i=$v.Screen.Items.Add($d.Text)
@@ -206,7 +212,7 @@ function Update-ScreenInfo {
     $v.DisplayHint.Text=Get-MonitorAdvice $g.Screens[$v.Screen.SelectedIndex].Hz ([int]$v.Target.Text) ([int]$v.Cap.Text)
     $hz=$g.Screens[$v.Screen.SelectedIndex].Hz
     $v.Follow.Content=if ($hz -gt 1) {(Get-Text 'Use {0} Hz' 'استخدم {0} هرتز') -f $hz} else {'— Hz'}
-    $v.Follow.IsEnabled=($hz -gt 1 -and $hz -le 1000 -and $v.Target.IsEnabled)
+    $v.Follow.IsEnabled=($hz -gt 1 -and $hz -le 1000 -and (!$g.A -or [bool]$g.B))
     $measured=$g[$g.Series]
     $kind=$g.Family
     if ($measured.Setup.Family) {$kind=$measured.Setup.Family}
@@ -235,6 +241,9 @@ function Set-PlanFields($Setup) {
      $v.Cap.Text=[string]$Setup.Cap; $v.Goal.SelectedIndex=[int]$Setup.Goal
     $v.Note.Text=[string]$Setup.Note
     if ($v.Detailed.IsEnabled) { $v.Detailed.IsChecked=($Setup.Detailed -eq $true) }
+    # Loading a saved plan never turns on internet probes. Only show this run's previous choice.
+    if ($Setup.Network -and !$v.Network.IsChecked) { $v.Network.ToolTip=Get-Text 'Ping was on for this preset. Tick the box to enable it again.' 'البنق كان شغال. فعّله من الخانة إذا تبيه.' }
+    else { $v.Network.ToolTip=$null }
     if ($v.Screen.Items.Contains($Setup.Screen)) { $v.Screen.SelectedItem=$Setup.Screen }
     if ($v.Duration.IsEnabled -and $secondsList -contains [int]$Setup.Length) { $v.Duration.SelectedIndex=[array]::IndexOf($secondsList,[int]$Setup.Length) }
     $g.Picking=$true
@@ -378,10 +387,12 @@ function Paint-Game {
     $v.Undo.IsEnabled=[bool]$g.Undo
     $v.ApplyA.IsEnabled=($null -ne $g.A -and !$g.Demo)
     $v.Reset.IsEnabled=[bool]$g.A
-    $v.Detailed.IsEnabled=(!$g.A -or [bool]$g.B)
-    $v.Duration.IsEnabled=$v.Detailed.IsEnabled
-    foreach ($name in 'Profiles','Target','Route','Generated','Screen','Follow') { $v[$name].IsEnabled=$v.Detailed.IsEnabled }
-    $v.Load.IsEnabled=($v.Plans.SelectedIndex -gt 0 -and $v.Profiles.IsEnabled)
+    # Work is disabled during recording. Read the pair state rather than an inherited WPF IsEnabled.
+    $editable=(!$g.A -or [bool]$g.B)
+    foreach ($name in 'Profiles','Target','Route','Generated','Screen','Follow','Duration','Detailed','Network') { $v[$name].IsEnabled=$editable }
+    $v.Load.IsEnabled=($v.Plans.SelectedIndex -gt 0 -and $editable)
+    $v.Capture.IsEnabled=($editable -or $g.A.Source -ne 'File')
+    $v.Import.IsEnabled=($editable -or $g.A.Source -ne 'Capture')
     $v.Save.IsEnabled=!$g.Demo
     if (!$g.A) {
         $v.SpeedSub.Text=$v.LowSub.Text=Get-Text 'Higher is better' 'الأعلى أفضل'
@@ -392,6 +403,7 @@ function Paint-Game {
     foreach ($side in 'A','B') {
         $run=$g[$side]
         $v[$side+'row'].Visibility=if ($run) {'Visible'} else {'Collapsed'}
+        $v['Peak'+$side].Visibility=$v[$side+'row'].Visibility
         if (!$run) {continue}
         $s=$run.Stats
         $v['Summary'+$side].Text=('{0}   {1}   ·   {2:N1} s   ·   {3:N1} FPS   ·   1% low {4:N1}   ·   {5} >25 ms' -f $side,$s.App,$s.Seconds,$s.Average,$s.Low,$s.Spikes)
@@ -401,12 +413,16 @@ function Paint-Game {
         $v.Lead.Text=Get-Text 'Start with Try example, or select a game and press Record A.' 'ابدأ بجرّب المثال، أو اختر اللعبة واضغط سجّل A.'
         $v.Focus.Text=Get-Text 'A = before. B = after.' 'A قبل التعديل. B بعد التعديل.'
         $v.Reading.Text=''
+        $v.Reading.Visibility='Collapsed'
+        $v.Scale.Visibility='Collapsed'
         $v.Clue.Text=Get-Text 'Warm up first. Change just one setting between runs. Keep the route and test length the same.' 'شغّل اللعبة شوي. غيّر خيار واحد بس بين التجربتين وكرّر نفس المسار والمدة.'
         $v.Scale.Text=''
         $v.TracePanel.Visibility='Collapsed'
         $v.Trace.Children.Clear()
         $v.Explain.Text=Get-Text 'The example uses made-up frames. Real captures use the official PresentMon helper. Import CSV also works without the helper.' 'المثال بأرقام للتجربة. التسجيل الفعلي يحتاج أداة PresentMon الرسمية. استيراد ملف CSV يشتغل بدونها.'
     } else {
+        $v.Reading.Visibility='Visible'
+        $v.Scale.Visibility='Visible'
         $v.Lead.Text=Get-DeltaNote $g.A $g.B
         Draw-Charts
         Show-Second $g.Series $g.Second
@@ -416,10 +432,14 @@ function Paint-Game {
 }
 
 function Use-Run($Run,$Plan) {
+    if ($Run.Source -eq 'File' -and $Run.RecordedSetup) { $Plan=$Run.RecordedSetup }
+    if (($Run.Source -eq 'Capture' -or $Run.RecordedSetup) -and (Test-IncompleteRun $Run.Stats $Plan)) {
+        $v.Status.Text=Get-Text 'Incomplete recording. Choose a full run or record this step again. Keep playing until the timer ends.' 'التسجيل ناقص. اختر تسجيل كامل أو أعد هالخطوة. خلك داخل اللعبة لين ينتهي الوقت.'
+        return
+    }
     if ($g.Demo -or $g.B) { $g.A=$null; $g.B=$null }
     $g.Demo=$false
     if ($Run.Source -eq 'File') {
-        if ($Run.RecordedSetup) { $Plan=$Run.RecordedSetup }
         $detected=Get-GameFamily $Run.Stats.App
         if ($detected -in 'Cod','Rivals') { $Plan.Family=$detected }
         $Plan.Game=$Run.Stats.App
@@ -441,8 +461,10 @@ function Use-Run($Run,$Plan) {
     Paint-Game
     $v.ScoreScroll.ScrollToHome()
     $v.Status.Text=(Get-Text '{0:N0} frames read. Showing the busiest stream of {1}. Invalid rows skipped: {2}. Click a bar for details.' 'قرأنا {0:N0} إطار. نعرض أكثر مسار فيه إطارات من {1}. تجاهلنا {2} قراءة غير صالحة. اضغط على عمود للتفاصيل.') -f $Run.Stats.Count,$Run.Stats.Streams,$Run.Stats.Skipped
-    if ($Run.Source -eq 'Capture' -and $Run.Stats.Seconds -lt ($Plan.Length*0.85)) {
-        $v.Status.Text=Get-Text 'Short capture. Keep the game in front and moving until the timer ends. Try again.' 'التسجيل قصير. خلك داخل اللعبة وتحرك لين ينتهي الوقت ثم أعد المحاولة.'
+    if ($Run.DetailsUnavailable) {
+        $v.Status.Text=Get-Text 'Frames saved. Sensor data and settings could not be saved. Check your recordings folder and free space.' 'حفظنا الإطارات، لكن ما قدرنا نحفظ القراءات والإعدادات. راجع مجلد التسجيلات والمساحة.'
+    } elseif ($Run.Source -eq 'File' -and !$Run.RecordedSetup) {
+        $v.Status.Text=Get-Text 'CSV only. No matching saved settings. Check the game, target and route. Click a bar for details.' 'ملف CSV بدون إعدادات مطابقة. تأكد من اللعبة والهدف والمسار واضغط على عمود للتفاصيل.'
     }
 }
 function Show-CaptureError([string]$Message) {
@@ -542,6 +564,7 @@ $timer.Add_Tick({
         $outcome=@($g.Pipe.EndInvoke($g.Job))
         if ($g.Pipe.Streams.Error.Count) {throw $g.Pipe.Streams.Error[0].Exception}
         if ($outcome.Count -ne 1 -or !$outcome[0].Stats) {throw 'NoFrames'}
+        Set-Recording $false
         Use-Run $outcome[0] $g.Plan
     } catch { Show-CaptureError $_.Exception.GetBaseException().Message }
     finally {
@@ -619,7 +642,7 @@ $v.Save.Add_Click({
     if (!$snapshot.Game) { $v.Status.Text=Get-Text 'Choose a game or import a game CSV first.' 'اختر لعبة أو استورد ملف اللعبة أول.'; return }
     try {
         $matched=$g[$g.Series]
-        if ($matched -and ((Get-PlanText $matched.Setup) -ne (Get-PlanText $snapshot) -or $matched.Setup.Goal -ne $snapshot.Goal -or $matched.Setup.Detailed -ne $snapshot.Detailed -or $matched.Setup.Length -ne $snapshot.Length)) { $matched=$null }
+        if ($matched -and !(Test-PlanMatch $matched.Setup $snapshot)) { $matched=$null }
         $saved=Save-GamePlan $snapshot $matched
         Show-History
         $v.Plans.SelectedIndex=1
@@ -695,6 +718,20 @@ foreach ($graph in $v.GraphA,$v.GraphB) {
         Show-Second $side $slot
     })
 }
+foreach ($control in $v.PeakA,$v.PeakB) {
+    $control.Add_Click({
+        param($sender,$ev)
+        $side=$sender.Name.Substring(4)
+        if (!$g[$side]) {return}
+        Show-Second $side $g[$side].Stats.PeakSecond
+        $v.Clue.BringIntoView()
+    })
+}
+$win.Add_SizeChanged({
+    $v.RouteArt.Visibility=if ($win.ActualWidth -lt 885) {'Collapsed'} else {'Visible'}
+    $font=if ($win.ActualWidth -lt 900) {18} else {23}
+    foreach ($k in 'SpeedNumber','LowNumber','TailNumber') {$v[$k].FontSize=$font}
+})
 $v.Done.Add_Click({$win.Close()})
 $win.Add_Closing({ param($sender,$ev); if ($g.Job) {$ev.Cancel=$true} })
 Get-Screens
@@ -712,6 +749,13 @@ if ($TestUI) {
     $v.Cod.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     if ($g.Family -ne 'Cod' -or $v.GameList.SelectedIndex -ne 2 -or !$v.RouteName.Text) {throw 'COD profile selection'}
     $v.Route.Text='Map A'
+    $v.GameList.IsDropDownOpen=$true; $win.UpdateLayout()
+    if (!$v.GameList.IsDropDownOpen -or !$v.GameList.Template.FindName('PART_Popup',$v.GameList)) {throw 'Game list cannot open'}
+    $v.GameList.IsDropDownOpen=$false
+    $v.Screen.SelectedIndex=1
+    $v.Follow.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    if ($v.Target.Text -ne '60') {throw 'Secondary display refresh'}
+    $v.Screen.SelectedIndex=0
     $v.Target.Text='240'
     & (Join-Path (Split-Path $PSScriptRoot -Parent) 'tests/Views.ps1') $win 'Cod' $Language
     $v.Rivals.RaiseEvent([Windows.RoutedEventArgs]::new($click))
@@ -737,6 +781,12 @@ if ($TestUI) {
         if ($v.Trace.Children.Count -lt 60 -or !$v.TraceScale.Text.StartsWith('B')) {throw ('Timeline failed '+$sel)}
     }
     $v.Signal.SelectedIndex=0
+    $v.PeakB.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    if ($g.Series -ne 'B' -or $g.Second -ne $g.B.Stats.PeakSecond) {throw 'B frame shortcut'}
+    $v.PeakA.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    if ($g.Series -ne 'A' -or $g.Second -ne $g.A.Stats.PeakSecond) {throw 'A frame shortcut'}
+    $v.ScoreScroll.ScrollToHome()
+    $win.UpdateLayout()
     Show-Second 'A' 7
     & (Join-Path (Split-Path $PSScriptRoot -Parent) 'tests/Views.ps1') $win 'Rivals' $Language
     $g.B.Samples=@()
@@ -752,12 +802,28 @@ if ($TestUI) {
     Use-Run (Get-MintExample $false) $base
     if ($v.Profiles.IsEnabled -or $v.Target.IsEnabled -or $v.Detailed.IsEnabled -or $v.Duration.IsEnabled) {throw 'Recording controls should be locked between runs'}
     $v.Cap.Text='90'
+    Set-Recording $true
     Use-Run (Get-MintExample $true) (Get-Selections)
+    Set-Recording $false
+    if (!$v.Screen.IsEnabled -or !$v.Follow.IsEnabled -or !$v.Target.IsEnabled -or !$v.Network.IsEnabled) {throw 'Capture parent remained locked after B'}
     if (!$v.Detailed.IsEnabled -or !$v.Duration.IsEnabled) {throw 'Recording controls should unlock after B'}
     $v.ApplyA.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     if ($v.Cap.Text -ne '60') {throw 'Restoring A failed'}
     $v.Undo.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     if ($v.Cap.Text -ne '90') {throw 'Undo failed'}
+    $v.Reset.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    $bad=Get-MintExample $true
+    $bad.Source='Capture'; $bad.Stats.Seconds=18
+    Use-Run $bad (Get-Selections)
+    if ($g.A -or !$v.Capture.IsEnabled) {throw 'Partial recording blocked a new A'}
+    $a=Get-MintExample $false; $a.Source='Capture'
+    Use-Run $a (Get-Selections)
+    if ($v.Network.IsEnabled -or $v.Import.IsEnabled -or !$v.Capture.IsEnabled) {throw 'Mixed recording methods allowed'}
+    Use-Run $bad (Get-Selections)
+    if ($g.A -ne $a -or $g.B) {throw 'Incomplete recording changed the pair'}
+    $b=Get-MintExample $true; $b.Source='Capture'
+    Use-Run $b (Get-Selections)
+    if (!$g.B -or !$v.Import.IsEnabled -or !$v.Capture.IsEnabled) {throw 'Pair did not unlock'}
     $win.Width=760; $win.Height=525; $win.UpdateLayout()
     $spot=$v.Capture.TranslatePoint([Windows.Point]::new(0,0),$win)
     if ($spot.Y -lt 15 -or $spot.Y+$v.Capture.ActualHeight -gt $win.ActualHeight -or $v.Capture.ActualWidth -lt 70) {throw 'Record button clipped at small size'}

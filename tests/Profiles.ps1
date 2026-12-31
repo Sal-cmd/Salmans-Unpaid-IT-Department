@@ -65,6 +65,21 @@ try {
         $b.Setup.Detailed=$true
         Assert-Profile ([bool](Get-PairIssue $a $b)) 'Different capture modes accepted'
         $b.Setup.Detailed=$false
+        $a.Source=$b.Source='File'
+        $a | Add-Member RecordedSetup $a.Setup
+        Assert-Profile ([bool](Get-PairIssue $a $b)) 'Mixed recorded and bare files accepted'
+        $b | Add-Member RecordedSetup $b.Setup
+        Assert-Profile (!(Get-PairIssue $a $b)) 'Matching recordings refused'
+        Assert-Profile (Test-PlanMatch $a.Setup $b.Setup) 'Same settings differ'
+        $b.Setup.Detailed=$true
+        Assert-Profile (!(Test-PlanMatch $a.Setup $b.Setup)) 'Score assigned to mismatched preset'
+        Assert-Profile ([bool](Get-PairIssue $a $b)) 'Different imported capture modes accepted'
+        $b.Setup.Detailed=$false
+        $b.Stats.Seconds=29
+        $a.Stats.Seconds=29
+        Assert-Profile ([bool](Get-PairIssue $a $b)) 'Two truncated files accepted'
+        $a.Source=$b.Source='Capture'
+        $a.Stats.Seconds=60
         $b.Stats.Seconds=25
         Assert-Profile ([bool](Get-PairIssue $a $b)) 'Partial run compared'
         Assert-Profile ((Get-TestRoute 'Cod').Prep -ne (Get-TestRoute 'Rivals').Prep) 'Routes must be different'
@@ -74,6 +89,11 @@ try {
         Assert-Profile ((Get-FrameAdvice 'Rivals' $a 0 144 0 $true) -ne $rivals) 'Generated frames caution missing'
         Assert-Profile ((Get-FrameAdvice 'Cod' $a 0 144 60 $false) -ne $cod) 'Game cap ignored'
     }
+    $side=[IO.Path]::ChangeExtension($csv,'.mint.json')
+    Assert-Profile (Save-RunDetails $csv $r @() $null) 'Could not save test details'
+    $guarded=[IO.File]::ReadAllText($side)
+    Assert-Profile (!(Save-RunDetails $csv $r @() $null)) 'Overwritten metadata'
+    Assert-Profile ([IO.File]::ReadAllText($side) -eq $guarded) 'Existing capture details were overwritten'
     if ($env:OS -eq 'Windows_NT') {
         $side=[IO.Path]::ChangeExtension($csv,'.mint.json')
         $sample=[pscustomobject]@{At=0;Cpu=19;Gpu=46;Local=1;Web=18}

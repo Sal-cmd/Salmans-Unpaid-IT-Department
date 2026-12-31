@@ -37,8 +37,8 @@ function Import-FrameRun([string]$File) {
                     $c=$items.Setup
                     if ($c -and $c.Game -is [string] -and $c.Game.Length -le 100 -and $c.Family -in 'Cod','Rivals','Other' -and $c.Route -is [string] -and $c.Route.Length -le 72 -and
                         ([string]$c.Target -match '^[0-9]{1,4}$') -and [int]$c.Target -ge 1 -and [int]$c.Target -le 1000 -and [string]$c.Cap -match '^[0-9]{1,4}$' -and [int]$c.Cap -le 1000 -and
-                        $c.Generated -is [bool] -and $c.Detailed -is [bool] -and $c.Goal -in 0,1 -and $c.Note -is [string] -and $c.Note.Length -le 120 -and
-                        $c.Screen -is [string] -and $c.Screen.Length -le 160 -and $c.Length -in 30,60,120) { $setup=$c }
+                        $c.Generated -is [bool] -and $c.Detailed -is [bool] -and ($null -eq $c.Network -or $c.Network -is [bool]) -and [string]$c.Goal -match '^[01]$' -and $c.Note -is [string] -and $c.Note.Length -le 120 -and
+                        $c.Screen -is [string] -and $c.Screen.Length -le 160 -and [string]$c.Length -match '^(30|60|120)$') { $setup=$c }
                     $items=$items.Samples
                 }
                 $samples=@(ConvertTo-MintSamples $items $stats.Seconds)
@@ -73,13 +73,18 @@ function Get-DeltaNote($A,$B) {
     $target=if ($A.Setup.Target) {[int]$A.Setup.Target} else {120}
     $rateA=60.0*$A.Stats.OverTwice($target)/$A.Stats.Seconds
     $rateB=60.0*$B.Stats.OverTwice($target)/$B.Stats.Seconds
-    $message=if ([math]::Abs($gain) -lt ($A.Stats.Low*.03) -and [math]::Abs($spikes) -le 1) {
+    # Compare frequency as well as totals so a slightly longer capture has no automatic penalty.
+    $change25=60.0*($B.Stats.Spikes/$B.Stats.Seconds-$A.Stats.Spikes/$A.Stats.Seconds)
+    $message=if ([math]::Abs($gain) -lt ($A.Stats.Low*.03) -and [math]::Abs($spikes) -le 1 -and [math]::Abs($rateB-$rateA) -lt 2) {
         Get-Text 'Close result. Repeat before choosing.' 'النتيجة متقاربة. جرّب مرة ثانية.'
-    } elseif ($gain -gt 0 -and $spikes -le 0 -and $rateB -le $rateA+0.5) {
+    } elseif ($gain -gt 0 -and $change25 -le 0.5 -and $rateB -le $rateA+0.5) {
         Get-Text 'B looks smoother. Repeat to confirm.' 'ب تبدو أسلس. كرّر عشان تتأكّد.'
-    } elseif ($gain -lt 0 -and $spikes -ge 0 -and $rateA -le $rateB+0.5) {
+    } elseif ($gain -lt 0 -and $change25 -ge -0.5 -and $rateA -le $rateB+0.5) {
         Get-Text 'A looks smoother. Try the original setting again.' 'أ تبدو أسلس. جرّب الإعداد الأول مرة ثانية.'
     } else { Get-Text 'Mixed result. Compare both runs again.' 'النتيجة متباينة. قارن التجربتين مرة ثانية.' }
+    if ($A.Source -eq 'File' -and !$A.RecordedSetup) {
+        $message=Get-Text 'CSV only. Confirm the same route and settings before deciding.' 'ملفات CSV فقط. تأكد من نفس المسار والإعدادات قبل القرار.'
+    }
     $message+'    B − A    '+('FPS {0:+0.0;-0.0;0}    /    1% {1:+0.0;-0.0;0}    /    >25 ms {2:+0;-0;0}' -f ($B.Stats.Average-$A.Stats.Average),$gain,$spikes)
 }
 function Get-MonitorAdvice([int]$Rate,[int]$Target,[int]$Cap) {
@@ -148,6 +153,8 @@ function Read-GamePlans {
             if ($p.Family -and $p.Family -notin 'Cod','Rivals','Other') {continue}
             if ($null -ne $p.Route -and ($p.Route -isnot [string] -or $p.Route.Length -gt 72)) {continue}
             if ($null -ne $p.Generated -and $p.Generated -isnot [bool]) {continue}
+            if ($null -ne $p.Detailed -and $p.Detailed -isnot [bool]) {continue}
+            if ($null -ne $p.Network -and $p.Network -isnot [bool]) {continue}
             if ($item.Schema -eq 1 -and $p.Game -is [string] -and $p.Game.Length -gt 0 -and $p.Game.Length -le 100 -and [int]$p.Target -ge 1 -and [int]$p.Target -le 1000 -and $null -ne $p.Cap -and [string]$p.Cap -match '^\d{1,4}$' -and [int]$p.Cap -le 1000 -and [int]$p.Goal -in 0,1 -and $p.Note -is [string] -and $p.Note.Length -le 120 -and $p.Screen -is [string] -and $p.Screen.Length -le 160 -and [int]$p.Length -in 30,60,120) { $item }
         } catch {}
     }

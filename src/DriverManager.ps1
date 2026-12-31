@@ -189,9 +189,12 @@ function Show-DriverScan($Data) {
     $controls.Problems.Content=(Get-DText 'Needs attention' 'تحتاج انتباهك') + '   ' + $panel.Issues.Count
     $controls.Devices.Content=(Get-DText 'My devices' 'أجهزتي') + '   ' + $Data.Devices.Count
     $controls.Primary.Content=(Get-DText 'Update All' 'تحديث الكل') + '   (' + $panel.Ready.Count + ')'
+    $countLabel=if ($Data.Devices.Count -eq 1) {'1 device checked.'} else {'{0:N0} devices checked.' -f $Data.Devices.Count}
+    $missingLabel=if ($missing -eq 1) {'1 missing driver.'} else {'{0:N0} missing drivers.' -f $missing}
+    $readyLabel=if ($panel.Ready.Count -eq 1) {'1 update ready for review.'} else {'{0:N0} updates ready for review.' -f $panel.Ready.Count}
     $controls.Intro.Text=if (!$Data.Devices.Count) { Get-DText 'Device scan unavailable. Try again.' 'تعذّر فحص الأجهزة. حاول مرة ثانية.' }
-        elseif ($Data.ErrorText) { (Get-DText '{0} devices checked. {1} missing drivers. Update search incomplete.' 'فحصنا {0} جهاز. عدد التعريفات الناقصة {1}. البحث عن تحديثات غير مكتمل.') -f $Data.Devices.Count,$missing }
-        else { (Get-DText '{0} devices checked. {1} missing drivers. {2} updates ready for review.' 'فحصنا {0} جهاز. عدد التعريفات الناقصة {1}. التحديثات الجاهزة للمراجعة {2}.') -f $Data.Devices.Count,$missing,$panel.Ready.Count }
+        elseif ($Data.ErrorText) { (Get-DText "$countLabel $missingLabel Update search incomplete." 'فحصنا {0} جهاز. عدد التعريفات الناقصة {1}. البحث عن تحديثات غير مكتمل.') -f $Data.Devices.Count,$missing }
+        else { (Get-DText "$countLabel $missingLabel $readyLabel" 'فحصنا {0} جهاز. عدد التعريفات الناقصة {1}. التحديثات الجاهزة للمراجعة {2}.') -f $Data.Devices.Count,$missing,$panel.Ready.Count }
     $panel.Summary=$controls.Intro.Text
     Show-DriverTab 'Updates'
     if ($Data.Devices.Count -and !$Data.ErrorText -and !$Data.Offers.Count -and $missing) { Show-DriverTab 'Problems' }
@@ -438,8 +441,19 @@ if ($TestUI) {
     $controls.NewVersion.Text='1.2.4'
     $controls.Compare.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
     if (!$controls.Status.Text.Contains('1.2.4')) {throw 'Version comparison failed'}
+    # Recreate the common zero-offer case with three synthetic devices. Never contact Windows Update.
+    $preview=@(
+        [pscustomobject]@{Title='AMD High Definition Audio Device';Group='Audio';Version='10.0.1.42'},
+        [pscustomobject]@{Title='MediaTek Bluetooth Adapter';Group='Bluetooth';Version='26.40.3.71'},
+        [pscustomobject]@{Title='MediaTek Wi-Fi 7 Wireless LAN Card';Group='WiFi';Version='26.40.3.71'}
+    )
+    $savedScan=$panel.Data
+    Show-DriverScan ([pscustomobject]@{Devices=$preview;Offers=@();ErrorText='';Machine=$savedScan.Machine})
+    Show-DriverTab 'Source'
+    if ($controls.Rows.Children.Count -ne 4 -or $controls.Primary.IsEnabled) {throw 'Manufacturer comparison with no offers'}
     $dialog.Width=1000;$dialog.Height=745
     & (Join-Path (Split-Path $PSScriptRoot -Parent) 'tests/Views.ps1') $dialog 'Drivers' $Language
+    Show-DriverScan $savedScan
     Show-DriverTab 'Devices'
     if ($controls.Rows.Children.Count -ne 2) {throw 'Device group missing'}
     $controls.Rows.Children.Clear()

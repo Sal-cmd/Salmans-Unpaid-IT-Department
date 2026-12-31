@@ -5,12 +5,13 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hoste
 $folder=Join-Path $env:RUNNER_TEMP 'Mint-Views'
 [void][IO.Directory]::CreateDirectory($folder)
 $Window.UpdateLayout()
-$hostPanel=$Window.Content
+# Include window background, margins and the inherited RTL transform.
+$hostPanel=[Windows.Media.VisualTreeHelper]::GetChild($Window,0)
 $width=[int][math]::Ceiling($hostPanel.ActualWidth)
 $height=[int][math]::Ceiling($hostPanel.ActualHeight)
 if ($width -lt 600 -or $height -lt 370) {throw 'Invalid window bounds'}
 $image=[Windows.Media.Imaging.RenderTargetBitmap]::new($width,$height,96,96,[Windows.Media.PixelFormats]::Pbgra32)
-$image.Render($hostPanel)
+$image.Render($Window)
 $encoder=[Windows.Media.Imaging.PngBitmapEncoder]::new()
 $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($image))
 $dest=Join-Path $folder ($View+'-'+$Locale+'.png')
