@@ -5,6 +5,7 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Gaming.ps1')
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Windows.Forms
 Initialize-Frames
+. (Join-Path $PSScriptRoot 'GameReport.ps1')
 [xml]$doc=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot 'Gaming.xaml')
 $reader=[Xml.XmlNodeReader]::new($doc)
 try { $win=[Windows.Markup.XamlReader]::Load($reader) } finally {$reader.Dispose()}
@@ -394,6 +395,9 @@ function Paint-Game {
     $v.Capture.IsEnabled=($editable -or $g.A.Source -ne 'File')
     $v.Import.IsEnabled=($editable -or $g.A.Source -ne 'Capture')
     $v.Save.IsEnabled=!$g.Demo
+    $v.SharePicture.Visibility=if ($g.A -and $g.B) {'Visible'} else {'Collapsed'}
+    $v.SharePicture.Content=if ($g.Demo) {Get-Text 'Save example PNG' 'احفظ صورة المثال'} else {Get-Text 'Save result PNG' 'احفظ صورة النتيجة'}
+    $v.SharePicture.ToolTip=Get-Text 'Saves a picture on your PC. Leaves out paths, notes, process names and personal information. Nothing is sent.' 'يحفظ صورة بجهازك بدون المسارات والملاحظات وأسماء العمليات. ما يرسل شي.'
     if (!$g.A) {
         $v.SpeedSub.Text=$v.LowSub.Text=Get-Text 'Higher is better' 'الأعلى أفضل'
         $v.TailSub.Text=Get-Text 'Lower is better' 'الأقل أفضل'
@@ -481,6 +485,7 @@ function Show-CaptureError([string]$Message) {
     }
 }
 function Set-Recording([bool]$Busy) {
+    $v.SharePicture.IsEnabled=!$Busy
     $v.Work.IsEnabled=!$Busy; $v.Done.IsEnabled=!$Busy; $v.Practice.IsEnabled=!$Busy
     $v.Bar.IsIndeterminate=$Busy
     if (!$Busy) { $timer.Stop(); $v.Bar.Value=0 }
@@ -534,6 +539,7 @@ function Start-Recording {
             . (Join-Path $Dir 'Tools.ps1') -Task functions -Language $Language
             . (Join-Path $Dir 'Gaming.ps1')
             Initialize-Frames
+. (Join-Path $PSScriptRoot 'GameReport.ps1')
             Invoke-MintCapture $Request $ProgressData
         }
         [void]$g.Pipe.AddScript($worker.ToString()).AddArgument($PSScriptRoot).AddArgument($Language).AddArgument($req).AddArgument($g.Tracker)
@@ -570,6 +576,28 @@ $timer.Add_Tick({
     finally {
         Dispose-Recording
         if ($v.Chime.IsChecked) {try {[System.Media.SystemSounds]::Asterisk.Play()} catch {}}
+    }
+})
+$v.SharePicture.Add_Click({
+    if ($TestUI -or $g.Job -or !$g.A -or !$g.B) {return}
+    try {
+        $dialog=[Microsoft.Win32.SaveFileDialog]::new()
+        $dialog.Filter='PNG  |*.png';$dialog.DefaultExt='.png';$dialog.AddExtension=$true
+        $dialog.Title=Get-Text 'Save a new result picture on this PC' 'احفظ صورة جديدة للنتيجة على جهازك'
+        $tag=if ($g.Demo) {'Example'} else {'Game-Test'}
+        $dialog.FileName='Mint-'+$tag+'-'+(Get-Date -Format 'yyyyMMdd-HHmmss')+'.png'
+        $dialog.OverwritePrompt=$false
+        if ($dialog.ShowDialog($win) -ne $true) {return}
+        if ([IO.File]::Exists($dialog.FileName)) {
+            $v.Status.Text=Get-Text 'This name is taken. Choose a new name to keep both pictures.' 'الاسم مستخدم. اختَر اسم جديد عشان تحتفظ بالصورتين.'
+            return
+        }
+        $target=if (Test-Choices) {[int]$v.Target.Text} else {120}
+        $card=New-GamePicture $g.A $g.B $g.Family $target
+        Save-GamePicture $card $dialog.FileName
+        $v.Status.Text=(Get-Text 'Picture saved here. Nothing sent.  ' 'حفظنا الصورة هنا وما أرسلنا شي.  ')+$dialog.FileName
+    } catch {
+        $v.Status.Text=Get-Text 'Could not save. Use a new PNG name in a local folder and check free space.' 'تعذّر الحفظ. اختر اسم PNG جديد بمجلد محلي وتأكد من المساحة.'
     }
 })
 $v.Practice.Add_Click({
@@ -771,6 +799,7 @@ if ($TestUI) {
     $v.Rivals.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     $v.Practice.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     $win.UpdateLayout(); Draw-Charts
+    if (!$v.SharePicture.IsVisible) {throw 'Picture button missing'}
     if (!$g.Demo -or $v.GraphA.Children.Count -lt 60 -or !$v.SummaryB.Text.Contains('FPS')) { throw 'Game example drawing failed' }
     if (!$v.Budget.Text.Contains('120') -or !$v.TailNumber.Text.Contains('ms') -or $v.Save.IsEnabled) {throw 'Practice measurements'}
     Show-Second 'B' 5
@@ -789,12 +818,13 @@ if ($TestUI) {
     $win.UpdateLayout()
     Show-Second 'A' 7
     & (Join-Path (Split-Path $PSScriptRoot -Parent) 'tests/Views.ps1') $win 'Rivals' $Language
+    & (Join-Path (Split-Path $PSScriptRoot -Parent) 'tests/GameReport.ps1') $g.A $g.B $Language
     $g.B.Samples=@()
     Show-Second 'B' 5
     if ($v.TracePanel.Visibility -ne 'Collapsed') {throw 'Missing data should never produce a chart'}
     $v.Signal.SelectedIndex=0
     $v.Reset.RaiseEvent([Windows.RoutedEventArgs]::new($click))
-    if ($g.A -or $g.B -or $g.Job) {throw 'Reset leaked data'}
+    if ($g.A -or $g.B -or $g.Job -or $v.SharePicture.IsVisible) {throw 'Reset leaked data'}
     Set-Family 'Other' $true
     $v.GameList.SelectedIndex=1
     $v.Target.Text='180';$v.Cap.Text='60'
@@ -825,6 +855,8 @@ if ($TestUI) {
     Use-Run $b (Get-Selections)
     if (!$g.B -or !$v.Import.IsEnabled -or !$v.Capture.IsEnabled) {throw 'Pair did not unlock'}
     $win.Width=760; $win.Height=525; $win.UpdateLayout()
+    if ($v.SharePicture.ActualWidth -lt 72 -or $v.Practice.ActualWidth -lt 57 -or $v.Done.ActualHeight -lt 25) {throw 'Small screen controls lost'}
+    if ($v.RouteArt.IsVisible) {throw 'Compact mode missing'}
     $spot=$v.Capture.TranslatePoint([Windows.Point]::new(0,0),$win)
     if ($spot.Y -lt 15 -or $spot.Y+$v.Capture.ActualHeight -gt $win.ActualHeight -or $v.Capture.ActualWidth -lt 70) {throw 'Record button clipped at small size'}
     $win.Close()

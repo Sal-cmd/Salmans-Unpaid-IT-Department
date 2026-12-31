@@ -114,7 +114,7 @@
     <Path Stretch="Uniform" Width="29" Stroke="#0D2230" StrokeThickness="2" StrokeLineJoin="Round" Data="M1,14 L7,14 11,6 15,21 20,10 23,14 29,14 M4,22 H10 M18,4 H26"/>
    </Border>
    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-    <Button Name="Practice" Foreground="#63E5C2"/><Button Name="Guide"/><Button Name="Done" IsCancel="True"/>
+    <Button Name="SharePicture" Background="#17443D" Foreground="#91F4D6" Visibility="Collapsed"/><Button Name="Practice" Foreground="#63E5C2"/><Button Name="Guide"/><Button Name="Done" IsCancel="True"/>
    </WrapPanel>
    <StackPanel><TextBlock Name="Title" FontWeight="Bold" FontSize="23"/><TextBlock Name="Sub" Foreground="#A4BCCB" FontSize="13"/></StackPanel>
   </DockPanel>
@@ -176,7 +176,7 @@
        <GradientStop Color="#143C3B" Offset="0"/><GradientStop Color="#122C35" Offset=".50"/><GradientStop Color="#142639" Offset="1"/>
       </LinearGradientBrush></Border.Background>
       <DockPanel>
-       <Viewbox Name="RouteArt" DockPanel.Dock="Right" MaxWidth="150" Width="110" Margin="14,0,0,0" VerticalAlignment="Center">
+       <Viewbox Name="RouteArt" DockPanel.Dock="Right" MaxWidth="150" Width="98" Margin="14,0,0,0" VerticalAlignment="Center">
         <Canvas Width="140" Height="105" FlowDirection="LeftToRight" ClipToBounds="True">
          <Path Stroke="#28525D" StrokeThickness="1" Data="M12 15 H128 M12 40 H128 M12 65 H128 M12 90 H128 M20 5 V100 M45 5 V100 M70 5 V100 M95 5 V100 M120 5 V100"/>
          <Ellipse Canvas.Left="29" Canvas.Top="11" Width="82" Height="82" Stroke="#467B84" StrokeThickness="1.5"/>

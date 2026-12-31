@@ -68,6 +68,11 @@ function Get-DeltaNote($A,$B) {
     if (!$B) {return (Get-Text 'A is ready. Change one setting in the game. Repeat the same route for B.' 'خلصنا أ. غيّر إعداد واحد باللعبة وكرّر نفس المسار في ب.')}
     $issue=Get-PairIssue $A $B
     if ($issue) {return $issue}
+    $message=Get-PairVerdict $A $B
+    $line=Get-Text 'Avg {0:+0.0;-0.0;0} FPS   /   1% low {1:+0.0;-0.0;0} FPS   /   >25 ms {2:+0;-0;0}' 'متوسط {0:+0.0;-0.0;0} إطار   /   أبطأ ١٪ {1:+0.0;-0.0;0} إطار   /   فوق ٢٥ ملّي ثانية {2:+0;-0;0}'
+    $message+[Environment]::NewLine+'B − A     '+($line -f ($B.Stats.Average-$A.Stats.Average),($B.Stats.Low-$A.Stats.Low),($B.Stats.Spikes-$A.Stats.Spikes))
+}
+function Get-PairVerdict($A,$B) {
     $gain=$B.Stats.Low-$A.Stats.Low
     $spikes=$B.Stats.Spikes-$A.Stats.Spikes
     $target=if ($A.Setup.Target) {[int]$A.Setup.Target} else {120}
@@ -85,7 +90,7 @@ function Get-DeltaNote($A,$B) {
     if ($A.Source -eq 'File' -and !$A.RecordedSetup) {
         $message=Get-Text 'CSV only. Confirm the same route and settings before deciding.' 'ملفات CSV فقط. تأكد من نفس المسار والإعدادات قبل القرار.'
     }
-    $message+'    B − A    '+('FPS {0:+0.0;-0.0;0}    /    1% {1:+0.0;-0.0;0}    /    >25 ms {2:+0;-0;0}' -f ($B.Stats.Average-$A.Stats.Average),$gain,$spikes)
+    $message
 }
 function Get-MonitorAdvice([int]$Rate,[int]$Target,[int]$Cap) {
     $msg=@()
