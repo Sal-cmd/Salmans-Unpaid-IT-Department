@@ -4,7 +4,7 @@ Use Windows 11 on a test PC or VM. Take a snapshot first if you plan to exercise
 
 ## Offline suite
 
-Run the manual **Windows offline checks** workflow, or run the following command from a trusted checkout where local scripts are permitted.
+Run the **Windows tests** workflow on the test branch (includes a separate online step), or run the following command from a trusted checkout where local scripts are permitted.
 
 ```powershell
 powershell.exe -NoProfile -STA -File .\tests\Smoke.ps1
@@ -35,7 +35,7 @@ This suite uses generated temporary files and fake offers. It also checks the En
 
 Test the app at your usual display scale and with a standard user. Record the Windows build, PowerShell version, tool, exact steps and redacted output when reporting a bug. Avoid uploading backup files or full logs.
 
-## Mint 1.2
+## Existing tools
 
 The offline suite now includes tests/Features.ps1 and tests/Desktop.ps1. The first checks calculation logic, both languages, snapshot consent and the report field list. The second exercises the WPF invoice, actual button clicks, exporting a temporary PNG, panel switching and the live window without opening a network connection.
 
@@ -47,3 +47,22 @@ The offline suite now includes tests/Features.ps1 and tests/Desktop.ps1. The fir
 | Changes | Decline the first snapshot, then opt in. Compare after a test app update. Cancelling a new baseline should leave the previous one intact. |
 | Share preview | Verify the report before copying. Check that the text file matches the preview and that no chat is opened. |
 | Invoice | Use all five ratings and the coffee button. Save in English and Arabic. Check the complete image including the last line after scrolling. Launch another task and verify a fresh ticket. |
+
+## First v1.2 play test
+
+Start with the [illustrated test guide](First-Test.html). The trial is complete when the results can be explained and reproduced. No driver install is required.
+
+| Exercise | Expected evidence |
+| --- | --- |
+| Practice with internet disconnected | Both sample charts load, A has 13 frames above 25 ms and B has 4. B has a higher 1% low despite a slightly lower average. Reset clears the display. |
+| Wrong choices | No game selected, a blank target, zero target or a non-numeric cap gives a specific prompt. A goal of 144 on a 60 Hz display triggers a warning. A cap of 60 also triggers a warning. |
+| Record on x64 | Open a real game with its own window. First cancel the consent dialog. Then confirm for the game only. Play the same section twice for 60 seconds with one setting changed. No settings on the PC are applied by the recorder. |
+| Fallback | Decline the Windows prompt or close the game before recording. A failed capture leaves the last successful results intact. Try default recording before opting into extra GPU timing. Keep game protection enabled. |
+| Timeline | Check the 1% low and slow frame count. Select a second on each chart and confirm the nearest readings. A dash is unavailable data. Check optional ping both on and off. |
+| Import | Reopen A and B from My recordings. Reusing the same A file for B should stop with help. A different application or materially different duration should get no winner. |
+| Presets | Save, reopen and preview a preset. Load, undo and restore A. Verify the game's files and registry are unchanged. |
+| Driver inventory | Audio must exclude ASMedia USB. Find AMD High Definition Audio Device, MediaTek Bluetooth Adapter and MT7925 on a machine with those devices. Confirm that virtual adapters return under Show all devices. |
+| Two sources | Check an exact supported board. Decline first, test offline, then retry online. Verify the device name and series on the official site. Try a missing, identical, lower, higher and incomparable proposed version. None should enter the install queue. |
+| Usability | Try English and Arabic at 100%, 125% and 150% scaling. Check the two scrollable panes, startup guide, zoomable pictures, short window and keyboard navigation. |
+
+`tests/Gaming.ps1` and `tests/DeviceSources.ps1` use synthetic fixtures, including the comparison edge cases. `tests/Hosted.ps1` is an additional online integration step restricted to disposable GitHub-hosted Windows runners on the test branch. It attempts a public ASUS lookup, verifies PresentMon, presents software-rendered Direct3D frames, records them and reopens the CSV. This cannot validate a particular PC, game, GPU, UAC policy, real install or anti-cheat behavior. No photos or third-party driver packages are bundled.

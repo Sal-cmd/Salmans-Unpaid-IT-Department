@@ -130,7 +130,7 @@ function Show-DriverTab([string]$Tab) {
         $q=$controls.Search.Text.Trim()
         $rows=@(Get-FocusedDevices $data.Devices $q $panel.Scope $controls.AllItems.IsChecked | Sort-Object Group,Title)
         $empty=Get-DText 'Try All categories and Show all devices, then search again.' 'اختر كل الفئات وعرض كل الأجهزة ثم ابحث مرة ثانية.'
-        $controls.Status.Text=Get-DText 'Look for code 28 under Needs attention to identify missing drivers. Some devices have no version to display.' 'إذا ما ظهر رقم الإصدار، راجع «تحتاج انتباهك». رمز 28 يعني أن التعريف ناقص.'
+        $controls.Status.Text=((Get-DText 'Showing {0} of {1}. Select Show all devices for supporting components.' 'نعرض {0} من {1}. اختر عرض كل الأجهزة لعرض المكوّنات الأخرى.') -f $rows.Count,$data.Devices.Count)
     } elseif ($Tab -eq 'Problems') {
         $rows=$panel.Issues
         $empty=Get-DText 'Windows reported no device problems.' 'ويندوز ما أبلغ عن مشاكل في الأجهزة.'

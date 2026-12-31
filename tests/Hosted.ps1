@@ -24,7 +24,7 @@ $poll=[Windows.Threading.DispatcherTimer]::new()
 $poll.Interval=[timespan]::FromMilliseconds(15)
 $state=@{Frame=0;Done=$false}
 $control=[hashtable]::Synchronized(@{Phase='Get'})
-$req=@{GameId=$PID;Name=(Get-Process -Id $PID).ProcessName;Length=5;Ping=$false;Basic=$true}
+$req=@{GameId=$PID;Name=(Get-Process -Id $PID).ProcessName;Length=30;Ping=$false;Detailed=$false}
 $worker=[Management.Automation.PowerShell]::Create()
 $work={
     param($Root,$Req,$ProgressData)
@@ -57,6 +57,9 @@ try {
     if ($worker.Streams.Error.Count) {throw $worker.Streams.Error[0].Exception}
     if ($rows.Count -ne 1 -or $rows[0].Stats.Count -lt 30) { throw 'No frame data in the WPF test' }
     $r=$rows[0]
+    if ($r.Stats.Seconds -lt 27 -or $r.Stats.Seconds -gt 33 -or $r.Samples.Count -lt 2) {throw 'Incomplete capture or timings'}
+    if ($r.Stats.Process -ne $PID -or $r.Stats.Metric -ne 'FrameTime') {throw 'Incorrect stream'}
+    if (@($r.Samples | Where-Object {$null -ne $_.Web -or $null -ne $_.Local}).Count) {throw 'Unexpected ping readings'}
     'PresentMon verified. Direct3D capture of selected process: {0} frames, {1:N1} seconds, {2} aligned system samples.' -f $r.Stats.Count,$r.Stats.Seconds,$r.Samples.Count
     $reopened=Import-FrameRun $r.Path
     if ($reopened.Stats.Count -ne $r.Stats.Count -or $reopened.Samples.Count -ne $r.Samples.Count) {throw 'Recording did not reopen'}

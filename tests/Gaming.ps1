@@ -32,11 +32,20 @@ try {
     $legacy=@('Application,ProcessID,SwapChainAddress,MsBetweenPresents')+@(1..600 | ForEach-Object {'alpha.exe,7,abc,25.0'})
     [IO.File]::WriteAllLines($file,[string[]]$legacy)
     $r=[Mint12.Frames]::Read($file,7)
+    $copy=Join-Path $root 'copy.csv'
+    [IO.File]::Copy($file,$copy)
+    $srcA=@{Path=$file}; $srcB=@{Path=$copy}
+    Check-Game ((Test-SameRecording $srcA $srcA) -and (Test-SameRecording $srcA $srcB)) 'Reused recording accepted'
+    [IO.File]::WriteAllText($copy,([IO.File]::ReadAllText($copy).Replace('25.0','20.0')))
+    Check-Game (!(Test-SameRecording $srcA $srcB)) 'Different files rejected'
     Check-Game ($r.Average -eq 40 -and $r.Low -eq 40 -and !$r.Spikes) 'Legacy input or threshold'
     foreach ($Language in 'en','ar') {
         $before=Get-MintExample $false; $after=Get-MintExample $true
         Check-Game ($before.Stats.Spikes -gt $after.Stats.Spikes -and $before.Stats.Average -gt $after.Stats.Average -and $before.Stats.Low -lt $after.Stats.Low) 'Demo must explain the FPS tradeoff'
         Check-Game ((Get-DeltaNote $before $after).Contains('B − A')) 'A/B message'
+        $after.Source='File'
+        Check-Game (!(Get-DeltaNote $before $after).Contains('B − A')) 'Mixed sources compared'
+        $after.Source='Demo'
         $after.Stats.App='Another.exe'
         Check-Game (!(Get-DeltaNote $before $after).Contains('B − A')) 'Mixed games compared'
         $after.Stats.App=$before.Stats.App

@@ -23,6 +23,15 @@ function Import-FrameRun([string]$File) {
     }
     [pscustomobject]@{Stats=$stats; Samples=$samples; Path=$source.FullName; Source='File'}
 }
+function Test-SameRecording($A,$B) {
+    if (!$A.Path -or !$B.Path) { return $false }
+    if ($A.Path -eq $B.Path) {return $true}
+    try {
+        $left=[IO.FileInfo]::new($A.Path);$right=[IO.FileInfo]::new($B.Path)
+        if (!$left.Exists -or !$right.Exists -or $left.Length -gt 64MB -or $left.Length -ne $right.Length -or (Test-SkipItem $left) -or (Test-SkipItem $right)) {return $false}
+        return ((Get-FileHash -Algorithm SHA256 -LiteralPath $A.Path).Hash -eq (Get-FileHash -Algorithm SHA256 -LiteralPath $B.Path).Hash)
+    } catch {return $false}
+}
 function Get-MintExample([bool]$Second) {
     $stats=[Mint12.Frames]::Demo($Second)
     $samples=@(foreach ($i in 0..59) {
@@ -33,10 +42,13 @@ function Get-MintExample([bool]$Second) {
 }
 function Get-DeltaNote($A,$B) {
     if (!$B) {return (Get-Text 'A is ready. Change one setting in the game. Repeat the same route for B.' 'خلصنا أ. غيّر إعداد واحد باللعبة وكرّر نفس المسار في ب.')}
-    if (($A.Source -eq 'Demo') -ne ($B.Source -eq 'Demo') -or $A.Stats.App -ne $B.Stats.App -or $A.Stats.Metric -ne $B.Stats.Metric) {
+    if ($A.Source -ne $B.Source -or $A.Stats.App -ne $B.Stats.App -or $A.Stats.Metric -ne $B.Stats.Metric) {
         return (Get-Text 'Different games or metrics. Record the same game and use the same capture format.' 'الألعاب أو القياسات مختلفة. كرّر نفس اللعبة ونفس طريقة التسجيل.')
     }
-    if ($A.Stats.Seconds -lt 10 -or [math]::Abs($A.Stats.Seconds-$B.Stats.Seconds) -gt [math]::Max(2.0,$A.Stats.Seconds*0.08) -or ($A.Setup.Screen -and $B.Setup.Screen -and $A.Setup.Screen -ne $B.Setup.Screen)) {
+    if ($A.Source -eq 'Capture' -and ($A.Stats.Seconds -lt $A.Setup.Length*0.85 -or $B.Stats.Seconds -lt $B.Setup.Length*0.85 -or $A.Setup.Detailed -ne $B.Setup.Detailed)) {
+        return (Get-Text 'Repeat both full runs with the same recording mode.' 'كرّر التجربتين كاملتين بنفس طريقة التسجيل.')
+    }
+    if ($A.Stats.Seconds -lt 10 -or $B.Stats.Seconds -lt 10 -or [math]::Abs($A.Stats.Seconds-$B.Stats.Seconds) -gt [math]::Max(2.0,$A.Stats.Seconds*0.08) -or ($A.Setup.Screen -and $B.Setup.Screen -and $A.Setup.Screen -ne $B.Setup.Screen)) {
         return (Get-Text 'Repeat with the same monitor and duration, at least 10 seconds per run.' 'كرّر التجربة على نفس الشاشة ولنفس المدة، عشر ثواني على الأقل لكل مرة.')
     }
     $gain=$B.Stats.Low-$A.Stats.Low
@@ -112,7 +124,7 @@ function Read-GamePlans {
         try {
             $item=[IO.File]::ReadAllText($f.FullName) | ConvertFrom-Json
             $p=$item.Setup
-            if ($item.Schema -eq 1 -and $p.Game -is [string] -and $p.Game.Length -gt 0 -and $p.Game.Length -le 100 -and [int]$p.Target -ge 1 -and [int]$p.Target -le 1000 -and $p.Cap -ge 0 -and $p.Cap -le 1000 -and [int]$p.Goal -in 0,1 -and $p.Note -is [string] -and $p.Note.Length -le 120) { $item }
+            if ($item.Schema -eq 1 -and $p.Game -is [string] -and $p.Game.Length -gt 0 -and $p.Game.Length -le 100 -and [int]$p.Target -ge 1 -and [int]$p.Target -le 1000 -and $p.Cap -ge 0 -and $p.Cap -le 1000 -and [int]$p.Goal -in 0,1 -and $p.Note -is [string] -and $p.Note.Length -le 120 -and $p.Screen -is [string] -and $p.Screen.Length -le 160 -and [int]$p.Length -in 30,60,120) { $item }
         } catch {}
     }
 }

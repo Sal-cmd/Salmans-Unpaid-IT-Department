@@ -4,7 +4,7 @@
 
 [العربية](README.ar.md) · [Step-by-step guide](docs/Salmans-IT-Guide-Mint-v1.2.html) · [Testing](#testing) · [License](LICENSE)
 
-One menu for 17 common gaming PC tasks on Windows 11. The app opens in English. Select **العربية** at the top for Arabic. You can switch back with **English**.
+One menu for 18 common gaming PC tasks on Windows 11. The app opens in English. Select **العربية** at the top for Arabic. You can switch back with **English**.
 
 **v1.2.0-beta.1 · Gaming & Drivers Edition · Test build**
 
@@ -30,6 +30,14 @@ Select a picture to enlarge it. The Windows and app illustrations use sample dat
 | :--: | :--: |
 | [![Preview report, check the text, then copy or save it. Paste into your chat and choose the recipient yourself.](docs/walkthrough/08-Share.png)](docs/walkthrough/08-Share.png) | [![After a check select Invoice, pick a star and click I owe you a coffee. Save invoice writes a PNG into a folder you choose.](docs/walkthrough/09-Invoice.png)](docs/walkthrough/09-Invoice.png) |
 
+| Try Game test | Record A and B | Read the results |
+| :--: | :--: | :--: |
+| [![Choose Game test, Open game test and Try example. Open the game and press Refresh for a real run.](docs/walkthrough/10-Game-Test.png)](docs/walkthrough/10-Game-Test.png) | [![Select the display and target FPS. Record A, change one setting in your game and record B on the same route.](docs/walkthrough/11-Record.png)](docs/walkthrough/11-Record.png) | [![Click a bar to see that second. Compare the slowest frames, then save a preset for your game.](docs/walkthrough/12-Compare.png)](docs/walkthrough/12-Compare.png) |
+
+| Check your drivers | Compare another version |
+| :--: | :--: |
+| [![Choose Driver manager and Scan drivers. Filter My devices by category. Open Manufacturer to check a second source.](docs/walkthrough/13-Drivers.png)](docs/walkthrough/13-Drivers.png) | [![Use View details in Norton. Choose the same device, enter the version offered and click Compare. This example uses sample numbers.](docs/walkthrough/14-Manufacturer.png)](docs/walkthrough/14-Manufacturer.png) |
+
 ## First run
 
 **Preview download** — Use the ZIP above while v1.2 is in testing. The GitHub branch ZIP may have a different filename and an extra outer folder. Open the folder containing `START-HERE.cmd`.
@@ -44,6 +52,31 @@ Open **[Salmans-IT-Guide-Mint-v1.2.html](docs/Salmans-IT-Guide-Mint-v1.2.html)**
 
 > This preview still needs hands-on testing on a Windows 11 PC. Keep an independent copy of important files. Check every backup before formatting a drive.
 
+## Your first game test
+
+**[Open the five-picture guide](docs/First-Test.html)** from the extracted ZIP, or click **Pictures** in Game test. On GitHub, use the pictures above.
+
+1. **Game test → Open game test → Try example.** Look for **EXAMPLE ONLY**. Click a red bar. Both graphs use sample numbers. Nothing is downloaded.
+2. Start a game. Get past the menus and warm it up. Press **Alt + Tab**, click **Refresh** and select the game window. If you only see the launcher, go back into the game and refresh again.
+3. Select the monitor you play on. Enter your target FPS and the frame limit from the game. Type **0** for an unknown limit. Leave the test at **60 sec**. Write a short note such as *Shadows High*. Router and internet ping is optional. Leave **Extra GPU timing** off for your first test. A Windows sound signals the end unless you untick it.
+4. Click **Record A**. Read the prompt. The first real recording downloads [PresentMon 2.6.1 x64](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1) and checks its SHA-256 before launch. Windows may ask to run PresentMon as administrator. Decline unexpected requests. Switch to the game within **10 seconds**, play a repeatable route for the full minute and return here.
+5. Lower just **Shadows** by one step inside the game. Change the note and click **Record B**. Repeat the same route. A higher **1% low** with fewer slow frames is promising. Repeat to check. If the change does not help, put Shadows back in the game.
+6. Click **Save preset** for the setup you want. **Restore A fields**, **Load preset** and **Undo load** fill the test form. You control the settings inside the game. **Start over** clears the comparison on screen and keeps your recordings.
+
+**No frames?** Choose the actual game, leave **Extra GPU timing** off, and stay in the game throughout. Keep game protection on. You can use **Import CSV A** and **Import CSV B** offline with two different local PresentMon files. If the game blocks capture, stop there.
+
+**Reading the chart** — Each bar shows the slowest frame in one second. Red marks frame times above 25 ms. The count includes every frame over that threshold, so a low FPS cap can also produce red bars. Average FPS uses the total time of valid intervals. The 1% low equals 1000 divided by the mean duration in milliseconds of the slowest 1% of frames, rounded up to a whole frame count. Mint uses the busiest process and swap chain in the chosen recording. Results describe application frame timing and can differ from displayed FPS or a game overlay. Match the route, display, duration, graphics mode and capture method.
+
+**What stays here** — The app keeps frame data and available readings in `%LOCALAPPDATA%\SalmanIT\Runs`, local notes in `Profiles` and the verified recording helper in `Tools` under the same SalmanIT folder. **My recordings** opens Runs. A CSV contains process names and timing data. Screens and audio are never recorded. CPU and disk activity cover the whole PC. GPU 3D engine use and dedicated memory are for the selected process when available. Readings are sampled roughly once a second and may be missing. Optional ping checks your gateway and Cloudflare (1.1.1.1). A nearby spike is a clue. Only the game can show its own server latency.
+
+## Norton shows drivers but Windows says zero
+
+**My devices** shows installed hardware. **Updates** lists Windows Update offers. **Needs attention** shows device errors. Choose **Audio**, **Bluetooth**, **Wi-Fi** or **Ethernet** to shorten the list. **Show all devices** brings back virtual and supporting components.
+
+- Open **Manufacturer**. Review the exact model. **Check ASUS** is available for ROG STRIX X870-A GAMING WIFI, X870-F GAMING WIFI and G614JV. After confirmation, Mint requests the public product page. It sends no hardware IDs or serial number. Only selected device families are matched. For another model or an unavailable listing, check your manufacturer's support site.
+- In Norton, open **View details** for one device. Use the **proposed driver version**. In Mint, pick the same device, type it in **Offered version**, then click **Compare**. If the proposed number is missing, leave it alone. Different numbering schemes, including some MediaTek packages, may be impossible to compare. A higher version number alone cannot confirm compatibility.
+- **AMD High Definition Audio Device** handles display audio. A Realtek audio package belongs to a different device. **MediaTek Bluetooth Adapter** and **MediaTek Wi-Fi 7 MT7925** have separate drivers. Compare each separately, even if the installed numbers look identical. Neither a manual comparison nor a manufacturer lookup queues an installation.
+
 ## Your free invoice
 
 1. Try **My PC specs → Show my specs**, then select **Invoice · 0 QAR** at the top. Before the first task you can open a sample.
@@ -52,7 +85,7 @@ Open **[Salmans-IT-Guide-Mint-v1.2.html](docs/Salmans-IT-Guide-Mint-v1.2.html)**
 
 Each tool appears once per ticket. A tool name records a visit, not proof of a repair or an installation. Ratings and coffee are local jokes. No money, messages or reviews leave the app. The ticket disappears when you close the app unless you save its picture.
 
-## Five new tools and startup help
+## More tools and startup help
 
 Open **Health & support** in the side menu. Pick a tool and press the mint button. Choosing a tool alone makes no changes.
 
@@ -66,6 +99,7 @@ Open **Health & support** in the side menu. Pick a tool and press the mint butto
 ### Optional commands
 
 No typing is required. If you already use Terminal, open it in the extracted folder and run `.\START-HERE.cmd check`. For Arabic use `.\START-HERE.cmd ar` or add `ar` after the task, as in `.\START-HERE.cmd ping ar`. Some system and installer messages follow the Windows language.
+| Game test | `.\START-HERE.cmd gaming` | Compare frame times and system readings, then save your settings as notes. |
 
 ### Requirements and trust
 
@@ -152,7 +186,7 @@ From a reviewed local checkout on Windows, run the following in Windows PowerShe
 powershell.exe -NoProfile -STA -File .\tests\Smoke.ps1
 ```
 
-The suite tests driver selection, missing devices, backup failures, interrupted downloads and mixed installation results with simulated data. It parses the PowerShell scripts, loads both desktop layouts, checks task names, cancellation and ping calculations, then uses disposable files to exercise scanning, backup, changed sources, Unicode paths and overwrite prevention. It avoids live installations, repairs, network probes and disk cleanup. The **Windows offline checks** workflow in GitHub Actions runs this suite, including checks for dashboard states, snapshot comparison, report privacy, star ratings, receipt PNG export and the ping graph using sample data. The optional `node tests/Guide.cjs` test simulates the guide controls without opening a browser.
+The suite tests driver selection, missing devices, backup failures, interrupted downloads and mixed installation results with simulated data. It parses the PowerShell scripts, loads both desktop layouts, checks task names, cancellation and ping calculations, then uses disposable files to exercise scanning, backup, changed sources, Unicode paths and overwrite prevention. It avoids live installations, repairs, network probes and disk cleanup. On release/v1.2, an additional Windows job exercises the verified PresentMon binary and a Direct3D window, and attempts a public ASUS product page lookup. The **Windows tests** workflow in GitHub Actions runs this suite, including checks for dashboard states, snapshot comparison, report privacy, star ratings, receipt PNG export and the ping graph using sample data. The optional `node tests/Guide.cjs` test simulates the guide controls without opening a browser.
 
 See [the release checklist](docs/TESTING.md) before publishing a stable build.
 

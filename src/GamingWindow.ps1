@@ -36,7 +36,8 @@ $v.Step2.Text=Get-Text '2   Play the same route' '٢   العب نفس المس�
 $v.GoalLabel.Text=Get-Text 'Your goal and test time' 'هدفك ومدة الاختبار'
 $v.NoteLabel.Text=Get-Text 'Optional note, e.g. Shadows high' 'ملاحظة اختيارية مثل الظلال عالية'
 $v.NetLabel.Text=Get-Text 'Also ping router and Cloudflare (1.1.1.1)' 'افحص بنق الراوتر وكلاودفلير بعد (1.1.1.1)'
-$v.BasicLabel.Text=Get-Text 'No frames? Try basic recording without GPU timing' 'ما ظهرت إطارات؟ جرّب التسجيل بدون توقيت الكرت'
+$v.DetailedLabel.Text=Get-Text 'Extra GPU timing (optional)' 'توقيت الكرت الإضافي (اختياري)'
+$v.ChimeLabel.Text=Get-Text 'Play a sound when recording ends' 'نبّهني بصوت عند انتهاء التسجيل'
 $v.CaptureHint.Text=Get-Text 'After approval, switch to your game within 10 seconds. Play until the timer ends. Come back with Alt + Tab.' 'بعد الموافقة ارجع للعبة خلال عشر ثواني. العب لين يخلص الوقت ثم ارجع بمفاتيح Alt + Tab.'
 $v.Folder.Content=Get-Text 'My recordings' 'تسجيلاتي'
 $v.Reset.Content=Get-Text 'Start over' 'من جديد'
@@ -102,7 +103,7 @@ function Get-Screens {
 function Get-Selections {
     $i=$v.GameList.SelectedIndex
     $title=if ($i -gt 0) {$g.Games[$i-1].ProcessName} elseif ($g.Current) {$g.Current} else {''}
-    [pscustomobject]@{Game=$title;Target=[int]$v.Target.Text;Cap=[int]$v.Cap.Text;Screen=$v.Screen.Text;Goal=$v.Goal.SelectedIndex;Note=$v.Note.Text.Trim();Length=$secondsList[$v.Duration.SelectedIndex]}
+    [pscustomobject]@{Game=$title;Target=[int]$v.Target.Text;Cap=[int]$v.Cap.Text;Screen=[string]$v.Screen.SelectedItem;Detailed=[bool]$v.Detailed.IsChecked;Goal=$v.Goal.SelectedIndex;Note=$v.Note.Text.Trim();Length=$secondsList[$v.Duration.SelectedIndex]}
 }
 function Test-Choices {
     return ($v.Target.Text -match '^[0-9]{1,4}$' -and [int]$v.Target.Text -ge 1 -and [int]$v.Target.Text -le 1000 -and $v.Cap.Text -match '^[0-9]{1,4}$' -and [int]$v.Cap.Text -le 1000)
@@ -126,6 +127,7 @@ function Show-History {
 function Set-PlanFields($Setup) {
     $v.Target.Text=[string]$Setup.Target; $v.Cap.Text=[string]$Setup.Cap; $v.Goal.SelectedIndex=[int]$Setup.Goal
     $v.Note.Text=[string]$Setup.Note
+    $v.Detailed.IsChecked=($Setup.Detailed -eq $true)
     if ($v.Screen.Items.Contains($Setup.Screen)) { $v.Screen.SelectedItem=$Setup.Screen }
     if ($secondsList -contains [int]$Setup.Length) { $v.Duration.SelectedIndex=[array]::IndexOf($secondsList,[int]$Setup.Length) }
     $v.GameList.SelectedIndex=0
@@ -190,6 +192,8 @@ function Paint-Game {
     $v.Undo.IsEnabled=[bool]$g.Undo
     $v.ApplyA.IsEnabled=($null -ne $g.A -and !$g.Demo)
     $v.Reset.IsEnabled=[bool]$g.A
+    $v.Detailed.IsEnabled=(!$g.A -or [bool]$g.B)
+    $v.Duration.IsEnabled=$v.Detailed.IsEnabled
     $v.Badge.Text=if ($g.Demo) { Get-Text 'EXAMPLE ONLY' 'مثال فقط' } elseif (!$g.A) {''} elseif ($g[$g.Series].Source -eq 'File') {'CSV'} else {'PresentMon'}
     foreach ($side in 'A','B') {
         $run=$g[$side]
@@ -234,7 +238,7 @@ function Show-CaptureError([string]$Message) {
     $v.Status.Text=switch -Regex ($Message) {
         'WrongHash' {Get-Text 'PresentMon verification failed. Nothing was launched. Use Import CSV or check the official release.' 'فشل التحقق من الأداة وما اشتغلت. استورد CSV أو راجع الإصدار الرسمي.';break}
         'BadTarget' {Get-Text 'That game closed. Start the game, press Refresh and select it again.' 'اللعبة تسكّرت. افتحها واضغط تحديث واخترها مرة ثانية.';break}
-        'NoFrames' {Get-Text 'No frames. Choose the game itself, tick basic recording and play during the test. Or import a CSV. Leave game protection on.' 'جرّب التسجيل بدون توقيت الكرت. اختر نافذة اللعبة نفسها والعب أثناء التسجيل أو استورد CSV. لا تعطّل حماية اللعبة.';break}
+        'NoFrames' {Get-Text 'No frames. Choose the game itself, turn off extra GPU timing and play during the test. Or import a CSV. Leave game protection on.' 'جرّب التسجيل بدون توقيت الكرت. اختر نافذة اللعبة نفسها والعب أثناء التسجيل أو استورد CSV. لا تعطّل حماية اللعبة.';break}
         'NoHelper|Download|Need64' {Get-Text 'Could not get PresentMon for Windows x64. Check your connection or import a local PresentMon CSV.' 'ما قدرنا نحمل أداة ويندوز x64. تأكد من الاتصال أو استورد ملف CSV محلي.';break}
         'Launch' {Get-Text 'Recording did not start. Windows approval may have been cancelled. You can use Import CSV.' 'ما بدأ التسجيل. يمكن ألغيت موافقة ويندوز. تقدر تستورد CSV.';break}
         'LargeCSV' {Get-Text 'Choose a shorter run. Limit 10 minutes, 64 MiB and 250,000 rows.' 'اختر ملف أقصر. الحد عشر دقايق و64 ميجابايت و250 ألف سطر.';break}
@@ -260,6 +264,10 @@ function Start-Recording {
     if (!(Test-Choices)) { $v.Status.Text=$v.DisplayHint.Text;return }
     $targetGame=$g.Games[$v.GameList.SelectedIndex-1]
     $plan=Get-Selections
+    if ($g.A -and !$g.B -and $g.A.Source -eq 'File') {
+        $v.Status.Text=Get-Text 'Use Import CSV B for this pair, or press Start over for live recording.' 'استورد ملف B للمقارنة أو اضغط من جديد للتسجيل الفعلي.'
+        return
+    }
     if ($g.A -and !$g.B -and $g.A.Setup.Game -ne $plan.Game) {
         $v.Status.Text=Get-Text 'Select the same game for B or click Start over to switch games.' 'اختر نفس اللعبة في B أو اضغط من جديد عشان تغيّر اللعبة.';return
     }
@@ -268,7 +276,7 @@ function Start-Recording {
     if ($g.B -and !$g.Demo) { $msg+=[Environment]::NewLine+(Get-Text 'A new pair will replace this comparison on screen. Saved files stay on your PC.' 'التجربة الجديدة بتستبدل المقارنة على الشاشة. الملفات المحفوظة تبقى بجهازك.') }
     if ([Windows.MessageBox]::Show($win,$msg,$win.Title,'YesNo','Question','No') -ne 'Yes') {return}
     $g.Plan=$plan
-    $req=@{GameId=$targetGame.Id;Name=$targetGame.ProcessName;Length=$plan.Length;Ping=[bool]$v.Network.IsChecked;Basic=[bool]$v.Basic.IsChecked}
+    $req=@{GameId=$targetGame.Id;Name=$targetGame.ProcessName;Length=$plan.Length;Ping=[bool]$v.Network.IsChecked;Detailed=[bool]$v.Detailed.IsChecked}
     $g.Tracker=[hashtable]::Synchronized(@{Phase='Get';Start=$null})
     try {
         Set-Recording $true
@@ -316,7 +324,10 @@ $timer.Add_Tick({
         if ($outcome.Count -ne 1 -or !$outcome[0].Stats) {throw 'NoFrames'}
         Use-Run $outcome[0] $g.Plan
     } catch { Show-CaptureError $_.Exception.GetBaseException().Message }
-    finally { Dispose-Recording }
+    finally {
+        Dispose-Recording
+        if ($v.Chime.IsChecked) {try {[System.Media.SystemSounds]::Asterisk.Play()} catch {}}
+    }
 })
 $v.Practice.Add_Click({
     if ($g.A -and !$g.Demo -and [Windows.MessageBox]::Show($win,(Get-Text 'Replace the displayed results with an example? Files stay on this PC.' 'نعرض المثال بدل النتايج الحالية؟ الملفات تبقى بجهازك.'),$win.Title,'YesNo','Question','No') -ne 'Yes') {return}
@@ -330,6 +341,10 @@ $v.Capture.Add_Click({Start-Recording})
 $v.Import.Add_Click({
     if ($TestUI) {return}
     if (!(Test-Choices)) {$v.Status.Text=$v.DisplayHint.Text;return}
+    if ($g.A -and !$g.B -and $g.A.Source -eq 'Capture') {
+        $v.Status.Text=Get-Text 'Record B for this pair, or press Start over to compare two files.' 'سجّل B لهالمقارنة أو اضغط من جديد عشان تقارن ملفين.'
+        return
+    }
     $picker=[Microsoft.Win32.OpenFileDialog]::new()
     $picker.Filter='PresentMon CSV (*.csv)|*.csv'
     $picker.Multiselect=$false
@@ -337,7 +352,7 @@ $v.Import.Add_Click({
         try {
             $fileRun=Import-FrameRun $picker.FileName
             $newPlan=Get-Selections
-            if ($g.A -and !$g.B -and $g.A.Path -eq $fileRun.Path) {
+            if ($g.A -and !$g.B -and (Test-SameRecording $g.A $fileRun)) {
                 $v.Status.Text=Get-Text 'Choose a different CSV for B. You already used this file for A.' 'اختر ملف ثاني للتجربة B. هذا نفس ملف A.'
                 return
             }
@@ -346,7 +361,7 @@ $v.Import.Add_Click({
     }
 })
 $v.Reset.Add_Click({
-    $g.A=$null;$g.B=$null;$g.Demo=$false;$g.Series='A';$g.Second=0
+    $g.A=$null;$g.B=$null;$g.Current='';$g.Undo=$null;$g.Demo=$false;$g.Series='A';$g.Second=0
     Paint-Game
     $v.Status.Text=Get-Text 'Ready for A. Recordings and saved presets are unchanged.' 'جاهز للتجربة A. التسجيلات والإعدادات المحفوظة ما تغيّرت.'
 })
@@ -357,7 +372,7 @@ $v.Save.Add_Click({
     if (!$snapshot.Game) { $v.Status.Text=Get-Text 'Choose a game or import a game CSV first.' 'اختر لعبة أو استورد ملف اللعبة أول.'; return }
     try {
         $matched=$g[$g.Series]
-        if ($matched -and ((Get-PlanText $matched.Setup) -ne (Get-PlanText $snapshot) -or $matched.Setup.Goal -ne $snapshot.Goal)) { $matched=$null }
+        if ($matched -and ((Get-PlanText $matched.Setup) -ne (Get-PlanText $snapshot) -or $matched.Setup.Goal -ne $snapshot.Goal -or $matched.Setup.Detailed -ne $snapshot.Detailed -or $matched.Setup.Length -ne $snapshot.Length)) { $matched=$null }
         $saved=Save-GamePlan $snapshot $matched
         Show-History
         $v.Plans.SelectedIndex=1
@@ -425,6 +440,13 @@ if ($TestUI) {
     $win.ShowInTaskbar=$false; $win.ShowActivated=$false; $win.WindowStartupLocation='Manual'; $win.Left=-10000; $win.Top=-10000
     $win.Show(); $win.UpdateLayout()
     $click=[Windows.Controls.Button]::ClickEvent
+    if ($v.Detailed.IsChecked -or !$v.Chime.IsChecked) {throw 'Unexpected recording defaults'}
+    $v.Target.Text='0'
+    if (Test-Choices) {throw 'Zero FPS target accepted'}
+    $v.Target.Text='120'
+    $v.Cap.Text='bad'
+    if (Test-Choices) {throw 'Non-numeric cap accepted'}
+    $v.Cap.Text='0'
     $v.Practice.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     $win.UpdateLayout(); Draw-Charts
     if (!$g.Demo -or $v.GraphA.Children.Count -lt 60 -or !$v.SummaryB.Text.Contains('FPS')) { throw 'Game example drawing failed' }
@@ -436,8 +458,10 @@ if ($TestUI) {
     $v.Target.Text='180';$v.Cap.Text='60'
     $base=Get-Selections
     Use-Run (Get-MintExample $false) $base
+    if ($v.Detailed.IsEnabled -or $v.Duration.IsEnabled) {throw 'Recording controls should be locked between runs'}
     $v.Cap.Text='90'
     Use-Run (Get-MintExample $true) (Get-Selections)
+    if (!$v.Detailed.IsEnabled -or !$v.Duration.IsEnabled) {throw 'Recording controls should unlock after B'}
     $v.ApplyA.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     if ($v.Cap.Text -ne '60') {throw 'Restoring A failed'}
     $v.Undo.RaiseEvent([Windows.RoutedEventArgs]::new($click))

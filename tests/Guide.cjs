@@ -1,14 +1,17 @@
 const vm = require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('docs/Salmans-IT-Guide-Mint-v1.2.html','utf8');
-// Visitors should see all ten pictures without expanding a section.
+// Visitors should see all fifteen pictures without expanding a section.
 for(const id of ['walkthrough','introWalkthrough']) assert(html.includes(`<details id="${id}" open>`),id);
 for(const name of ['README.md','README.ar.md']){
  const readme=fs.readFileSync(name,'utf8');
  const gallery=readme.split('\n## ')[1];
  assert(!gallery.includes('<details'),name);
  const pictures=Array.from(gallery.matchAll(/!\[[^\]]+\]\(docs\/walkthrough\/([^)]+)\)/g),m=>m[1]);
- assert.deepEqual(pictures,["01-GitHub.png","Windows-ZIP-Help.png","02-Windows.png","03-First-Check.png","04-Tools.png","05-Readiness.png","06-Live-Ping.png","07-Changes.png","08-Share.png","09-Invoice.png"],name);
+ assert.deepEqual(pictures,["01-GitHub.png","Windows-ZIP-Help.png","02-Windows.png","03-First-Check.png","04-Tools.png","05-Readiness.png","06-Live-Ping.png","07-Changes.png","08-Share.png","09-Invoice.png","10-Game-Test.png","11-Record.png","12-Compare.png","13-Drivers.png","14-Manufacturer.png"],name);
 }
+const quick=fs.readFileSync('docs/First-Test.html','utf8');
+for (const pic of ["10-Game-Test.png","11-Record.png","12-Compare.png","13-Drivers.png","14-Manufacturer.png"]) assert(quick.includes('src="walkthrough/'+pic+'"'),pic);
+assert(html.includes('href="First-Test.html"'));
 const catalog=JSON.parse(fs.readFileSync('src/catalog.json','utf8'));
 class El{
  constructor(tag){this.tag=tag;this.content='';this.children=[];this.attr={}}
@@ -85,7 +88,7 @@ new vm.Script(script).runInNewContext(vm.createContext(sandbox),{timeout:1000});
   assert(els.steps.children[1].innerHTML.includes(lang==='en'?'new folder':'مجلد جديد'));
   assert.equal(els.setupPictures.innerHTML,els.pictureList.innerHTML);
   const sources=Array.from(els.pictureList.innerHTML.matchAll(/src="(walkthrough\/[^"]+\.png)"/g),m=>m[1]);
-  assert.equal(sources.length,10);
+  assert.equal(sources.length,15);
   assert(els.pictureList.innerHTML.includes('release/v1.2') && els.pictureList.innerHTML.includes('Download ZIP'));
   assert(els.invoiceTip.textContent.includes(lang==='en'?'coffee':'قهوتك'));
   assert.equal(sources[1],'walkthrough/Windows-ZIP-Help.png');

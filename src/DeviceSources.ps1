@@ -81,7 +81,7 @@ function Format-VersionState($State,[bool]$Manual=$false) {
     }
     switch ($State) {
         Equal { Get-DText 'Up to date with this listing' 'محدّث حسب هالقائمة' }
-        Higher { Get-DText 'Update available on ASUS · review compatibility first' 'فيه تحديث عند أسوس · تأكّد من التوافق أول' }
+        Higher { Get-DText 'Higher ASUS version · check device compatibility' 'رقم أعلى عند أسوس · تأكّد من التوافق أول' }
         Older { Get-DText 'Older listing · keep installed' 'المعروض أقدم · خلّ تعريفك الحالي' }
         default { Get-DText 'Unable to verify · check the model and version series' 'تعذّر التحقق · راجع الموديل وتسلسل الإصدارات' }
     }
@@ -159,7 +159,8 @@ function Get-SourceRows($Devices,$Machine,$Listing,[bool]$Live) {
             if ($state -eq 'Higher' -and $row.Date -and ([datetime]$row.Date).ToString('yyyy-MM-dd') -gt $candidate.Date) { $state='Unknown' }
         }
         $mine=if ($row.Date) {$ver+'   ('+([datetime]$row.Date).ToString('yyyy-MM-dd')+')'} else {$ver}
-        $detail=(Get-DText 'Installed   {0}      /      ASUS   {1}' 'المثبّت   {0}      /      أسوس   {1}') -f $mine,$theirs
+        $detail=(Get-DText 'Installed   {0}' 'المثبّت   {0}') -f $mine
+        if ($Machine.Code) { $detail+=(Get-DText '      /      ASUS   {0}' '      /      أسوس   {0}') -f $theirs }
         $note=Format-VersionState $state
         if ($row.Title -match 'AMD High Definition Audio') {
             $note=Get-DText 'AMD display audio · check AMD graphics support separately. Realtek is a different device.' 'صوت الشاشة من AMD · راجع تعريفات الرسوميات من AMD. ريلتك قطعة ثانية.'

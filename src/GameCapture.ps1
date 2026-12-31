@@ -82,17 +82,17 @@ function Invoke-MintCapture($Request,$ProgressData) {
     catch { if ($_.Exception.Message -match 'WrongHash') { throw 'WrongHash' }; throw 'Download' }
     $idNumber=[int]$Request.GameId
     $seconds=[int]$Request.Length
-    if ($idNumber -le 0 -or $seconds -notin 5,30,60,120) {throw 'BadTarget'}
+    if ($idNumber -le 0 -or $seconds -notin 30,60,120) {throw 'BadTarget'}
     $router=''
     if ($Request.Ping) { $router=Get-LocalGateway }
     $ProgressData.Phase='Launch'
     $proc=Get-Process -Id $idNumber -ErrorAction SilentlyContinue
     if (!$proc -or $proc.ProcessName -ne $Request.Name -or $proc.SessionId -ne [Diagnostics.Process]::GetCurrentProcess().SessionId) {throw 'BadTarget'}
     $session='Mint-'+[guid]::NewGuid().ToString('N')
-    $delay=if ($seconds -eq 5) {0} else {10}
+    $delay=10
     $arguments='--process_id '+$idNumber+' --v2_metrics --qpc_time --no_track_input --no_console_stats --terminate_after_timed --terminate_on_proc_exit --timed '+$seconds+' --session_name '+$session+' --output_file "'+$path+'"'
-    if ($Request.Basic) { $arguments+=' --no_track_display --no_track_gpu' }
-    if ($delay) { $arguments+=' --delay 10' }
+    if (!$Request.Detailed) { $arguments+=' --no_track_display --no_track_gpu' }
+    $arguments+=' --delay '+$delay
     $guard=[IO.File]::Open($tool,'Open','Read','Read')
     try {
         $null=Get-PresentMonBinary
