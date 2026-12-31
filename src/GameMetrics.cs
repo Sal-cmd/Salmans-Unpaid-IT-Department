@@ -11,6 +11,19 @@ namespace Mint12 {
         public string App, Metric;
         public int Count, Spikes, Skipped, Streams, PeakSecond, Process;
         public double Average, Low, Worst, Seconds, FirstQpc;
+        // Nearest-rank 99th percentile. Preserve sorted intervals for arbitrary FPS targets.
+        public double P99Ms;
+        internal double[] Sorted;
+        public int OverTwice(int target) {
+            if (target < 1 || target > 1000) throw new ArgumentOutOfRangeException("target");
+            int lo=0, hi=Sorted.Length;
+            double threshold=2000.0 / target;
+            while (lo < hi) {
+                int mid=lo+(hi-lo)/2;
+                if (Sorted[mid] <= threshold) lo=mid+1; else hi=mid;
+            }
+            return Sorted.Length-lo;
+        }
         public double[] Peaks;
         public double[] Busy;
     }
@@ -115,13 +128,15 @@ namespace Mint12 {
             r.Average=1000.0*r.Count/total;
             double[] sorted=t.Ms.ToArray();
             Array.Sort(sorted);
+            r.Sorted=sorted;
+            r.P99Ms=sorted[(r.Count*99+99)/100-1];
             int tail=(int)Math.Ceiling(r.Count*0.01);
             double slow=0;
             for(int i=1;i<=tail;i++) slow+=sorted[r.Count-i];
             r.Low=1000.0*tail/slow;
             r.FirstQpc=t.Times[0]>0?t.Times[0]:0;
             double elapsed=0;
-            int bins=(int)Math.Ceiling(r.Seconds);
+            int bins=Math.Max(1,(int)Math.Floor((total-t.Ms[r.Count-1])/1000.0)+1);
             r.Peaks=new double[bins];r.Busy=new double[bins];
             for(int i=0;i<bins;i++) r.Busy[i]=-1;
             for(int i=0;i<r.Count;i++) {

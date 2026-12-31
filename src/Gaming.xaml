@@ -1,5 +1,5 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Width="1130" Height="805" MinWidth="755" MinHeight="485" Background="#0B1521" Foreground="#F3F8FC" FontFamily="Segoe UI" FontSize="14"
+ Width="1220" Height="864" MinWidth="755" MinHeight="485" Background="#0B1521" Foreground="#F3F8FC" FontFamily="Segoe UI" FontSize="14"
  WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Window.Resources>
   <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
@@ -8,9 +8,48 @@
     <Setter Property="Foreground" Value="#F3F8FC"/><Setter Property="CaretBrush" Value="White"/>
     <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="9,6"/>
   </Style>
+  <Style TargetType="ComboBoxItem">
+    <Setter Property="Padding" Value="10,8"/><Setter Property="Foreground" Value="#ECF4FC"/>
+    <Setter Property="Template">
+      <Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+        <Border x:Name="Entry" Padding="{TemplateBinding Padding}" Background="#162535" CornerRadius="5">
+          <ContentPresenter VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="Entry" Property="Background" Value="#164942"/><Setter Property="Foreground" Value="#95F5D4"/></Trigger>
+          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Entry" Property="Background" Value="#2A4357"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value>
+    </Setter>
+  </Style>
   <Style TargetType="ComboBox">
-    <Setter Property="Foreground" Value="#0C1724"/><Setter Property="Padding" Value="7,5"/>
-    <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="MinHeight" Value="32"/>
+    <Setter Property="Background" Value="#0B1621"/><Setter Property="Foreground" Value="#E5EFF9"/>
+    <Setter Property="BorderBrush" Value="#3B5061"/><Setter Property="Padding" Value="10,6"/><Setter Property="MinHeight" Value="34"/>
+    <Setter Property="MaxDropDownHeight" Value="300"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    <Setter Property="Template"><Setter.Value>
+      <ControlTemplate TargetType="ComboBox"><Grid>
+        <Border x:Name="PickerShell" Background="{TemplateBinding Background}" CornerRadius="6" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
+          <DockPanel Margin="10,4,10,4">
+            <Path DockPanel.Dock="Right" Stroke="#8CB4C4" StrokeThickness="1.6" Data="M0 0 L5 5 L10 0" VerticalAlignment="Center" Margin="7,0,0,0" />
+            <TextBlock Text="{Binding SelectionBoxItem,RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Foreground="{TemplateBinding Foreground}"/>
+          </DockPanel>
+        </Border>
+        <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
+          <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"/></ControlTemplate></ToggleButton.Template>
+        </ToggleButton>
+        <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
+          <Border CornerRadius="7" Padding="4" Background="#162535" BorderThickness="1" BorderBrush="#476073" MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+            <ScrollViewer Name="ConfigScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="True"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+          </Border>
+        </Popup>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="PickerShell" Property="BorderBrush" Value="#84BFCE"/></Trigger>
+        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="PickerShell" Property="BorderBrush" Value="#63E5C2"/></Trigger>
+        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="PickerShell" Property="Opacity" Value="0.64"/></Trigger>
+      </ControlTemplate.Triggers>
+      </ControlTemplate>
+    </Setter.Value></Setter>
   </Style>
   <Style TargetType="Button">
     <Setter Property="Background" Value="#25394C"/><Setter Property="Foreground" Value="#F1F7FB"/>
@@ -37,15 +76,18 @@
  </Window.Resources>
  <Grid Margin="20,14">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <DockPanel Margin="2,0,0,10">
+  <DockPanel Margin="0,2,0,16">
+   <Border DockPanel.Dock="Left" Background="#63E5C2" Width="48" Height="48" CornerRadius="14" Margin="0,0,13,0">
+    <Path Stretch="Uniform" Width="29" Stroke="#0D2230" StrokeThickness="2" StrokeLineJoin="Round" Data="M1,14 L7,14 11,6 15,21 20,10 23,14 29,14 M4,22 H10 M18,4 H26"/>
+   </Border>
    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
     <Button Name="Practice" Foreground="#63E5C2"/><Button Name="Guide"/><Button Name="Done" IsCancel="True"/>
    </WrapPanel>
-   <StackPanel><TextBlock Name="Title" FontWeight="Bold" FontSize="23"/><TextBlock Name="Sub" Foreground="#B5C9DD"/></StackPanel>
+   <StackPanel><TextBlock Name="Title" FontWeight="Bold" FontSize="23"/><TextBlock Name="Sub" Foreground="#A4BCCB" FontSize="13"/></StackPanel>
   </DockPanel>
   <Grid Grid.Row="1" Name="Work">
    <Grid.ColumnDefinitions><ColumnDefinition Width="35*" MinWidth="298"/><ColumnDefinition Width="65*"/></Grid.ColumnDefinitions>
-   <Border Background="#132231" CornerRadius="11" Margin="0,0,11,0">
+   <Border Background="#12202E" CornerRadius="14" BorderThickness="1" BorderBrush="#263B49" Margin="0,0,15,0">
     <DockPanel>
      <StackPanel DockPanel.Dock="Bottom" Margin="15,4,12,9">
       <UniformGrid Rows="1" Columns="2">
@@ -57,6 +99,12 @@
      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
      <StackPanel Margin="15,14">
       <TextBlock Name="Step1" Style="{StaticResource head}"/>
+      <Grid Name="Profiles" Margin="0,10,0,5">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="37*"/><ColumnDefinition Width="40*"/><ColumnDefinition Width="23*"/></Grid.ColumnDefinitions>
+       <Button Name="Cod" Padding="2,9" Margin="0,0,4,0" FontSize="13" Content="Call of Duty"/>
+       <Button Name="Rivals" Grid.Column="1" Padding="2,9" Margin="0,0,4,0" FontSize="13" Content="Marvel Rivals"/>
+       <Button Name="Other" Grid.Column="2" Padding="2,9" Margin="0" FontSize="13"/>
+      </Grid>
       <TextBlock Name="GameHint" Style="{StaticResource hint}"/>
       <DockPanel><Button DockPanel.Dock="Right" Name="Refresh" Margin="6,0,0,0" Padding="8,6"/><ComboBox Name="GameList"/></DockPanel>
       <TextBlock Name="MonitorLabel" Style="{StaticResource hint}"/>
@@ -66,16 +114,19 @@
        <StackPanel Margin="4,0,0,0"><TextBlock Name="CapLabel" Style="{StaticResource hint}"/><TextBox Name="Cap" MaxLength="4" Text="0" FlowDirection="LeftToRight"/></StackPanel>
       </UniformGrid>
       <TextBlock Name="DisplayHint" Margin="0,6,0,6" FontSize="13" Foreground="#F9D28B"/>
-      <WrapPanel><Button Name="OpenDisplay" Padding="7,4" FontSize="13"/></WrapPanel>
+      <WrapPanel><Button Name="Follow" Background="#16423D" Foreground="#84F2CF" Padding="8,4" FontSize="13"/><Button Name="OpenDisplay" Padding="7,4" FontSize="13"/></WrapPanel>
       <Separator Margin="0,13" Background="#385065"/>
       <TextBlock Name="Step2" Style="{StaticResource head}"/>
       <TextBlock Name="GoalLabel" Style="{StaticResource hint}"/>
       <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="106"/></Grid.ColumnDefinitions>
        <ComboBox Name="Goal" Margin="0,0,6,0"/><ComboBox Name="Duration" Grid.Column="1"/>
       </Grid>
+      <TextBlock Name="RouteLabel" Style="{StaticResource hint}"/>
+      <TextBox Name="Route" MaxLength="72"/>
       <TextBlock Name="NoteLabel" Style="{StaticResource hint}"/>
       <TextBox Name="Note" MaxLength="120" ToolTip="High shadows, 1440p"/>
-      <CheckBox Name="Network" Margin="0,10,0,3" Foreground="#E3F3FA"><TextBlock Name="NetLabel" FontSize="13"/></CheckBox>
+      <CheckBox Name="Generated" Margin="0,10,0,3" Foreground="#E3F3FA"><TextBlock Name="GeneratedLabel" FontSize="13"/></CheckBox>
+      <CheckBox Name="Network" Margin="0,3,0,3" Foreground="#E3F3FA"><TextBlock Name="NetLabel" FontSize="13"/></CheckBox>
       <CheckBox Name="Detailed" Margin="0,3,0,3" Foreground="#E3F3FA"><TextBlock Name="DetailedLabel" FontSize="13"/></CheckBox>
       <CheckBox Name="Chime" Margin="0,3,0,3" IsChecked="True" Foreground="#E3F3FA"><TextBlock Name="ChimeLabel" FontSize="13"/></CheckBox>
       <TextBlock Name="CaptureHint" Style="{StaticResource hint}"/>
@@ -83,19 +134,67 @@
      </ScrollViewer>
     </DockPanel>
    </Border>
-   <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+   <ScrollViewer Name="ScoreScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="2,0,5,0">
-     <Border CornerRadius="11" Padding="16,13" Background="#132231">
+     <Border CornerRadius="14" Padding="18,15" BorderBrush="#295153" BorderThickness="1" Margin="0,0,0,12">
+      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.85">
+       <GradientStop Color="#143C3B" Offset="0"/><GradientStop Color="#122C35" Offset=".50"/><GradientStop Color="#142639" Offset="1"/>
+      </LinearGradientBrush></Border.Background>
+      <DockPanel>
+       <Viewbox DockPanel.Dock="Right" MaxWidth="150" Width="110" Margin="14,0,0,0" VerticalAlignment="Center">
+        <Canvas Width="140" Height="105" FlowDirection="LeftToRight" ClipToBounds="True">
+         <Path Stroke="#28525D" StrokeThickness="1" Data="M12 15 H128 M12 40 H128 M12 65 H128 M12 90 H128 M20 5 V100 M45 5 V100 M70 5 V100 M95 5 V100 M120 5 V100"/>
+         <Ellipse Canvas.Left="29" Canvas.Top="11" Width="82" Height="82" Stroke="#467B84" StrokeThickness="1.5"/>
+         <Ellipse Canvas.Left="44" Canvas.Top="26" Width="52" Height="52" Stroke="#41747A" StrokeThickness="1"/>
+         <Path Stroke="#78E5C6" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M70,1 V24 M70,80 V103 M19,52 H42 M98,52 H121"/>
+         <Path Name="Insignia" Stroke="#87F5D0" StrokeThickness="3" StrokeLineJoin="Round" Data="M51,53 H60 L65,40 72,64 78,52 H89"/>
+        </Canvas>
+       </Viewbox>
+       <StackPanel VerticalAlignment="Center">
+        <TextBlock Name="RouteKicker" FontSize="12" Foreground="#75EDC9" FontWeight="SemiBold"/>
+        <TextBlock Name="RouteName" FontSize="22" FontWeight="Bold" Margin="0,2,0,4"/>
+        <TextBlock Name="Prep" FontSize="14" Foreground="#D6E7ED"/>
+        <TextBlock Name="PathHint" Margin="0,4,0,0" FontSize="13" Foreground="#B3CCD7"/>
+       </StackPanel>
+      </DockPanel>
+     </Border>
+     <Border CornerRadius="14" Padding="17,15" Background="#12202E" BorderThickness="1" BorderBrush="#263B49">
       <StackPanel>
        <DockPanel><TextBlock Name="Badge" Foreground="#FFCF80" FontWeight="Bold" DockPanel.Dock="Right"/><TextBlock Name="Step3" Style="{StaticResource head}"/></DockPanel>
        <TextBlock Name="Lead" Margin="0,9,0,8" FontSize="15" FontWeight="SemiBold"/>
+       <UniformGrid Columns="3" Rows="1" Margin="-4,4,-4,10" Name="Metrics">
+        <Border Background="#0A1622" BorderBrush="#2A3D4D" BorderThickness="1" CornerRadius="9" Padding="10,8" Margin="4,0">
+         <StackPanel>
+          <TextBlock Name="SpeedName" FontSize="12" Foreground="#B5CCD8" FontWeight="SemiBold"/>
+          <TextBlock Name="SpeedNumber" FontSize="23" Foreground="#F0F7FF" FontWeight="Bold" Margin="0,2" FlowDirection="LeftToRight"/>
+          <TextBlock Name="SpeedSub" Foreground="#B2C5D7" FontSize="12"/>
+         </StackPanel>
+        </Border>
+        <Border Background="#0A1622" BorderBrush="#2A3D4D" BorderThickness="1" CornerRadius="9" Padding="10,8" Margin="4,0">
+         <StackPanel>
+          <TextBlock Name="LowName" FontSize="12" Foreground="#B5CCD8" FontWeight="SemiBold"/>
+          <TextBlock Name="LowNumber" FontSize="23" Foreground="#86EDD3" FontWeight="Bold" Margin="0,2" FlowDirection="LeftToRight"/>
+          <TextBlock Name="LowSub" Foreground="#B2C5D7" FontSize="12"/>
+         </StackPanel>
+        </Border>
+        <Border Background="#0A1622" BorderBrush="#2A3D4D" BorderThickness="1" CornerRadius="9" Padding="10,8" Margin="4,0">
+         <StackPanel>
+          <TextBlock Name="TailName" FontSize="12" Foreground="#B5CCD8" FontWeight="SemiBold"/>
+          <TextBlock Name="TailNumber" FontSize="23" Foreground="#FFD19B" FontWeight="Bold" Margin="0,2" FlowDirection="LeftToRight"/>
+          <TextBlock Name="TailSub" Foreground="#B2C5D7" FontSize="12"/>
+         </StackPanel>
+        </Border>
+       </UniformGrid>
+       <Border Name="BudgetRow" CornerRadius="6" Background="#162D3B" Padding="10,8" Margin="0,0,0,8">
+        <TextBlock Name="Budget" Foreground="#C6E1F6" FontSize="13"/>
+       </Border>
        <StackPanel Name="Arow">
          <TextBlock Name="SummaryA" Margin="0,5,0,6" Foreground="#FFCF80" FontWeight="SemiBold" FlowDirection="LeftToRight"/>
-         <Canvas Name="GraphA" ClipToBounds="True" Height="80" FlowDirection="LeftToRight" Background="#091520"/>
+         <Canvas Name="GraphA" Focusable="True" ClipToBounds="True" Height="80" FlowDirection="LeftToRight" Background="#091520"/>
        </StackPanel>
        <StackPanel Name="Brow">
          <TextBlock Name="SummaryB" Margin="0,9,0,6" Foreground="#63E5C2" FontWeight="SemiBold" FlowDirection="LeftToRight"/>
-         <Canvas Name="GraphB" ClipToBounds="True" Height="80" FlowDirection="LeftToRight" Background="#091520"/>
+         <Canvas Name="GraphB" Focusable="True" ClipToBounds="True" Height="80" FlowDirection="LeftToRight" Background="#091520"/>
        </StackPanel>
        <TextBlock Name="Scale" Style="{StaticResource hint}"/>
        <StackPanel Name="TracePanel" Visibility="Collapsed" Margin="0,2,0,9">
@@ -116,10 +215,15 @@
         </StackPanel>
        </Border>
        <TextBlock Name="Explain" Style="{StaticResource hint}"/>
-       <TextBlock Name="Advice" Margin="0,6,0,0" FontSize="14" Foreground="#A2F1DB"/>
+       <Border Background="#123931" CornerRadius="7" Padding="12,10" Margin="0,5,0,0">
+        <StackPanel>
+         <TextBlock Name="AdviceLabel" FontSize="12" FontWeight="Bold" Foreground="#6CE6C2"/>
+         <TextBlock Name="Advice" Margin="0,3,0,0" FontSize="14" Foreground="#DCF8EF"/>
+        </StackPanel>
+       </Border>
       </StackPanel>
      </Border>
-     <Border CornerRadius="11" Padding="16,13" Background="#132231" Margin="0,10,0,0">
+     <Border CornerRadius="14" Padding="17,15" Background="#12202E" BorderThickness="1" BorderBrush="#263B49" Margin="0,12,0,0">
       <StackPanel>
        <TextBlock Name="ProfileTitle" Style="{StaticResource head}"/>
        <TextBlock Name="ProfileHelp" Style="{StaticResource hint}"/>
@@ -133,7 +237,7 @@
   </Grid>
   <StackPanel Grid.Row="2" Margin="0,9,0,0">
    <ProgressBar Name="Bar" Height="4" Minimum="0" Maximum="100" Foreground="#63E5C2" BorderThickness="0" Background="#213849"/>
-   <TextBlock Name="Status" Margin="0,6,0,0" FontSize="14" Foreground="#FFE0A6" AutomationProperties.LiveSetting="Polite"/>
+   <TextBlock Name="Status" Margin="0,6,0,0" FontSize="14" Foreground="#CFDFE9" AutomationProperties.LiveSetting="Polite"/>
   </StackPanel>
  </Grid>
 </Window>

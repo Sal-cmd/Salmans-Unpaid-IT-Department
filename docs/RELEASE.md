@@ -1,4 +1,4 @@
-# Mint v1.2.0-beta.1 · Gaming & Drivers Edition
+# Mint v1.2.0-beta.2 · Gaming & Drivers Edition
 
 This is the first Windows 11 test build. Windows PowerShell 5.1 is built in. The app is unsigned. Review the source and follow your device policy. Use a new folder and keep the files together. Find [startup help](Startup-Help.html) and the [five-picture test guide](First-Test.html) in docs.
 

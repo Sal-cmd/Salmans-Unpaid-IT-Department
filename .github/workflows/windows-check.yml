@@ -17,13 +17,21 @@ jobs:
         shell: powershell
         run: node .\tests\Guide.cjs
       - name: Test Windows PowerShell, bilingual UI and disposable save data
+        env:
+          MINT_VIEWS: '1'
         shell: powershell
         if: ${{ !cancelled() }}
         run: |
           powershell.exe -NoProfile -STA -File .\tests\Smoke.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-
+      - name: Save sample window renders for visual checks
+        if: ${{ !cancelled() && github.ref == 'refs/heads/release/v1.2' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Mint-UI-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/Mint-Views/*.png
+          if-no-files-found: warn
+          retention-days: 2
       - name: Exercise pinned PresentMon on a synthetic Windows window
         if: ${{ !cancelled() && github.ref == 'refs/heads/release/v1.2' }}
         shell: powershell

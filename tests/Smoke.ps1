@@ -95,6 +95,7 @@ try {
     # Clean only our generated test fixture.
     if ([IO.Directory]::Exists($demo)) { [IO.Directory]::Delete($demo,$true) }
 }
+& (Join-Path $PSScriptRoot 'Profiles.ps1')
 & (Join-Path $PSScriptRoot 'Drivers.ps1')
 & (Join-Path $PSScriptRoot 'Features.ps1')
 & (Join-Path $PSScriptRoot 'DeviceSources.ps1')

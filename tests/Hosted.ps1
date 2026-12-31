@@ -25,6 +25,7 @@ $poll.Interval=[timespan]::FromMilliseconds(15)
 $state=@{Frame=0;Done=$false}
 $control=[hashtable]::Synchronized(@{Phase='Get'})
 $req=@{GameId=$PID;Name=(Get-Process -Id $PID).ProcessName;Length=30;Ping=$false;Detailed=$false}
+$req.Plan=[pscustomobject]@{Game=$req.Name;Family='Other';Route='Direct3D';Target=60;Cap=0;Generated=$false;Length=30;Detailed=$false;Screen='Synthetic';Goal=0;Note='Hosted fixture'}
 $worker=[Management.Automation.PowerShell]::Create()
 $work={
     param($Root,$Req,$ProgressData)
@@ -63,5 +64,6 @@ try {
     'PresentMon verified. Direct3D capture of selected process: {0} frames, {1:N1} seconds, {2} aligned system samples.' -f $r.Stats.Count,$r.Stats.Seconds,$r.Samples.Count
     $reopened=Import-FrameRun $r.Path
     if ($reopened.Stats.Count -ne $r.Stats.Count -or $reopened.Samples.Count -ne $r.Samples.Count) {throw 'Recording did not reopen'}
-    'Saved CSV and local measurements reopened.'
+    if ($reopened.RecordedSetup.Route -ne 'Direct3D' -or $reopened.Stats.P99Ms -le 0) {throw 'Lost capture settings or percentile'}
+    'Saved CSV, frame timings, test settings and local measurements reopened.'
 } finally { $poll.Stop();$drawer.Dispose();$w.Close();$worker.Dispose() }

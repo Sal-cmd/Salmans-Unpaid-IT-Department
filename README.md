@@ -6,7 +6,7 @@
 
 One menu for 18 common gaming PC tasks on Windows 11. The app opens in English. Select **العربية** at the top for Arabic. You can switch back with **English**.
 
-**v1.2.0-beta.1 · Gaming & Drivers Edition · Test build**
+**v1.2.0-beta.2 · Gaming & Drivers Edition · Test build**
 
 ## Picture walkthrough
 

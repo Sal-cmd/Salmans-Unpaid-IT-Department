@@ -65,12 +65,91 @@ foreach ($spec in 'Note:NoteLabel','Screen:MonitorLabel','Target:TargetLabel','C
     $k,$label=$spec.Split(':')
     [Windows.Automation.AutomationProperties]::SetName($v[$k],$v[$label].Text)
 }
+$v.Other.Content=Get-Text 'Other' 'أخرى'
+$v.GeneratedLabel.Text=Get-Text 'Frame generation or Lossless Scaling is on' 'توليد الإطارات أو Lossless Scaling شغّال'
+$v.AdviceLabel.Text=Get-Text 'Next setting to test' 'الإعداد اللي تجرّبه'
+$v.SpeedName.Text=Get-Text 'Average FPS' 'متوسط الإطارات'
+$v.LowName.Text=Get-Text '1% low' 'أبطأ ١٪'
+$v.TailName.Text=Get-Text 'P99 frame time' 'زمن إطار P99'
+$v.SpeedSub.Text=Get-Text 'Higher is better' 'الأعلى أفضل'
+$v.LowSub.Text=Get-Text 'Higher is better' 'الأعلى أفضل'
+$v.TailSub.Text=Get-Text 'Lower is better' 'الأقل أفضل'
+$v.TailNumber.ToolTip=Get-Text '99% of frame times are at or below this value.' '٩٩٪ من أزمنة الإطارات تساوي هذا الرقم أو أقل.'
+$v.Target.ToolTip=Get-Text 'Type your goal or use your monitor refresh rate.' 'اكتب هدفك أو استخدم تردد الشاشة.'
+$v.Follow.ToolTip=Get-Text 'Copy the selected screen refresh rate into Target FPS. No display setting changes.' 'انسخ التردد لخانة الهدف بدون تغيير إعدادات الشاشة.'
+$g.Family='Other'
+$g.Picking=$false
+function Update-Route {
+    $profile=Get-TestRoute $g.Family
+    foreach ($f in 'Cod','Rivals','Other') {
+        $v[$f].Background=if ($f -eq $g.Family) {'#63E5C2'} else {'#23394A'}
+        $v[$f].Foreground=if ($f -eq $g.Family) {'#0A2028'} else {'#DBE7F1'}
+    }
+    $v.RouteLabel.Text=$profile.Note+'  ·  '+(Get-Text 'optional' 'اختياري')
+    $v.RouteKicker.Text=(Get-MatchLabel $g.Family)+'     /     '+(Get-Text 'TEST PLAN' 'خطة الاختبار')
+    $v.RouteName.Text=$profile.Title
+    $v.Prep.Text=$profile.Prep
+    $v.PathHint.Text=$profile.Play
+    $v.Insignia.Data=switch ($g.Family) {
+        Cod {'M70 36 V48 M70 56 V68 M54 52 H66 M74 52 H86'}
+        Rivals {'M73 34 L57 54 H69 L65 70 83 48 H71 Z'}
+        default {'M51,53 H60 L65,40 72,64 78,52 H89'}
+    }
+}
+function Set-Family([string]$Family,[bool]$Pick=$true) {
+    if ($Family -notin 'Cod','Rivals','Other') { $Family='Other' }
+    if ($g.A -and !$g.B -and $Family -ne $g.Family) { return }
+    if ($Family -ne $g.Family -and !$g.Picking) {$v.Route.Clear(); $v.Note.Clear()}
+    $g.Family=$Family
+    Update-Route
+    if ($Pick) {
+        $g.Picking=$true
+        try {
+            $idx=0
+            if ($Family -ne 'Other') {
+                $idxs=@(for ($i=0;$i -lt $g.Games.Count;$i++) {
+                    if ((Get-GameFamily $g.Games[$i].ProcessName) -eq $Family) { $i+1 }
+                })
+                if ($idxs.Count -eq 1) { $idx=$idxs[0] }
+            }
+            $v.GameList.SelectedIndex=$idx
+            if ($idx) {
+                $v.Status.Text=Get-Text 'Found one game window. Check the name before recording.' 'لقينا نافذة لعبة. راجع الاسم قبل التسجيل.'
+            } else {
+                $v.Status.Text=Get-Text 'Open your game, click Refresh and choose its window. Try example works without a game.' 'افتح اللعبة واضغط تحديث واختر نافذتها. المثال يشتغل بدون لعبة.'
+            }
+        } finally { $g.Picking=$false }
+    }
+    Update-ScreenInfo
+}
+function Show-TimingCards {
+    $run=$g[$g.Series]
+    if (!$run) {
+        $v.SpeedNumber.Text=$v.LowNumber.Text=$v.TailNumber.Text='—'
+        $v.Budget.Text=Get-Text 'Try example to see how to read these numbers.' 'اضغط جرّب المثال عشان تشوف معنى الأرقام.'
+        return
+    }
+    $s=$run.Stats
+    $v.SpeedNumber.Text=('{0:N1}' -f $s.Average)
+    $v.LowNumber.Text=('{0:N1}' -f $s.Low)
+    $v.TailNumber.Text=('{0:N2} ms' -f $s.P99Ms)
+    $target=if ($run.Setup.Target) {[int]$run.Setup.Target} elseif (Test-Choices) {[int]$v.Target.Text} else {120}
+    $out=$s.OverTwice($target)
+    $line=Get-Text 'Run {0}   ·   {1} FPS target   ·   {2:N2} ms per frame   ·   {3} frames over {4:N2} ms (2×)' 'التجربة {0}  ·  الهدف {1} إطار  ·  {2:N2} ملّي ثانية للإطار  ·  {3} إطارات تجاوزت الضعف ({4:N2})'
+    $v.Budget.Text=$line -f $g.Series,$target,(1000.0/$target),$out,(2000.0/$target)
+    foreach ($pair in @(@('Speed','Average'),@('Low','Low'),@('Tail','P99Ms'))) {
+        $field=$pair[1]
+        $v[$pair[0]+'Sub'].Text=('{0}   ·   {1}' -f $g.Series,$(if ($field -eq 'P99Ms') {Get-Text 'Lower is better' 'الأقل أفضل'} else {Get-Text 'Higher is better' 'الأعلى أفضل'}))
+    }
+}
+
 function Get-Games {
     $last=$null
     if ($v.GameList.SelectedIndex -gt 0) {$last=$g.Games[$v.GameList.SelectedIndex-1].Id}
+    $g.Picking=$true
     $v.GameList.Items.Clear()
     [void]$v.GameList.Items.Add((Get-Text 'Choose a running game…' 'اختر اللعبة المفتوحة…'))
-    if ($TestUI) { $g.Games=@([pscustomobject]@{ProcessName='Example';Id=75;MainWindowTitle='Test'}) }
+    if ($TestUI) { $g.Games=@([pscustomobject]@{ProcessName='Example';Id=75;MainWindowTitle='Test'},[pscustomobject]@{ProcessName='cod';Id=101},[pscustomobject]@{ProcessName='Marvel-Win64-Shipping';Id=102}) }
     else {
         $currentSession=[Diagnostics.Process]::GetCurrentProcess().SessionId
         $g.Games=@(Get-Process -ErrorAction SilentlyContinue | Where-Object {
@@ -79,13 +158,18 @@ function Get-Games {
     }
     $index=0
     foreach ($p in $g.Games) {
-        $i=$v.GameList.Items.Add(('{0}   ·   {1}' -f $p.ProcessName,$p.Id))
+        $kind=Get-GameFamily $p.ProcessName
+        $label=if ($kind -in 'Cod','Rivals') {(Get-MatchLabel $kind)+'   /   '+$p.ProcessName} else {$p.ProcessName}
+        $i=$v.GameList.Items.Add(('{0}   ·   {1}' -f $label,$p.Id))
         if ($p.Id -eq $last) {$index=$i}
     }
     $v.GameList.SelectedIndex=$index
+    $g.Picking=$false
+    if (!$index -and $g.Family -ne 'Other') {Set-Family $g.Family $true}
     if (!$TestUI -and !$g.Games.Count) {$v.Status.Text=Get-Text 'Open your game and press Refresh. You can also import a PresentMon CSV.' 'افتح اللعبة واضغط تحديث. تقدر تستورد ملف من PresentMon بعد.'}
 }
 function Get-Screens {
+    $oldScreen=$v.Screen.SelectedItem
     $v.Screen.Items.Clear()
     $g.Screens=@(foreach ($s in [Windows.Forms.Screen]::AllScreens) {
         $hertz=0
@@ -104,12 +188,13 @@ function Get-Screens {
         $g.Screens=@([pscustomobject]@{Text='—';Hz=0})
         [void]$v.Screen.Items.Add('—')
     }
-    $v.Screen.SelectedIndex=$selected
+    if ($oldScreen -and $v.Screen.Items.Contains($oldScreen)) { $v.Screen.SelectedItem=$oldScreen }
+    else { $v.Screen.SelectedIndex=$selected }
 }
 function Get-Selections {
     $i=$v.GameList.SelectedIndex
     $title=if ($i -gt 0) {$g.Games[$i-1].ProcessName} elseif ($g.Current) {$g.Current} else {''}
-    [pscustomobject]@{Game=$title;Target=[int]$v.Target.Text;Cap=[int]$v.Cap.Text;Screen=[string]$v.Screen.SelectedItem;Detailed=[bool]$v.Detailed.IsChecked;Network=[bool]$v.Network.IsChecked;Goal=$v.Goal.SelectedIndex;Note=$v.Note.Text.Trim();Length=$secondsList[$v.Duration.SelectedIndex]}
+    [pscustomobject]@{Game=$title;Family=$g.Family;Route=$v.Route.Text.Trim();Generated=[bool]$v.Generated.IsChecked;Target=[int]$v.Target.Text;Cap=[int]$v.Cap.Text;Screen=[string]$v.Screen.SelectedItem;Detailed=[bool]$v.Detailed.IsChecked;Network=[bool]$v.Network.IsChecked;Goal=$v.Goal.SelectedIndex;Note=$v.Note.Text.Trim();Length=$secondsList[$v.Duration.SelectedIndex]}
 }
 function Test-Choices {
     return ($v.Target.Text -match '^[0-9]{1,4}$' -and [int]$v.Target.Text -ge 1 -and [int]$v.Target.Text -le 1000 -and $v.Cap.Text -match '^[0-9]{1,4}$' -and [int]$v.Cap.Text -le 1000)
@@ -118,7 +203,15 @@ function Update-ScreenInfo {
     if (!$g.Ready) {return}
     if (!(Test-Choices)) { $v.DisplayHint.Text=Get-Text 'Enter a target from 1 to 1000. Use 0 for an unknown cap.' 'اكتب هدف من 1 إلى 1000. إذا ما تعرف الحد حط صفر.';return }
     $v.DisplayHint.Text=Get-MonitorAdvice $g.Screens[$v.Screen.SelectedIndex].Hz ([int]$v.Target.Text) ([int]$v.Cap.Text)
-    $v.Advice.Text=Get-TuneAdvice $v.Goal.SelectedIndex $g[$g.Series] ([int]$v.Target.Text)
+    $hz=$g.Screens[$v.Screen.SelectedIndex].Hz
+    $v.Follow.Content=if ($hz -gt 1) {(Get-Text 'Use {0} Hz' 'استخدم {0} هرتز') -f $hz} else {'— Hz'}
+    $v.Follow.IsEnabled=($hz -gt 1 -and $hz -le 1000 -and $v.Target.IsEnabled)
+    $measured=$g[$g.Series]
+    $kind=$g.Family
+    if ($measured.Setup.Family) {$kind=$measured.Setup.Family}
+    if ($g.Demo) {$measured=$null}
+    $v.Advice.Text=Get-FrameAdvice $kind $measured $v.Goal.SelectedIndex ([int]$v.Target.Text) ([int]$v.Cap.Text) ([bool]$v.Generated.IsChecked)
+    Show-TimingCards
 }
 function Show-History {
     $v.Plans.Items.Clear()
@@ -131,19 +224,30 @@ function Show-History {
     $v.Plans.SelectedIndex=0
 }
 function Set-PlanFields($Setup) {
-    $v.Target.Text=[string]$Setup.Target; $v.Cap.Text=[string]$Setup.Cap; $v.Goal.SelectedIndex=[int]$Setup.Goal
+    if ($v.Profiles.IsEnabled) {
+        $kind=if ($Setup.Family) {$Setup.Family} else {Get-GameFamily $Setup.Game}
+        Set-Family $kind $false
+        $v.Route.Text=[string]$Setup.Route
+        $v.Generated.IsChecked=($Setup.Generated -eq $true)
+        $v.Target.Text=[string]$Setup.Target
+    }
+     $v.Cap.Text=[string]$Setup.Cap; $v.Goal.SelectedIndex=[int]$Setup.Goal
     $v.Note.Text=[string]$Setup.Note
     if ($v.Detailed.IsEnabled) { $v.Detailed.IsChecked=($Setup.Detailed -eq $true) }
     if ($v.Screen.Items.Contains($Setup.Screen)) { $v.Screen.SelectedItem=$Setup.Screen }
     if ($v.Duration.IsEnabled -and $secondsList -contains [int]$Setup.Length) { $v.Duration.SelectedIndex=[array]::IndexOf($secondsList,[int]$Setup.Length) }
+    $g.Picking=$true
     $v.GameList.SelectedIndex=0
     for ($i=0;$i -lt $g.Games.Count;$i++) { if ($g.Games[$i].ProcessName -eq $Setup.Game) { $v.GameList.SelectedIndex=$i+1;break } }
+    $g.Picking=$false
     $g.Current=$Setup.Game
     Update-ScreenInfo
 }
 function Get-PlanText($Setup) {
     if (!$Setup) {return ''}
-    return ('{0}   ·   {1} FPS   ·   {2} {3}   ·   {4}   {5}' -f $Setup.Game,$Setup.Target,(Get-Text 'Cap' 'الحد'),$Setup.Cap,$Setup.Screen,$Setup.Note)
+    $prefix=if ($Setup.Route) {$Setup.Route+'   /   '} else {''}
+    if ($Setup.Generated) { $prefix+='FG   /   ' }
+    return $prefix+('{0}   ·   {1} FPS   ·   {2} {3}   ·   {4}   {5}' -f $Setup.Game,$Setup.Target,(Get-Text 'Cap' 'الحد'),$Setup.Cap,$Setup.Screen,$Setup.Note)
 }
 function Format-Reading($Value,[string]$Unit) {
     if ($null -eq $Value -or $Value -lt 0) {return '—'}
@@ -275,6 +379,14 @@ function Paint-Game {
     $v.Reset.IsEnabled=[bool]$g.A
     $v.Detailed.IsEnabled=(!$g.A -or [bool]$g.B)
     $v.Duration.IsEnabled=$v.Detailed.IsEnabled
+    foreach ($name in 'Profiles','Target','Route','Generated','Screen','Follow') { $v[$name].IsEnabled=$v.Detailed.IsEnabled }
+    $v.Load.IsEnabled=($v.Plans.SelectedIndex -gt 0 -and $v.Profiles.IsEnabled)
+    $v.Save.IsEnabled=!$g.Demo
+    if (!$g.A) {
+        $v.SpeedSub.Text=$v.LowSub.Text=Get-Text 'Higher is better' 'الأعلى أفضل'
+        $v.TailSub.Text=Get-Text 'Lower is better' 'الأقل أفضل'
+    }
+    Show-TimingCards
     $v.Badge.Text=if ($g.Demo) { Get-Text 'EXAMPLE ONLY' 'مثال فقط' } elseif (!$g.A) {''} elseif ($g[$g.Series].Source -eq 'File') {'CSV'} else {'PresentMon'}
     foreach ($side in 'A','B') {
         $run=$g[$side]
@@ -305,13 +417,28 @@ function Paint-Game {
 function Use-Run($Run,$Plan) {
     if ($g.Demo -or $g.B) { $g.A=$null; $g.B=$null }
     $g.Demo=$false
-    if ($Run.Source -eq 'File') { $Plan.Game=$Run.Stats.App; $v.GameList.SelectedIndex=0 }
+    if ($Run.Source -eq 'File') {
+        if ($Run.RecordedSetup) { $Plan=$Run.RecordedSetup }
+        $detected=Get-GameFamily $Run.Stats.App
+        if ($detected -in 'Cod','Rivals') { $Plan.Family=$detected }
+        $Plan.Game=$Run.Stats.App
+        if (!$g.A) { Set-PlanFields $Plan }
+        $v.GameList.SelectedIndex=0
+    }
+    if ($Run.Source -ne 'Demo') {
+        if ($g.A) {
+            $Run | Add-Member Setup $Plan
+            $issue=Get-PairIssue $g.A $Run
+            if ($issue) { $v.Status.Text=$issue; return }
+        }
+    }
     $g.Current=$Plan.Game
-    $Run | Add-Member Setup $Plan
+    if (!$Run.Setup) {$Run | Add-Member Setup $Plan}
     $g.Series=if ($g.A) {'B'} else {'A'}
     $g[$g.Series]=$Run
     $g.Second=$Run.Stats.PeakSecond
     Paint-Game
+    $v.ScoreScroll.ScrollToHome()
     $v.Status.Text=(Get-Text '{0:N0} frames read. Showing the busiest stream of {1}. Invalid rows skipped: {2}. Click a bar for details.' 'قرأنا {0:N0} إطار. نعرض أكثر مسار فيه إطارات من {1}. تجاهلنا {2} قراءة غير صالحة. اضغط على عمود للتفاصيل.') -f $Run.Stats.Count,$Run.Stats.Streams,$Run.Stats.Skipped
     if ($Run.Source -eq 'Capture' -and $Run.Stats.Seconds -lt ($Plan.Length*0.85)) {
         $v.Status.Text=Get-Text 'Short capture. Keep the game in front and moving until the timer ends. Try again.' 'التسجيل قصير. خلك داخل اللعبة وتحرك لين ينتهي الوقت ثم أعد المحاولة.'
@@ -347,6 +474,15 @@ function Start-Recording {
     if (!(Test-Choices)) { $v.Status.Text=$v.DisplayHint.Text;return }
     $targetGame=$g.Games[$v.GameList.SelectedIndex-1]
     $plan=Get-Selections
+    $kind=Get-GameFamily $plan.Game
+    if ($kind -eq 'Launcher' -or ($kind -in 'Cod','Rivals' -and $kind -ne $plan.Family)) {
+        $v.Status.Text=Get-Text 'Choose the actual game window and matching profile. Skip its launcher.' 'اختر اللعبة نفسها وملفها الصحيح وتخطّ المشغّل.'
+        return
+    }
+    if ($g.A -and !$g.B -and $g.A.Setup.Screen -ne $plan.Screen) {
+        $v.Status.Text=Get-Text 'Your display changed. Choose Start over and record both runs on the same display.' 'تغيّرت الشاشة. اضغط من جديد وسجّل التجربتين على نفس الشاشة.'
+        return
+    }
     if ($g.A -and !$g.B -and $g.A.Source -eq 'File') {
         $v.Status.Text=Get-Text 'Use Import CSV B for this pair, or press Start over for live recording.' 'استورد ملف B للمقارنة أو اضغط من جديد للتسجيل الفعلي.'
         return
@@ -359,7 +495,7 @@ function Start-Recording {
     if ($g.B -and !$g.Demo) { $msg+=[Environment]::NewLine+(Get-Text 'A new pair will replace this comparison on screen. Saved files stay on your PC.' 'التجربة الجديدة بتستبدل المقارنة على الشاشة. الملفات المحفوظة تبقى بجهازك.') }
     if ([Windows.MessageBox]::Show($win,$msg,$win.Title,'YesNo','Question','No') -ne 'Yes') {return}
     $g.Plan=$plan
-    $req=@{GameId=$targetGame.Id;Name=$targetGame.ProcessName;Length=$plan.Length;Ping=[bool]$v.Network.IsChecked;Detailed=[bool]$v.Detailed.IsChecked}
+    $req=@{Plan=$plan;GameId=$targetGame.Id;Name=$targetGame.ProcessName;Length=$plan.Length;Ping=[bool]$v.Network.IsChecked;Detailed=[bool]$v.Detailed.IsChecked}
     $g.Tracker=[hashtable]::Synchronized(@{Phase='Get';Start=$null})
     try {
         Set-Recording $true
@@ -420,6 +556,33 @@ $v.Practice.Add_Click({
     $v.Status.Text=Get-Text 'Example only. Compare the red spikes. To try it yourself, open your game, press Refresh and choose Record A.' 'هذا مثال فقط. قارن الأعمدة الحمراء. للتجربة افتح لعبتك واضغط تحديث ثم سجّل A.'
 })
 $v.Refresh.Add_Click({Get-Games;Get-Screens;Update-ScreenInfo})
+$v.Follow.Add_Click({
+    $hz=$g.Screens[$v.Screen.SelectedIndex].Hz
+    if ($hz -gt 1 -and $hz -le 1000) {$v.Target.Text=[string]$hz}
+})
+$v.Generated.Add_Click({ Update-ScreenInfo })
+foreach ($name in 'Cod','Rivals','Other') {
+    $v[$name].Add_Click({param($sender,$evt)
+        if ($g.B -and !$g.Demo -and $sender.Name -ne $g.Family) {
+            $v.Status.Text=Get-Text 'Choose Start over before changing games. Saved results stay on this PC.' 'اضغط من جديد قبل تغيير اللعبة. تظل النتائج محفوظة بالجهاز.'
+            return
+        }
+        Set-Family $sender.Name $true
+    })
+}
+$v.GameList.Add_SelectionChanged({
+    if (!$g.Ready -or $g.Picking -or $v.GameList.SelectedIndex -lt 1) {return}
+    $family=Get-GameFamily $g.Games[$v.GameList.SelectedIndex-1].ProcessName
+    if ($family -eq 'Launcher') {
+        $v.GameList.SelectedIndex=0
+        $v.Status.Text=Get-Text 'That is a launcher or utility. Open the actual game and press Refresh.' 'هذا مشغّل أو أداة. افتح اللعبة نفسها واضغط تحديث.'
+    } elseif ($family -in 'Cod','Rivals') {
+        if ($g.A -and !$g.Demo -and $family -ne $g.Family) {
+            $v.GameList.SelectedIndex=0
+            $v.Status.Text=Get-Text 'Choose Start over before switching games.' 'اضغط من جديد قبل تغيير اللعبة.'
+        } else { Set-Family $family $false }
+    }
+})
 $v.Capture.Add_Click({Start-Recording})
 $v.Import.Add_Click({
     if ($TestUI) {return}
@@ -464,7 +627,7 @@ $v.Save.Add_Click({
     } catch {$v.Status.Text=Get-Text 'Could not save. Check your local profile folder.' 'تعذّر الحفظ. راجع مجلد المستخدم.'}
 })
 $v.Plans.Add_SelectionChanged({
-    $v.Load.IsEnabled=($v.Plans.SelectedIndex -gt 0)
+    $v.Load.IsEnabled=($v.Plans.SelectedIndex -gt 0 -and $v.Profiles.IsEnabled)
     $v.Preview.Text=''
     if ($v.Load.IsEnabled) {
         $item=$g.History[$v.Plans.SelectedIndex-1]
@@ -512,10 +675,20 @@ $v.Trace.Add_MouseLeftButtonDown({
     }
 })
 foreach ($graph in $v.GraphA,$v.GraphB) {
+    [Windows.Automation.AutomationProperties]::SetName($graph,((Get-Text 'Frame times, use arrow keys' 'زمن الإطارات، استخدم الأسهم')+' '+$graph.Name.Substring(5)))
+    $graph.Add_KeyDown({
+        param($sender,$evt)
+        if ($evt.Key -in 'Left','Right') {
+            $move=if ($evt.Key -eq 'Left') {-1} else {1}
+            Show-Second $sender.Name.Substring(5) ($g.Second+$move)
+            $evt.Handled=$true
+        }
+    })
     $graph.Cursor='Hand'
     $graph.Add_SizeChanged({if ($g.Ready -and $g.A) { Draw-Charts; Show-Second $g.Series $g.Second }})
     $graph.Add_MouseLeftButtonDown({
         param($sender,$e)
+        [void]$sender.Focus()
         $side=$sender.Name.Substring(5)
         $slot=[int][math]::Floor($e.GetPosition($sender).X/$sender.ActualWidth*$g[$side].Stats.Peaks.Count)
         Show-Second $side $slot
@@ -526,22 +699,35 @@ $win.Add_Closing({ param($sender,$ev); if ($g.Job) {$ev.Cancel=$true} })
 Get-Screens
 Get-Games
 try {Show-History} catch {$v.Status.Text=Get-Text 'Preset folder unavailable. The example still works.' 'ما قدرنا نفتح مجلد الإعدادات. المثال يشتغل.'}
+Update-Route
 $g.Ready=$true
 Paint-Game
 if ($TestUI) {
     $win.ShowInTaskbar=$false; $win.ShowActivated=$false; $win.WindowStartupLocation='Manual'; $win.Left=-10000; $win.Top=-10000
+    $win.Width=1220;$win.Height=875
     $win.Show(); $win.UpdateLayout()
     $click=[Windows.Controls.Button]::ClickEvent
     if ($v.Detailed.IsChecked -or !$v.Chime.IsChecked) {throw 'Unexpected recording defaults'}
+    $v.Cod.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    if ($g.Family -ne 'Cod' -or $v.GameList.SelectedIndex -ne 2 -or !$v.RouteName.Text) {throw 'COD profile selection'}
+    $v.Route.Text='Map A'
+    $v.Target.Text='240'
+    & (Join-Path (Split-Path $PSScriptRoot -Parent) 'tests/Views.ps1') $win 'Cod' $Language
+    $v.Rivals.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    if ($g.Family -ne 'Rivals' -or $v.GameList.SelectedIndex -ne 3 -or $v.Route.Text) {throw 'Rivals selection or route leak'}
+    $v.Other.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    if ($g.Family -ne 'Other' -or $v.GameList.SelectedIndex -ne 0) {throw 'Manual game selection'}
     $v.Target.Text='0'
     if (Test-Choices) {throw 'Zero FPS target accepted'}
     $v.Target.Text='120'
     $v.Cap.Text='bad'
     if (Test-Choices) {throw 'Non-numeric cap accepted'}
     $v.Cap.Text='0'
+    $v.Rivals.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     $v.Practice.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     $win.UpdateLayout(); Draw-Charts
     if (!$g.Demo -or $v.GraphA.Children.Count -lt 60 -or !$v.SummaryB.Text.Contains('FPS')) { throw 'Game example drawing failed' }
+    if (!$v.Budget.Text.Contains('120') -or !$v.TailNumber.Text.Contains('ms') -or $v.Save.IsEnabled) {throw 'Practice measurements'}
     Show-Second 'B' 5
     if ($g.Second -ne 5 -or !$v.Reading.Text.Contains('VRAM')) {throw 'Selecting a bar failed'}
     foreach ($sel in 0,1,2,3) {
@@ -549,17 +735,21 @@ if ($TestUI) {
         $win.UpdateLayout()
         if ($v.Trace.Children.Count -lt 60 -or !$v.TraceScale.Text.StartsWith('B')) {throw ('Timeline failed '+$sel)}
     }
+    $v.Signal.SelectedIndex=0
+    Show-Second 'A' 7
+    & (Join-Path (Split-Path $PSScriptRoot -Parent) 'tests/Views.ps1') $win 'Rivals' $Language
     $g.B.Samples=@()
     Show-Second 'B' 5
     if ($v.TracePanel.Visibility -ne 'Collapsed') {throw 'Missing data should never produce a chart'}
     $v.Signal.SelectedIndex=0
     $v.Reset.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     if ($g.A -or $g.B -or $g.Job) {throw 'Reset leaked data'}
+    Set-Family 'Other' $true
     $v.GameList.SelectedIndex=1
     $v.Target.Text='180';$v.Cap.Text='60'
     $base=Get-Selections
     Use-Run (Get-MintExample $false) $base
-    if ($v.Detailed.IsEnabled -or $v.Duration.IsEnabled) {throw 'Recording controls should be locked between runs'}
+    if ($v.Profiles.IsEnabled -or $v.Target.IsEnabled -or $v.Detailed.IsEnabled -or $v.Duration.IsEnabled) {throw 'Recording controls should be locked between runs'}
     $v.Cap.Text='90'
     Use-Run (Get-MintExample $true) (Get-Selections)
     if (!$v.Detailed.IsEnabled -or !$v.Duration.IsEnabled) {throw 'Recording controls should unlock after B'}

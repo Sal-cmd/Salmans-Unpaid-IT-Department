@@ -73,4 +73,4 @@ foreach ($locale in 'en','ar') {
         Verify-Feature (@(Get-ChildItem -LiteralPath $tmp -File).Count -eq 2 -and [IO.File]::ReadAllText($files[0].FullName) -eq $original) 'Older snapshots must remain intact.'
     } finally { if ([IO.Directory]::Exists($tmp)) { [IO.Directory]::Delete($tmp,$true) } }
 }
-'v1.2.0-beta.1 checks passed in both languages. No network probes or Windows changes.'
+'v1.2.0-beta.2 checks passed in both languages. No network probes or Windows changes.'

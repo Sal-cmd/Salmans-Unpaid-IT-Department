@@ -125,9 +125,10 @@ function Invoke-MintCapture($Request,$ProgressData) {
                 }
             })
         } else { $sync=@() }
-        if ($sync.Count) {
+        if ($sync.Count -or $Request.Plan) {
             $meta=[IO.Path]::ChangeExtension($path,'.mint.json')
-            Write-NewText $meta (ConvertTo-Json -InputObject $sync -Depth 3 -Compress)
+            $envelope=[pscustomobject]@{Schema=2;Samples=$sync;Setup=$Request.Plan;Frames=$stats.Count;FileHash=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash}
+            Write-NewText $meta (ConvertTo-Json -InputObject $envelope -Depth 5 -Compress)
         }
         [pscustomobject]@{Stats=$stats;Samples=$sync;Path=$path;Source='Capture'}
     } finally { $guard.Dispose(); if ($app) {$app.Dispose()} }

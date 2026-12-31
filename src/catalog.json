@@ -64,12 +64,12 @@
         "ar": "اختبار اللعب"
       },
       "title": {
-        "en": "Did that setting help?",
-        "ar": "هل الإعداد حسّن اللعب؟"
+        "en": "How smooth is your game?",
+        "ar": "كيف سلاسة اللعب؟"
       },
       "desc": {
-        "en": "Compare two runs, inspect slow frames and check your screen. Open the game first or try the built-in example.",
-        "ar": "قارن تجربتين وراجع الإطارات البطيئة وشاشتك. شغّل اللعبة أول أو جرّب المثال."
+        "en": "Test Call of Duty, Marvel Rivals or another game. Compare two runs to see if one change helped.",
+        "ar": "جرّب كود أو مارفل رايفلز أو أي لعبة. قارن تجربتين وشوف إذا التغيير فادك."
       },
       "scope": {
         "en": "Local recordings",
@@ -80,12 +80,12 @@
         "ar": "افتح اختبار اللعب"
       },
       "tip": {
-        "en": "First time? Choose Try example. To measure a game, press Refresh and pick it. Enter a target FPS and the in-game limit, or 0 if unsure.",
-        "ar": "أول مرة؟ اختر جرّب المثال. للتسجيل اضغط تحديث واختر اللعبة. اكتب هدفك وحد الإطارات، أو صفر إذا ما تعرف الحد."
+        "en": "Choose Try example or select a game profile. Warm up on one map in COD or visit the Practice Range in Marvel Rivals.",
+        "ar": "اضغط جرّب المثال أو اختَر لعبتك. تدرب بخريطة ثابتة في كود أو بساحة التدريب في مارفل رايفلز."
       },
       "after": {
-        "en": "Record A, change one setting, then Record B. The first real recording asks for PresentMon and Windows approval. Choose Pictures for each click.",
-        "ar": "سجّل A وغيّر إعداد واحد ثم سجّل B. أول تسجيل يحتاج أداة PresentMon وموافقة ويندوز. افتح الصور لكل خطوة."
+        "en": "Choose your game window, then Record A. The first capture needs PresentMon and Windows approval. Change one setting in the game and repeat for B.",
+        "ar": "اختر نافذة اللعبة واضغط سجّل A. أول تسجيل يحتاج PresentMon وموافقة ويندوز. غيّر إعداد باللعبة وكرّر في B."
       },
       "helpText": {
         "en": "No frames? Select the game itself and play for the full timer. Try a local PresentMon CSV if capture is unavailable. Leave all game protections on.",

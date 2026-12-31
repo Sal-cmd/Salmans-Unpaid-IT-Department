@@ -1,0 +1,83 @@
+﻿# Read-only profiles. Exact executable names are hints, never authority to start a capture.
+function Get-GameFamily([string]$App) {
+    $name=($App.Trim() -replace '^.*[\\/]','' -replace '\.exe$','')
+    switch -Regex ($name) {
+        '^(?:cod|cod[0-9]{2}-cod|cod[0-9]{2}|ModernWarfare|BlackOpsColdWar|BlackOps4|cod[0-9]{2}-cod[0-9]{2})$' {return 'Cod'}
+        '^(?:Marvel-Win64-Shipping|MarvelRivals-Win64-Shipping|MarvelRivals|Rivals-Win64-Shipping)$' {return 'Rivals'}
+        '(^bootstrapper|launcher|crashreport|^steam$|^battle\.net$|^explorer$|^xboxpcapp$|^gamebar$|^losslessscaling$)' {return 'Launcher'}
+    }
+    'Other'
+}
+function Get-MatchLabel([string]$Family) {
+    switch ($Family) {
+        Cod {'Call of Duty'}
+        Rivals {'Marvel Rivals'}
+        default {Get-Text 'Other games' 'ألعاب أخرى'}
+    }
+}
+function Get-TestRoute([string]$Family) {
+    switch ($Family) {
+        Cod {
+            [pscustomobject]@{
+                Title=(Get-Text 'Private match' 'مباراة خاصة')
+                Prep=(Get-Text 'Wait for shaders to finish if shown. Use the same map, loadout and bot count.' 'انتظر اكتمال الشيدرز إذا ظهر شريطها. ثبّت الخريطة والعتاد وعدد البوتات.')
+                Play=(Get-Text 'Start at one landmark. Sprint to cover, aim, fire and return. Repeat the loop.' 'ابدأ من علامة ثابتة. اركض للساتر، صوّب، أطلق وارجع. كرّر المسار.')
+                Test=(Get-Text 'Try shadows one step lower. Keep render resolution fixed. Restore shadows if visibility suffers.' 'نزّل الظلال درجة وثبّت دقة الرندر. رجّع الظلال إذا ساءت الرؤية.')
+                Note=(Get-Text 'Map, loadout and bots' 'الخريطة والعتاد وعدد البوتات')
+            }
+        }
+        Rivals {
+            [pscustomobject]@{
+                Title=(Get-Text 'Practice Range' 'ساحة التدريب')
+                Prep=(Get-Text 'Choose one hero and one group of targets. Warm up with a full ability rotation.' 'اختَر بطل واحد ومجموعة أهداف ثابتة. جرّب كل القدرات قبل التسجيل.')
+                Play=(Get-Text 'Strafe, fire and use the same abilities in order. Repeat from the same spot.' 'تحرّك يمين ويسار، أطلق واستخدم القدرات بنفس الترتيب. كرّر من نفس المكان.')
+                Test=(Get-Text 'Try effects quality one step lower if available. Restore it if ability cues become harder to see.' 'جرّب خفض جودة المؤثرات درجة إذا متاح. رجّعها إذا صعب تمييز القدرات.')
+                Note=(Get-Text 'Hero and practice route' 'البطل ومسار التدريب')
+            }
+        }
+        default {
+            [pscustomobject]@{
+                Title=(Get-Text 'Repeatable route' 'مسار ثابت')
+                Prep=(Get-Text 'Open a game and warm up in a scene you can repeat. Keep resolution and upscaling fixed.' 'شغّل لعبتك واختر مشهد تقدر تكرّره. ثبّت الدقة وطريقة رفعها.')
+                Play=(Get-Text 'Use the same starting point and actions. Avoid loading screens and menus.' 'ابدأ من نفس الموقع وكرّر نفس الحركات. تجنّب شاشات التحميل والقوائم.')
+                Test=(Get-Text 'Try one graphics setting and undo it if the result is worse.' 'غيّر إعداد رسومي واحد ورجّعه إذا النتيجة أسوأ.')
+                Note=(Get-Text 'Route or scene' 'المسار أو المشهد')
+            }
+        }
+    }
+}
+function Get-FrameAdvice($Family,$Run,[int]$Goal,[int]$Target,[int]$Cap,[bool]$Generated) {
+    if ($Generated) {
+        return (Get-Text 'Generated frames can change the overlay FPS. Use the same mode in A and B. For a base FPS test, turn off frame generation and external scaling in both runs.' 'الإطارات المولّدة تغيّر رقم العداد. ثبّت وضعها في التجربتين. لقياس الأداء الأساسي عطّل توليد الإطارات وبرنامج التحجيم في التجربتين.')
+    }
+    if ($Cap -gt 0 -and $Cap -lt $Target) {
+        return (Get-Text 'Your game cap is below your target. Check the gameplay limit first. Keep the other settings unchanged.' 'الحد أقل من هدفك. راجع حد الإطارات داخل اللعب أول وخلّ باقي الإعدادات ثابتة.')
+    }
+    if ($Family -notin 'Cod','Rivals' -or $Goal -eq 1) {return (Get-TuneAdvice $Goal $Run $Target)}
+    if (!$Run) {return (Get-TestRoute $Family).Test}
+    if ($Run.Stats.Low -ge $Target -and $Run.Stats.OverTwice($Target) -eq 0) {
+        return (Get-Text 'Your slowest 1% met the target. Keep these settings and confirm in another run.' 'أبطأ ١٪ وصلت لهدفك. خلّ الإعدادات وجرّب مرة ثانية للتأكيد.')
+    }
+    if ($Run.Stats.Average -ge $Target -and (!$Cap -or $Cap -gt $Target)) {
+        $where=if ($Family -eq 'Cod') {Get-Text 'Gameplay FPS limit' 'حد إطارات اللعب'} else {Get-Text 'Display settings · Frame Rate Limit' 'إعدادات العرض · حد الإطارات'}
+        return $where+'   /   '+((Get-Text 'Try {0} FPS. Peak FPS may fall. Compare 1% lows and restore the old limit if it feels worse.' 'جرّب {0} إطار. ممكن تقل أعلى إطارات. قارن أبطأ ١٪ ورجّع الحد القديم إذا ساءت التجربة.') -f $Target)
+    }
+    return (Get-TestRoute $Family).Test
+}
+function Get-PairIssue($A,$B) {
+    if (!$A -or !$B) {return ''}
+    if ($A.Source -ne $B.Source -or $A.Stats.App -ne $B.Stats.App -or $A.Stats.Metric -ne $B.Stats.Metric -or
+        !$A.Stats.App -or $A.Stats.App -eq 'CSV' -or $A.Setup.Family -ne $B.Setup.Family) {
+        return (Get-Text 'Game or metric mismatch. Use the same game. CSV files need a matching Application column.' 'اللعبة أو المقياس مختلف. اختَر نفس اللعبة وتأكد من وجود عمود Application في الملفين.')
+    }
+    if ($A.Setup.Route -ne $B.Setup.Route -or $A.Setup.Target -ne $B.Setup.Target -or [bool]$A.Setup.Generated -ne [bool]$B.Setup.Generated) {
+        return (Get-Text 'Match the route, target and frame generation setting before comparing.' 'ثبّت المسار والهدف ووضع توليد الإطارات قبل المقارنة.')
+    }
+    if ($A.Source -eq 'Capture' -and ($A.Stats.Seconds -lt $A.Setup.Length*0.85 -or $B.Stats.Seconds -lt $B.Setup.Length*0.85 -or $A.Setup.Detailed -ne $B.Setup.Detailed)) {
+        return (Get-Text 'Repeat both full runs with the same recording mode.' 'كرّر التجربتين كاملتين بنفس طريقة التسجيل.')
+    }
+    if ($A.Stats.Seconds -lt 10 -or $B.Stats.Seconds -lt 10 -or [math]::Abs($A.Stats.Seconds-$B.Stats.Seconds) -gt [math]::Max(2.0,$A.Stats.Seconds*0.08) -or ($A.Setup.Screen -and $B.Setup.Screen -and $A.Setup.Screen -ne $B.Setup.Screen)) {
+        return (Get-Text 'Repeat on the same monitor for the same duration. Record at least 10 seconds per run.' 'كرّر التجربة على نفس الشاشة ولنفس المدة، عشر ثواني على الأقل لكل مرة.')
+    }
+    ''
+}
