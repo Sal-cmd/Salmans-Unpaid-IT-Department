@@ -98,10 +98,10 @@ try {
 & (Join-Path $PSScriptRoot 'Drivers.ps1')
 & (Join-Path $PSScriptRoot 'Features.ps1')
 & (Join-Path $PSScriptRoot 'DeviceSources.ps1')
-& (Join-Path $PSScriptRoot 'Gaming.ps1')
 foreach ($locale in @('en','ar')) {
     & (Join-Path $src 'GamingWindow.ps1') -Language $locale -TestUI
     & (Join-Path $src 'DriverManager.ps1') -Language $locale -TestUI
 }
 & $launcher -Tool menu -Language en -TestUI
+& (Join-Path $PSScriptRoot 'Gaming.ps1')
 'All offline Windows checks passed.'

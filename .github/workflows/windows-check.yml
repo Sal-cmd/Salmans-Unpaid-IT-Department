@@ -25,7 +25,7 @@ jobs:
 
 
       - name: Exercise pinned PresentMon on a synthetic Windows window
-        if: github.ref == 'refs/heads/release/v1.2'
+        if: ${{ !cancelled() && github.ref == 'refs/heads/release/v1.2' }}
         shell: powershell
         run: |
           powershell.exe -NoProfile -STA -File .\tests\Hosted.ps1

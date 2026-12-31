@@ -59,7 +59,10 @@ try {
         $first=Save-GamePlan $plan (Get-MintExample $true)
         $second=Save-GamePlan $plan ([pscustomobject]@{Stats=$r;Source='File'})
         $list=@(Read-GamePlans)
-        Check-Game ($first -ne $second -and $list.Count -eq 2 -and @($list|Where-Object {$_.Score}).Count -eq 1 -and $list[0].Setup.Note -eq 'ظلال') 'Keep originals, Arabic and exclude demo scores'
+        Check-Game ($first -ne $second) 'Saved paths collided'
+        Check-Game ($list.Count -eq 2) ('Saved preset count '+$list.Count)
+        Check-Game (@($list | Where-Object {$_.Score}).Count -eq 1) 'Exclude practice scores'
+        Check-Game ($list[0].Setup.Note -eq 'ظلال') 'Arabic preset note did not round-trip'
         [IO.File]::WriteAllText((Join-Path $root 'SalmanIT-Game-bad.json'),'{')
         Check-Game (@(Read-GamePlans).Count -eq 2) 'Corrupt profile not ignored'
         [IO.File]::WriteAllText((Join-Path $root 'PresentMon-2.6.1-x64.exe'),'test')

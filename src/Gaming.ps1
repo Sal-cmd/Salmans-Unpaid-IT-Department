@@ -96,8 +96,9 @@ function Get-PingHint($Run,[int]$Second) {
 }
 function Save-GamePlan($Plan,$Run) {
     $folder=Get-MintFolder 'Profiles'
-    $score=if ($Run -and $Run.Source -ne 'Demo') {
-        [pscustomobject]@{Game=$Run.Stats.App;Fps=[math]::Round($Run.Stats.Average,1);Low=[math]::Round($Run.Stats.Low,1);Spikes=$Run.Stats.Spikes;Seconds=[math]::Round($Run.Stats.Seconds,1)}
+    $score=$null
+    if ($Run -and $Run.Source -ne 'Demo') {
+        $score=[pscustomobject]@{Game=$Run.Stats.App;Fps=[math]::Round($Run.Stats.Average,1);Low=[math]::Round($Run.Stats.Low,1);Spikes=$Run.Stats.Spikes;Seconds=[math]::Round($Run.Stats.Seconds,1)}
     }
     $record=[pscustomobject]@{Schema=1;Saved=(Get-Date -Format 'yyyy-MM-dd HH:mm:ss');Setup=$Plan;Score=$score}
     $path=Join-Path $folder ((New-BackupName 'Game')+'.json')
@@ -111,7 +112,7 @@ function Read-GamePlans {
         try {
             $item=[IO.File]::ReadAllText($f.FullName) | ConvertFrom-Json
             $p=$item.Setup
-            if ($item.Schema -eq 1 -and $p.Game -is [string] -and $p.Game.Length -in (1..100) -and $p.Target -in (1..1000) -and $p.Cap -ge 0 -and $p.Cap -le 1000 -and $p.Goal -in 0,1 -and $p.Note -is [string] -and $p.Note.Length -le 120) { $item }
+            if ($item.Schema -eq 1 -and $p.Game -is [string] -and $p.Game.Length -gt 0 -and $p.Game.Length -le 100 -and [int]$p.Target -ge 1 -and [int]$p.Target -le 1000 -and $p.Cap -ge 0 -and $p.Cap -le 1000 -and [int]$p.Goal -in 0,1 -and $p.Note -is [string] -and $p.Note.Length -le 120) { $item }
         } catch {}
     }
 }
