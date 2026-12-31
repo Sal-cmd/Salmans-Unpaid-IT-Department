@@ -32,7 +32,7 @@ jobs:
           path: ${{ runner.temp }}/Mint-Views/*.png
           if-no-files-found: warn
           retention-days: 2
-      - name: Exercise pinned PresentMon on a synthetic Windows window
+      - name: Verify two 60-second Direct3D captures, the comparison and PNG export
         if: ${{ !cancelled() && github.ref == 'refs/heads/release/v1.2' }}
         shell: powershell
         run: |

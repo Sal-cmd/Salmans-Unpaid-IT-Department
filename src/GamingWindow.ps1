@@ -218,7 +218,14 @@ function Update-ScreenInfo {
     $kind=$g.Family
     if ($measured.Setup.Family) {$kind=$measured.Setup.Family}
     if ($g.Demo) {$measured=$null}
-    $v.Advice.Text=Get-FrameAdvice $kind $measured $v.Goal.SelectedIndex ([int]$v.Target.Text) ([int]$v.Cap.Text) ([bool]$v.Generated.IsChecked)
+    if ($measured.Setup) {
+        $plan=$measured.Setup
+        $v.AdviceLabel.Text=((Get-Text 'Next setting to test after {0}' 'الإعداد اللي تجرّبه بعد {0}') -f $g.Series)
+        $v.Advice.Text=Get-FrameAdvice $kind $measured $plan.Goal $plan.Target $plan.Cap $plan.Generated
+    } else {
+        $v.AdviceLabel.Text=Get-Text 'Next setting to test' 'الإعداد اللي تجرّبه'
+        $v.Advice.Text=Get-FrameAdvice $kind $measured $v.Goal.SelectedIndex ([int]$v.Target.Text) ([int]$v.Cap.Text) ([bool]$v.Generated.IsChecked)
+    }
     Show-TimingCards
 }
 function Show-History {
@@ -441,11 +448,15 @@ function Use-Run($Run,$Plan) {
         $v.Status.Text=Get-Text 'Incomplete recording. Choose a full run or record this step again. Keep playing until the timer ends.' 'التسجيل ناقص. اختر تسجيل كامل أو أعد هالخطوة. خلك داخل اللعبة لين ينتهي الوقت.'
         return
     }
+    if ($Run.Source -eq 'File' -and (Get-GameFamily $Run.Stats.App) -eq 'Launcher') {
+        $v.Status.Text=Get-Text 'The main stream in this file is a launcher or utility. Choose a recording of the game itself.' 'الملف هذا للمشغّل أو أداة ثانية. اختَر تسجيل اللعبة نفسها.'
+        return
+    }
     if ($g.Demo -or $g.B) { $g.A=$null; $g.B=$null }
     $g.Demo=$false
     if ($Run.Source -eq 'File') {
         $detected=Get-GameFamily $Run.Stats.App
-        if ($detected -in 'Cod','Rivals') { $Plan.Family=$detected }
+        if ($detected -in 'Cod','Rivals' -or !$Run.RecordedSetup) { $Plan.Family=$detected }
         $Plan.Game=$Run.Stats.App
         if (!$g.A) { Set-PlanFields $Plan }
         $v.GameList.SelectedIndex=0
@@ -503,7 +514,7 @@ function Start-Recording {
     $targetGame=$g.Games[$v.GameList.SelectedIndex-1]
     $plan=Get-Selections
     $kind=Get-GameFamily $plan.Game
-    if ($kind -eq 'Launcher' -or ($kind -in 'Cod','Rivals' -and $kind -ne $plan.Family)) {
+    if ($kind -eq 'Launcher' -or $kind -ne $plan.Family) {
         $v.Status.Text=Get-Text 'Choose the actual game window and matching profile. Skip its launcher.' 'اختر اللعبة نفسها وملفها الصحيح وتخطّ المشغّل.'
         return
     }
@@ -628,7 +639,7 @@ $v.GameList.Add_SelectionChanged({
     if ($family -eq 'Launcher') {
         $v.GameList.SelectedIndex=0
         $v.Status.Text=Get-Text 'That is a launcher or utility. Open the actual game and press Refresh.' 'هذا مشغّل أو أداة. افتح اللعبة نفسها واضغط تحديث.'
-    } elseif ($family -in 'Cod','Rivals') {
+    } elseif ($family -in 'Cod','Rivals','Other') {
         if ($g.A -and !$g.Demo -and $family -ne $g.Family) {
             $v.GameList.SelectedIndex=0
             $v.Status.Text=Get-Text 'Choose Start over before switching games.' 'اضغط من جديد قبل تغيير اللعبة.'
@@ -851,9 +862,14 @@ if ($TestUI) {
     if ($v.Network.IsEnabled -or $v.Import.IsEnabled -or !$v.Capture.IsEnabled) {throw 'Mixed recording methods allowed'}
     Use-Run $bad (Get-Selections)
     if ($g.A -ne $a -or $g.B) {throw 'Incomplete recording changed the pair'}
+    $v.Cap.Text='0'
+    if ($v.Advice.Text -ne (Get-FrameAdvice $g.A.Setup.Family $g.A $g.A.Setup.Goal $g.A.Setup.Target $g.A.Setup.Cap $g.A.Setup.Generated)) {throw 'Advice failed to follow current result'}
     $b=Get-MintExample $true; $b.Source='Capture'
     Use-Run $b (Get-Selections)
     if (!$g.B -or !$v.Import.IsEnabled -or !$v.Capture.IsEnabled) {throw 'Pair did not unlock'}
+    $wrong=Get-MintExample $true; $wrong.Source='File';$wrong.Stats.App='Steam.exe'
+    Use-Run $wrong (Get-Selections)
+    if ($g.A -ne $a -or $g.B -ne $b) {throw 'Launcher replaced the actual pair'}
     $win.Width=760; $win.Height=525; $win.UpdateLayout()
     if ($v.SharePicture.ActualWidth -lt 72 -or $v.Practice.ActualWidth -lt 57 -or $v.Done.ActualHeight -lt 25) {throw 'Small screen controls lost'}
     if ($v.RouteArt.IsVisible) {throw 'Compact mode missing'}

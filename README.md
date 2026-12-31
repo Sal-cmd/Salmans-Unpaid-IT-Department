@@ -67,9 +67,19 @@ Check **Frame generation or Lossless Scaling is on** if applicable. Keep it the 
 
 Recordings can include your route, notes, game process and display settings. Keep that information private. If you move a recording, move its matching **.mint.json** with it. The CSV contains timing values only alongside PresentMon's process and graphics fields.
 
+**From the Windows app** · Open any picture for a full-size view. The examples use sample data.
+
+| Call of Duty | Marvel Rivals | Save the result |
+| --- | --- | --- |
+| [![Choose a game window, set your FPS target and press Record A.](docs/screens/Cod-en.png)](docs/screens/Cod-en.png) | [![Try example shows two 60-second runs. Choose a bar to see details.](docs/screens/Rivals-en.png)](docs/screens/Rivals-en.png) | [![Save result PNG appears after B. The sample picture is marked Example only.](docs/screens/Result-en.png)](docs/screens/Result-en.png) |
+
+After B, use **Slowest frame in A** and **Slowest frame in B** to inspect the worst seconds. **Save result PNG** saves one picture on your PC. It leaves out names of processes, notes, route details, computer identifiers and file paths. If you tried the demo, **Save example PNG** labels it as an example. Nothing is sent.
+
+A short or mismatched B leaves A in place. Record B again with the original duration, profile, display, route, frame generation and sensor settings. Keep your CSV files beside their matching **.mint.json** files. Two ordinary CSVs can show differences, but Mint cannot confirm their settings.
+
 ## Your first game test
 
-**[Open the five-picture guide](docs/First-Test.html)** from the extracted ZIP, or click **Pictures** in Game test. On GitHub, use the pictures above.
+**[Open the picture guide](docs/First-Test.html)** from the extracted ZIP, or click **Pictures** in Game test. On GitHub, use the pictures above.
 
 1. **Game test → Open game test → Try example.** Look for **EXAMPLE ONLY**. Click a red bar. Both graphs use sample numbers. Nothing is downloaded.
 2. Start a game. Get past the menus and warm it up. Press **Alt + Tab**, click **Refresh** and select the game window. If you only see the launcher, go back into the game and refresh again.
@@ -201,7 +211,7 @@ From a reviewed local checkout on Windows, run the following in Windows PowerShe
 powershell.exe -NoProfile -STA -File .\tests\Smoke.ps1
 ```
 
-The suite tests driver selection, missing devices, backup failures, interrupted downloads and mixed installation results with simulated data. It parses the PowerShell scripts, loads both desktop layouts, checks task names, cancellation and ping calculations, then uses disposable files to exercise scanning, backup, changed sources, Unicode paths and overwrite prevention. It avoids live installations, repairs, network probes and disk cleanup. On release/v1.2, an additional Windows job exercises the verified PresentMon binary and a Direct3D window, and attempts a public ASUS product page lookup. The **Windows tests** workflow in GitHub Actions runs this suite, including checks for dashboard states, snapshot comparison, report privacy, star ratings, receipt PNG export and the ping graph using sample data. The optional `node tests/Guide.cjs` test simulates the guide controls without opening a browser.
+The suite tests driver selection, missing devices, backup failures, interrupted downloads and mixed installation results with simulated data. It parses the PowerShell scripts, loads both desktop layouts, checks task names, cancellation and ping calculations, then uses disposable files to exercise scanning, backup, changed sources, Unicode paths and overwrite prevention. It avoids live installations, repairs, network probes and disk cleanup. On release/v1.2, an additional Windows job records two 60-second runs of a synthetic Direct3D window with the verified PresentMon binary. It reopens both results, checks the comparison and creates a PNG. It also attempts a public ASUS product page lookup. The **Windows tests** workflow in GitHub Actions runs this suite, including checks for dashboard states, snapshot comparison, report privacy, star ratings, receipt PNG export and the ping graph using sample data. The optional `node tests/Guide.cjs` test simulates the guide controls without opening a browser.
 
 See [the release checklist](docs/TESTING.md) before publishing a stable build.
 

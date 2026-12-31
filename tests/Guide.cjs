@@ -21,6 +21,15 @@ for(const file of fs.readdirSync('src').filter(n=>n.endsWith('.xaml'))){
 const quick=fs.readFileSync('docs/First-Test.html','utf8');
 for (const pic of ["10-Game-Test.png","11-Record.png","12-Compare.png","13-Drivers.png","14-Manufacturer.png"]) assert(quick.includes('src="walkthrough/'+pic+'"'),pic);
 assert(html.includes('href="First-Test.html"'));
+for(const lang of ['en','ar']) {
+ const md=fs.readFileSync(lang==='en'?'README.md':'README.ar.md','utf8');
+ for(const view of ['Cod','Rivals','Result']){
+  const relative='screens/'+view+'-'+lang+'.png';
+  assert(quick.includes('src="'+relative+'"')&&md.includes('docs/'+relative),'Missing panel '+relative);
+  const bytes=fs.readFileSync('docs/'+relative);
+  assert(bytes.readUInt32BE(16)>=1000 && bytes.readUInt32BE(20)>=700,'Image too small '+relative);
+ }
+}
 const catalog=JSON.parse(fs.readFileSync('src/catalog.json','utf8'));
 class El{
  constructor(tag){this.tag=tag;this.content='';this.children=[];this.attr={}}

@@ -1,6 +1,6 @@
 # Mint v1.2.0-beta.2 · Gaming & Drivers Edition
 
-This is the second Windows 11 test build. Windows PowerShell 5.1 is built in. The app is unsigned. Review the source and follow your device policy. Use a new folder and keep the files together. Find [startup help](Startup-Help.html) and the [five-picture test guide](First-Test.html) in docs.
+This is the second Windows 11 test build. Windows PowerShell 5.1 is built in. The app is unsigned. Review the source and follow your device policy. Use a new folder and keep the files together. Find [startup help](Startup-Help.html) and the [picture guide](First-Test.html) in docs.
 
 ## What changed in Beta 2
 
@@ -9,6 +9,8 @@ This is the second Windows 11 test build. Windows PowerShell 5.1 is built in. Th
 - Compare average FPS, 1% low and the 99th percentile of frame time. Mint shows the time allowed for your target FPS and counts frames taking more than twice that long. A high average can hide uneven delivery.
 - Keep the target, route and frame generation state fixed between A and B. The profiles offer a manual change to test. Mint cannot check what you selected inside the game.
 - Keep the matching **.mint.json** next to the CSV to restore the route, settings, note and readings. An altered CSV loses its automatic connection to those notes. Plain CSVs from other tools need an Application column for comparisons.
+- Use **Slowest frame in A** or **Slowest frame in B** to jump directly to a hitch. **Save result PNG** exports one picture with the profile, timing values and frame charts. Notes, process names, file paths and device identifiers are excluded. Demo pictures are marked **EXAMPLE ONLY**.
+- If B is cut short, A remains available. Settings stay locked during a pair, apart from your test goal, cap and notes. Keep the recording mode and ping option consistent. If only one file has matching settings, the app asks you to check the files.
 - First preview recordings and presets remain readable. Use a new installation folder and keep your recordings. The main release is unchanged.
 
 **Start without a game** — Double-click `START-HERE.cmd`, choose **Game test → Open game test → Try example**. Click a red bar. Those are sample numbers. The first real recording asks before fetching the pinned x64 PresentMon helper. **Import CSV** works offline.
@@ -29,6 +31,8 @@ This is the second Windows 11 test build. Windows PowerShell 5.1 is built in. Th
 النسخة غير موقّعة. راجع الملفات وتعليمات جهازك. فك الضغط في مجلد جديد وافتح `START-HERE.cmd`. اضغط **العربية** ثم **اختبار اللعب ← افتح اختبار اللعب ← جرّب المثال**. [الشرح بالصور](First-Test.html#ar) و[مساعدة التشغيل](Startup-Help.html) موجودين في مجلد docs.
 
 جرّب نفس المسار قبل وبعد تعديل خيار واحد. قارن الإطارات البطيئة والقراءات والبنق الاختياري. تأكد من تردد الشاشة والحد داخل اللعبة. تقدر تحفظ إعدادات الاختبار وترجعها، وتعدّل خيارات اللعبة بنفسك.
+
+بعد تسجيل A وB اضغط زر أبطأ إطار لكل تجربة لمراجعة التقطيع. تقدر تحفظ صورة النتيجة محليًا بدون ملاحظاتك وأسماء الملفات. إذا كانت التجربة الثانية قصيرة، أعدها وبتبقى الأولى عندك.
 
 من إدارة التعريفات شوف وش عرض ويندوز وقارنه بصفحة الشركة أو برقم الإصدار المقترح من برنامج ثاني. في أول تجربة اكتفِ بالمقارنة بدون تثبيت.
 

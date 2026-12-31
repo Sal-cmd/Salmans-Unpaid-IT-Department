@@ -331,7 +331,7 @@ function renderPictures(){
   const gallery=walkthroughFiles.map((name,i)=>
     '<a href="walkthrough/'+name+'" target="_blank" rel="noopener"><img width="1800" height="2250" src="walkthrough/'+name+'" alt="'+descriptions[i]+'">'+captions[i]+'</a>'
   ).join('');
-  $('quickTest').textContent=tr('Game test and driver help in five pictures →','اختبار اللعب والتعريفات في خمس صور ←');
+  $('quickTest').textContent=tr('Game test and driver picture guide →','شرح اختبار اللعب والتعريفات بالصور ←');
   $('quickTest').href=tr('First-Test.html','First-Test.html#ar');
   $('walkthroughLabel').innerHTML=icon(15,17)+label;
   $('openPictures').textContent=label;
