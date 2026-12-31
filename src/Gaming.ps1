@@ -5,6 +5,20 @@ function Initialize-Frames {
         Add-Type -TypeDefinition ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'GameMetrics.cs'))) -Language CSharp -ErrorAction Stop
     }
 }
+function ConvertTo-MintSamples($Readings,[double]$Seconds) {
+    $rows=foreach ($row in ($Readings | Select-Object -First 180)) {
+        $sample=@{}
+        foreach ($k in 'At','Cpu','Gpu','Vram','Disk','Local','Web') {
+            $value=$row.$k
+            if ($value -isnot [double] -and $value -isnot [int] -and $value -isnot [long] -and $value -isnot [decimal]) {continue}
+            if ([double]::IsNaN($value) -or [double]::IsInfinity($value) -or $value -lt -1 -or $value -gt 1e8) { continue }
+            if ($k -in 'Cpu','Gpu' -and $value -gt 100) {continue}
+            $sample[$k]=[double]$value
+        }
+        if ($sample.ContainsKey('At') -and $sample.At -ge -0.5 -and $sample.At -le $Seconds+0.5) { [pscustomobject]$sample }
+    }
+    $rows | Sort-Object At
+}
 function Import-FrameRun([string]$File) {
     $source=[IO.FileInfo]::new($File)
     if (!$source.Exists -or $source.Extension -ne '.csv' -or (Test-SkipItem $source)) { throw 'Header' }
@@ -17,7 +31,7 @@ function Import-FrameRun([string]$File) {
             $fi=[IO.FileInfo]::new($meta)
             if ($fi.Length -lt 512KB -and !(Test-SkipItem $fi)) {
                 $items=[IO.File]::ReadAllText($meta) | ConvertFrom-Json
-                $samples=@($items | Where-Object { $null -ne $_.At -and [double]$_.At -ge -0.5 -and [double]$_.At -le $stats.Seconds+0.5 } | Select-Object -First 180)
+                $samples=@(ConvertTo-MintSamples $items $stats.Seconds)
             }
         } catch { $samples=@() }
     }

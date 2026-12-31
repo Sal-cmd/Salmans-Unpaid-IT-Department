@@ -52,6 +52,12 @@ $v.Status.Text=Get-Text 'First visit? Click Try example. No downloads or PC chan
 [void]$v.Goal.Items.Add((Get-Text 'Smoothness' 'السلاسة'))
 [void]$v.Goal.Items.Add((Get-Text 'Image quality' 'جودة الصورة'))
 $v.Goal.SelectedIndex=0
+[void]$v.Signal.Items.Add('CPU / GPU')
+[void]$v.Signal.Items.Add((Get-Text 'Ping' 'البنق'))
+[void]$v.Signal.Items.Add('VRAM')
+[void]$v.Signal.Items.Add((Get-Text 'Disk activity' 'نشاط القرص'))
+$v.Signal.SelectedIndex=0
+[Windows.Automation.AutomationProperties]::SetName($v.Signal,(Get-Text 'Graph for the selected run' 'الرسم البياني للتجربة المحددة'))
 $secondsList=@(30,60,120)
 foreach ($duration in $secondsList) {[void]$v.Duration.Items.Add(("$duration "+(Get-Text 'sec' 'ثانية')))}
 $v.Duration.SelectedIndex=1
@@ -127,9 +133,9 @@ function Show-History {
 function Set-PlanFields($Setup) {
     $v.Target.Text=[string]$Setup.Target; $v.Cap.Text=[string]$Setup.Cap; $v.Goal.SelectedIndex=[int]$Setup.Goal
     $v.Note.Text=[string]$Setup.Note
-    $v.Detailed.IsChecked=($Setup.Detailed -eq $true)
+    if ($v.Detailed.IsEnabled) { $v.Detailed.IsChecked=($Setup.Detailed -eq $true) }
     if ($v.Screen.Items.Contains($Setup.Screen)) { $v.Screen.SelectedItem=$Setup.Screen }
-    if ($secondsList -contains [int]$Setup.Length) { $v.Duration.SelectedIndex=[array]::IndexOf($secondsList,[int]$Setup.Length) }
+    if ($v.Duration.IsEnabled -and $secondsList -contains [int]$Setup.Length) { $v.Duration.SelectedIndex=[array]::IndexOf($secondsList,[int]$Setup.Length) }
     $v.GameList.SelectedIndex=0
     for ($i=0;$i -lt $g.Games.Count;$i++) { if ($g.Games[$i].ProcessName -eq $Setup.Game) { $v.GameList.SelectedIndex=$i+1;break } }
     $g.Current=$Setup.Game
@@ -143,6 +149,66 @@ function Format-Reading($Value,[string]$Unit) {
     if ($null -eq $Value -or $Value -lt 0) {return '—'}
     return ([string]$Value+$Unit)
 }
+function Draw-Readings {
+    $run=$g[$g.Series]
+    $plot=$v.Trace
+    $plot.Children.Clear()
+    if (!$run -or !$run.Samples.Count) { $v.TracePanel.Visibility='Collapsed';return }
+    $v.TracePanel.Visibility='Visible'
+    $mode=$v.Signal.SelectedIndex
+    $fields=@('Cpu','Gpu'); $units='%';$top=100.0
+    if ($mode -eq 1) {$fields=@('Local','Web'); $units='ms';$top=10.0}
+    if ($mode -eq 2) {$fields=@('Vram');$units='MiB';$top=1.0}
+    if ($mode -eq 3) {$fields=@('Disk');$units='MiB/s';$top=1.0}
+    $colors=@('#63E5C2','#FFCF80')
+    $labels=@{Cpu='CPU';Gpu='GPU';Local=(Get-Text 'Router' 'الراوتر');Web=(Get-Text 'Internet' 'الإنترنت');Vram='VRAM';Disk=(Get-Text 'Disk' 'القرص')}
+    $valid=0
+    foreach ($name in $fields) {
+        foreach ($s in $run.Samples) {
+            if ($null -ne $s.$name -and $s.$name -ge 0) {
+                $valid++
+                $top=[math]::Max($top,[double]$s.$name)
+            }
+        }
+    }
+    $v.KeyOne.Text=$labels[$fields[0]]
+    $v.KeyTwo.Text=if ($fields.Count -gt 1) {$labels[$fields[1]]} else {''}
+    $top=[math]::Ceiling($top)
+    $v.TraceScale.Text=($g.Series+'    0–'+$top+' '+$units)
+    $v.EmptyTrace.Visibility=if ($valid) {'Collapsed'} else {'Visible'}
+    $v.EmptyTrace.Text=if ($mode -eq 1) {
+        Get-Text 'No replies recorded. Enable ping before recording to compare your connection.' 'ما سجلنا ردود. فعّل فحص البنق قبل التسجيل عشان تقارن اتصالك.'
+    } else { Get-Text 'No readings for this sensor.' 'ما توفرت قراءات لهذا القياس.' }
+    $plot.Visibility=if ($valid) {'Visible'} else {'Collapsed'}
+    if (!$valid -or $plot.ActualWidth -lt 1) {return}
+    $step=$plot.ActualWidth/$run.Stats.Peaks.Count
+    for ($k=0;$k -lt $fields.Count;$k++) {
+        $name=$fields[$k]
+        $prev=$null
+        foreach ($s in $run.Samples) {
+            if ($null -eq $s.$name -or $s.$name -lt 0) {$prev=$null;continue}
+            $x=[math]::Max(1.5,[math]::Min([double]($s.At*$step),[double]($plot.ActualWidth-1.5)))
+            $y=51-47*$s.$name/$top
+            if ($prev -and $s.At-$prev.At -le 2.5) {
+                $l=[Windows.Shapes.Line]::new()
+                $l.X1=$px;$l.Y1=$py;$l.X2=$x;$l.Y2=$y
+                $l.Stroke=$colors[$k];$l.StrokeThickness=1.6;$l.IsHitTestVisible=$false
+                [void]$plot.Children.Add($l)
+            }
+            $dot=[Windows.Shapes.Ellipse]::new()
+            $dot.Width=$dot.Height=3.5;$dot.Fill=$colors[$k]
+            $dot.ToolTip=('{0} s   {1}   {2} {3}' -f $s.At,$labels[$name],$s.$name,$units)
+            [Windows.Controls.Canvas]::SetLeft($dot,($x-1.75))
+            [Windows.Controls.Canvas]::SetTop($dot,($y-1.75))
+            [void]$plot.Children.Add($dot)
+            $px=$x;$py=$y;$prev=$s
+        }
+    }
+    $marker=[Windows.Shapes.Line]::new()
+    $marker.X1=$marker.X2=($g.Second+0.5)*$step;$marker.Y2=55
+    $marker.Stroke='White';$marker.StrokeDashArray='2 2';$marker.IsHitTestVisible=$false
+    [void]$plot.Children.Add($marker)
+}
 function Show-Second([string]$Series,[int]$Index) {
     $run=$g[$Series]
     if (!$run) {return}
@@ -152,6 +218,18 @@ function Show-Second([string]$Series,[int]$Index) {
     $v.Focus.Text=('{0}   ·   {1:00} s   ·   {2:N1} ms   ·   GPU busy {3}' -f $Series,$i,$run.Stats.Peaks[$i],(Format-Reading ([math]::Round([double]$run.Stats.Busy[$i],1)) ' ms'))
     $v.Reading.Text=('CPU {0}    GPU {1}    VRAM {2}    Disk {3}    Router {4}    Web {5}' -f (Format-Reading $sample.Cpu '%'),(Format-Reading $sample.Gpu '%'),(Format-Reading $sample.Vram ' MiB'),(Format-Reading $sample.Disk ' MiB/s'),(Format-Reading $sample.Local ' ms'),(Format-Reading $sample.Web ' ms'))
     $v.Clue.Text=Get-PingHint $run $i
+    foreach ($id in 'A','B') {
+        $canvas=$v['Graph'+$id]
+        if ($canvas.Tag) {$canvas.Children.Remove($canvas.Tag);$canvas.Tag=$null}
+        if ($Series -eq $id -and $canvas.ActualWidth -gt 0) {
+            $tick=[Windows.Shapes.Line]::new()
+            $tick.X1=$tick.X2=($i+0.5)*$canvas.ActualWidth/$run.Stats.Peaks.Count
+            $tick.Y2=80;$tick.Stroke='White';$tick.StrokeDashArray='2 2';$tick.IsHitTestVisible=$false
+            $canvas.Tag=$tick
+            [void]$canvas.Children.Add($tick)
+        }
+    }
+    Draw-Readings
     Update-ScreenInfo
 }
 function Draw-Charts {
@@ -209,6 +287,8 @@ function Paint-Game {
         $v.Reading.Text=''
         $v.Clue.Text=Get-Text 'Warm up first. Change just one setting between runs. Keep the route and test length the same.' 'شغّل اللعبة شوي. غيّر خيار واحد بس بين التجربتين وكرّر نفس المسار والمدة.'
         $v.Scale.Text=''
+        $v.TracePanel.Visibility='Collapsed'
+        $v.Trace.Children.Clear()
         $v.Explain.Text=Get-Text 'The example uses made-up frames. Real captures use the official PresentMon helper. Import CSV also works without the helper.' 'المثال بأرقام للتجربة. التسجيل الفعلي يحتاج أداة PresentMon الرسمية. استيراد ملف CSV يشتغل بدونها.'
     } else {
         $v.Lead.Text=Get-DeltaNote $g.A $g.B
@@ -419,9 +499,18 @@ $v.Target.Add_TextChanged({Update-ScreenInfo})
 $v.Cap.Add_TextChanged({Update-ScreenInfo})
 $v.Screen.Add_SelectionChanged({if ($v.Screen.SelectedIndex -ge 0) {Update-ScreenInfo}})
 $v.Goal.Add_SelectionChanged({Update-ScreenInfo})
+$v.Signal.Add_SelectionChanged({if ($g.Ready -and $g.A) {Draw-Readings}})
+$v.Trace.Add_SizeChanged({if ($g.Ready -and $g.A) {Draw-Readings}})
+$v.Trace.Add_MouseLeftButtonDown({
+    param($sender,$e)
+    if ($g.A -and $sender.ActualWidth -gt 0) {
+        $slot=[int][math]::Floor($e.GetPosition($sender).X/$sender.ActualWidth*$g[$g.Series].Stats.Peaks.Count)
+        Show-Second $g.Series $slot
+    }
+})
 foreach ($graph in $v.GraphA,$v.GraphB) {
     $graph.Cursor='Hand'
-    $graph.Add_SizeChanged({if ($g.Ready -and $g.A) { Draw-Charts }})
+    $graph.Add_SizeChanged({if ($g.Ready -and $g.A) { Draw-Charts; Show-Second $g.Series $g.Second }})
     $graph.Add_MouseLeftButtonDown({
         param($sender,$e)
         $side=$sender.Name.Substring(5)
@@ -452,6 +541,15 @@ if ($TestUI) {
     if (!$g.Demo -or $v.GraphA.Children.Count -lt 60 -or !$v.SummaryB.Text.Contains('FPS')) { throw 'Game example drawing failed' }
     Show-Second 'B' 5
     if ($g.Second -ne 5 -or !$v.Reading.Text.Contains('VRAM')) {throw 'Selecting a bar failed'}
+    foreach ($sel in 0,1,2,3) {
+        $v.Signal.SelectedIndex=$sel
+        $win.UpdateLayout()
+        if ($v.Trace.Children.Count -lt 60 -or !$v.TraceScale.Text.StartsWith('B')) {throw ('Timeline failed '+$sel)}
+    }
+    $g.B.Samples=@()
+    Show-Second 'B' 5
+    if ($v.TracePanel.Visibility -ne 'Collapsed') {throw 'Missing data should never produce a chart'}
+    $v.Signal.SelectedIndex=0
     $v.Reset.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     if ($g.A -or $g.B -or $g.Job) {throw 'Reset leaked data'}
     $v.GameList.SelectedIndex=1
@@ -467,7 +565,7 @@ if ($TestUI) {
     $v.Undo.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     if ($v.Cap.Text -ne '90') {throw 'Undo failed'}
     $win.Close()
-    'Both timing charts, sensor sample, restore and undo passed.'
+    'Both frame charts, all four sensor views, missing readings, restore and undo passed.'
     return
 }
 try {[void]$win.ShowDialog()} finally { $timer.Stop() }

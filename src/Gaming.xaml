@@ -94,6 +94,16 @@
          <Canvas Name="GraphB" ClipToBounds="True" Height="80" FlowDirection="LeftToRight" Background="#091520"/>
        </StackPanel>
        <TextBlock Name="Scale" Style="{StaticResource hint}"/>
+       <StackPanel Name="TracePanel" Visibility="Collapsed" Margin="0,2,0,9">
+         <WrapPanel Margin="0,0,0,5">
+           <ComboBox Name="Signal" MinWidth="145" Margin="0,0,12,0" FontSize="13"/>
+           <TextBlock Name="KeyOne" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="#63E5C2" FontWeight="SemiBold"/>
+           <TextBlock Name="KeyTwo" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="#FFCF80" FontWeight="SemiBold"/>
+           <TextBlock Name="TraceScale" VerticalAlignment="Center" Foreground="#BED1DF" FlowDirection="LeftToRight"/>
+         </WrapPanel>
+         <Canvas Name="Trace" ClipToBounds="True" Height="55" FlowDirection="LeftToRight" Background="#091520" Cursor="Hand"/>
+         <TextBlock Name="EmptyTrace" Style="{StaticResource hint}"/>
+       </StackPanel>
        <Border Background="#1D3543" Padding="11,9" CornerRadius="7">
         <StackPanel>
          <TextBlock Name="Focus" FontWeight="SemiBold" FontSize="14" Foreground="#C3E0FA"/>

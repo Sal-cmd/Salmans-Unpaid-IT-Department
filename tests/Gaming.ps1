@@ -8,6 +8,9 @@ function Check-Game($Condition,$Message) { if (!$Condition) {throw $Message} }
 $root=Join-Path ([IO.Path]::GetTempPath()) ('Mint-game-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($root)
 try {
+    $demoData=@(@{At=22;Cpu=42},@{At=1.2;Cpu=40;Gpu=77;Local=-1;Web='invalid';Disk=[double]::NaN},@{At=0;Vram=4400;Cpu=999},@{At='bad'})
+    $checked=@(ConvertTo-MintSamples $demoData 20)
+    Check-Game ($checked.Count -eq 2 -and $checked[0].At -eq 0 -and $null -eq $checked[0].Cpu -and $checked[1].Gpu -eq 77 -and $checked[1].Local -eq -1 -and $null -eq $checked[1].Disk -and $null -eq $checked[1].Web) 'Sidecar validation'
     $file=Join-Path $root 'a test [1].csv'
     $csv=@('Application,ProcessID,SwapChainAddress,CPUStartQPC,FrameTime,GPUBusy')
     $csv+=@(foreach ($i in 1..100) {
