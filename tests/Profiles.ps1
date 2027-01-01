@@ -50,10 +50,11 @@ try {
     }
     # A higher volume of late frames can be caused by a higher frame rate.
     # At 240 FPS both of these fixed runs miss the 8.33 ms threshold.
+    $comparisonCsv=Join-Path $root 'HighTarget.csv'
     $stable=@(foreach ($dt in 10,9) {
         $interval="cod26-cod.exe,12,abc,$dt"+[Environment]::NewLine
-        [IO.File]::WriteAllText($csv,$header+($interval*[int][math]::Floor(30000/$dt)))
-        [pscustomobject]@{Source='Capture';Stats=[Mint12.Frames]::Read($csv,12);Setup=@{Target=240}}
+        [IO.File]::WriteAllText($comparisonCsv,$header+($interval*[int][math]::Floor(30000/$dt)))
+        [pscustomobject]@{Source='Capture';Stats=[Mint12.Frames]::Read($comparisonCsv,12);Setup=@{Target=240}}
     })
     foreach ($Language in 'en','ar') {
         $higher=Get-PairVerdict $stable[0] $stable[1]
