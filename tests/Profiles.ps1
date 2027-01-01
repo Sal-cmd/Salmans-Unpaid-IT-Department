@@ -48,6 +48,21 @@ try {
         try {$null=$r.OverTwice($n)} catch {$bad=$true}
         Assert-Profile $bad 'Out of range target accepted'
     }
+    # A higher volume of late frames can be caused by a higher frame rate.
+    # At 240 FPS both of these fixed runs miss the 8.33 ms threshold.
+    $stable=@(foreach ($dt in 10,9) {
+        $interval="cod26-cod.exe,12,abc,$dt"+[Environment]::NewLine
+        [IO.File]::WriteAllText($csv,$header+($interval*[int][math]::Floor(30000/$dt)))
+        [pscustomobject]@{Source='Capture';Stats=[Mint12.Frames]::Read($csv,12);Setup=@{Target=240}}
+    })
+    foreach ($Language in 'en','ar') {
+        $higher=Get-PairVerdict $stable[0] $stable[1]
+        $lower=Get-PairVerdict $stable[1] $stable[0]
+        Assert-Profile ($higher -match '^B led|أفضل في ب' -and $lower -match '^A led|أفضل في أ') 'High target hid the FPS change'
+        $stable[1].Stats.Worst=47
+        Assert-Profile ((Get-PairVerdict $stable[0] $stable[1]) -match 'Mixed|متباينة') 'Worse hitch incorrectly dismissed'
+        $stable[1].Stats.Worst=9
+    }
     foreach ($Language in 'en','ar') {
         $a=Get-MintExample $false
         $b=Get-MintExample $true

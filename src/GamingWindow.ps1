@@ -254,8 +254,14 @@ function Set-PlanFields($Setup) {
     if ($v.Duration.IsEnabled -and $secondsList -contains [int]$Setup.Length) { $v.Duration.SelectedIndex=[array]::IndexOf($secondsList,[int]$Setup.Length) }
     $g.Picking=$true
     $v.GameList.SelectedIndex=0
+    # Imported presets can include .exe. Windows ProcessName omits it.
+    # Still require exactly one match for this executable, even if a game hub is open.
+    $savedName=[string]$Setup.Game
+    if ((Get-GameFamily $savedName) -in 'Cod','Rivals') {
+        $savedName=$savedName -replace '\.exe$',''
+    }
     $eligible=@(for ($i=0;$i -lt $g.Games.Count;$i++) {
-        if ($g.Games[$i].ProcessName -eq $Setup.Game) {$i+1}
+        if ($g.Games[$i].ProcessName -eq $savedName) {$i+1}
     })
     if ($eligible.Count -eq 1) {$v.GameList.SelectedIndex=$eligible[0]}
     $g.Picking=$false
@@ -880,6 +886,11 @@ if ($TestUI) {
     if ($v.Detailed.IsChecked -or !$v.Chime.IsChecked) {throw 'Unexpected recording defaults'}
     $v.Cod.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     if ($g.Family -ne 'Cod' -or $v.GameList.SelectedIndex -ne 2 -or !$v.RouteName.Text) {throw 'COD profile selection'}
+    $importedPlan=Get-Selections
+    $importedPlan.Game+='.exe'
+    $v.GameList.SelectedIndex=0
+    Set-PlanFields $importedPlan
+    if ($v.GameList.SelectedIndex -ne 2 -or $g.Job) {throw 'Cod imported preset did not select the running game correctly'}
     # Exercise the UI's real completion and recovery path before checking the layout.
     $stale=@{GameId=0;Name='cod26-cod';Length=30;Ping=$false;Detailed=$false}
     Start-GameWorker (Get-Selections) $stale
@@ -952,6 +963,11 @@ if ($TestUI) {
     & (Join-Path (Split-Path $PSScriptRoot -Parent) 'tests/Views.ps1') $win 'Cod' $Language
     $v.Rivals.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     if ($g.Family -ne 'Rivals' -or $v.GameList.SelectedIndex -ne 3 -or $v.Route.Text) {throw 'Rivals selection or route leak'}
+    $importedPlan=Get-Selections
+    $importedPlan.Game+='.exe'
+    $v.GameList.SelectedIndex=0
+    Set-PlanFields $importedPlan
+    if ($v.GameList.SelectedIndex -ne 3 -or $g.Job) {throw 'Rivals imported preset did not select the running game correctly'}
     $v.Other.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     if ($g.Family -ne 'Other' -or $v.GameList.SelectedIndex -ne 0) {throw 'Manual game selection'}
     $v.Target.Text='0'

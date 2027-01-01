@@ -86,7 +86,24 @@ function Get-PairVerdict($A,$B) {
         Get-Text 'B looks smoother. Repeat to confirm.' 'ب تبدو أسلس. كرّر عشان تتأكّد.'
     } elseif ($gain -lt 0 -and $change25 -ge -0.5 -and $rateA -le $rateB+0.5) {
         Get-Text 'A looks smoother. Try the original setting again.' 'أ تبدو أسلس. جرّب الإعداد الأول مرة ثانية.'
-    } else { Get-Text 'Mixed result. Compare both runs again.' 'النتيجة متباينة. قارن التجربتين مرة ثانية.' }
+    } else {
+        # At a high target the faster run can have more late frames simply
+        # because it has more frames. State the observed difference without
+        # recommending a winner when both averages are below half the target.
+        $note=Get-Text 'Mixed result. Compare both runs again.' 'النتيجة متباينة. قارن التجربتين مرة ثانية.'
+        $avgA=[math]::Round($A.Stats.Average,1)
+        $avgB=[math]::Round($B.Stats.Average,1)
+        if ([math]::Max($avgA,$avgB) -lt $target/2.0) {
+            $lowA=[math]::Round($A.Stats.Low,1)
+            $lowB=[math]::Round($B.Stats.Low,1)
+            if ($avgB -gt $avgA -and $lowB -gt $lowA -and $B.Stats.P99Ms -le $A.Stats.P99Ms -and $B.Stats.Worst -le $A.Stats.Worst) {
+                $note=Get-Text 'B led on FPS and 1% low. Both averaged under half the target.' 'متوسط الإطارات وأبطأ ١٪ أفضل في ب. المتوسط في التجربتين أقل من نصف الهدف.'
+            } elseif ($avgA -gt $avgB -and $lowA -gt $lowB -and $A.Stats.P99Ms -le $B.Stats.P99Ms -and $A.Stats.Worst -le $B.Stats.Worst) {
+                $note=Get-Text 'A led on FPS and 1% low. Both averaged under half the target.' 'متوسط الإطارات وأبطأ ١٪ أفضل في أ. المتوسط في التجربتين أقل من نصف الهدف.'
+            }
+        }
+        $note
+    }
     if ($A.Source -eq 'File' -and !$A.RecordedSetup) {
         $message=Get-Text 'CSV only. Confirm the same route and settings before deciding.' 'ملفات CSV فقط. تأكد من نفس المسار والإعدادات قبل القرار.'
     }
