@@ -109,7 +109,7 @@ namespace Mint12 {
             return Calculate(best,lost,tracks.Count,metric);
         }
         public static Result Demo(bool second) {
-            Track t=new Track();t.App="Mint Demo";
+            Track t=new Track();t.App="Game demo";
             double time=0;
             while(time<60000) {
                 int i=t.Ms.Count;

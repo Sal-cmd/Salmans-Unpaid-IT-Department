@@ -1,5 +1,5 @@
 const vm = require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-const html=fs.readFileSync('docs/Salmans-IT-Guide-Mint-v1.2.html','utf8');
+const html=fs.readFileSync('docs/Salmans-IT-Guide-v1.2.html','utf8');
 // Visitors should see all fifteen pictures without expanding a section.
 for(const id of ['walkthrough','introWalkthrough']) assert(html.includes(`<details id="${id}" open>`),id);
 for(const name of ['README.md','README.ar.md']){
@@ -19,6 +19,13 @@ for(const file of fs.readdirSync('src').filter(n=>n.endsWith('.xaml'))){
  }
 }
 const quick=fs.readFileSync('docs/First-Test.html','utf8');
+const help=quick.split('id="capture-help">')[1].split('id="fpsFallback"')[0];
+for (const name of ['Game test','اختبار اللعب']) {
+  assert(help.split('<b class="window-ref">'+name+'</b>').length >= 3,'Highlight the window for both switches in '+name);
+}
+assert(!/\bMint\b|مينت/.test(help));
+assert(quick.includes('.window-ref{white-space:nowrap;color:#69e6c4'));
+assert(fs.readFileSync('src/Gaming.xaml','utf8').includes('Name="Title" Foreground="#69E6C4"'));
 for (const pic of ["10-Game-Test.png","11-Record.png","12-Compare.png","13-Drivers.png","14-Manufacturer.png"]) assert(quick.includes('src="walkthrough/'+pic+'"'),pic);
 assert(html.includes('href="First-Test.html"'));
 for(const lang of ['en','ar']) {
@@ -59,7 +66,7 @@ new vm.Script(script).runInNewContext(vm.createContext(sandbox),{timeout:1000});
   assert.equal(doc.documentElement.lang,lang);
   assert.equal(doc.documentElement.dir,lang==='en'?'ltr':'rtl');
   let btn=doc.querySelectorAll('.navBtn');assert.equal(btn.length,18);
-  assert(doc.title.startsWith('Mint · v1.2 · '));
+  assert(doc.title.startsWith('v1.2 · '));
   assert(html.includes('.group,.sectionPicker button{color:var(--mint);background:var(--band)}'));
   assert(!html.includes('data-section'));
   const tabs=els.sectionPicker.children;

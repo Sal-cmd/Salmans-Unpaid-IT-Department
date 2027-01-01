@@ -107,6 +107,19 @@ function Add-StepCard($Number,$Caption,$Body) {
         $txt.Text=$line; $txt.TextWrapping='Wrap'; $txt.FontSize=14
         if ($line -eq $Caption) {$txt.FontWeight='SemiBold';$txt.Foreground='#ECF4FF'}
         else {$txt.LineHeight=21;$txt.Margin='0,4,0,0';$txt.Foreground='#B9CCDD'}
+        if ($Number -eq 2 -and $line -eq $Body -and $state.Current.id -eq 'gaming') {
+            $txt.Inlines.Clear()
+            $parts=[regex]::Split($line,'(Game test|اختبار اللعب|Alt \+ Tab|Refresh|تحديث|Record A|سجّل A)')
+            for ($i=0; $i -lt $parts.Length; $i++) {
+                $part=[Windows.Documents.Run]::new($parts[$i])
+                if ($i % 2) {
+                    $part.Foreground='#69E6C4'
+                    $part.FontWeight='Bold'
+                    if ($parts[$i] -eq 'Alt + Tab') {$part.FlowDirection='LeftToRight'}
+                }
+                [void]$txt.Inlines.Add($part)
+            }
+        }
         [void]$box.Children.Add($txt)
     }
     [void]$row.Children.Add($box);$tile.Child=$row
@@ -239,7 +252,7 @@ function Show-Language {
     $lang = $state.Lang
     $window.FlowDirection = Get-UiText 'LeftToRight' 'RightToLeft'
     $ui.Brand.Text = Get-UiText "Salman’s Unpaid IT Department" 'قسم سلمان للدعم الفني بدون راتب'
-    $window.Title = 'Mint · v1.2.0-beta.3 · ' + $ui.Brand.Text
+    $window.Title = $ui.Brand.Text + ' · v1.2.0-beta.3'
     $ui.Tagline.Text = Get-UiText 'Ticket closed. Coffee pending.' 'أغلقنا الطلب. القهوة للحين بذمّتك.'
     $script:Language=$lang
     $ui.Invoice.Content=Get-UiText 'Invoice · 0 QAR' 'الفاتورة · ٠ ريال'
@@ -452,7 +465,7 @@ $ui.Invoice.Add_Click({
 })
 $ui.Guide.Add_Click({
     try {
-        $guide=Join-Path (Split-Path $PSScriptRoot -Parent) 'docs\Salmans-IT-Guide-Mint-v1.2.html'
+        $guide=Join-Path (Split-Path $PSScriptRoot -Parent) 'docs\Salmans-IT-Guide-v1.2.html'
         Start-Process -FilePath $guide -ErrorAction Stop
     } catch { $ui.Status.Text=Get-UiText 'Open the HTML guide in the docs folder.' 'افتح دليل HTML من مجلد docs.' }
 })
@@ -526,7 +539,7 @@ if ($TestUI) {
             if ($ui.Heading.Text -ne $item.title.$locale -or $ui.Run.Content -ne $item.action.$locale) { throw ('Invalid layout ' + $item.id) }
             if ($ui.CommandBox.Visibility -ne 'Collapsed') { throw 'Commands should be optional.' }
             if ($ui.Output.Text -notlike ('*' + $item.after.$locale + '*')) { throw 'Missing next step.' }
-            if ($window.Title -ne ('Mint · v1.2.0-beta.3 · ' + $ui.Brand.Text) -or $ui.Brand.Text -eq '') { throw 'Check the brand.' }
+            if ($window.Title -ne ($ui.Brand.Text + ' · v1.2.0-beta.3') -or $ui.Brand.Text -eq '') { throw 'Check the brand.' }
             $want = '.\START-HERE.cmd ' + $item.id + (Get-UiText '' ' ar')
             if ($ui.Command.Text -ne $want) { throw 'The command must match the language and tool.' }
         }

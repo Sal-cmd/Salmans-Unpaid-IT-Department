@@ -116,7 +116,7 @@
    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
     <Button Name="SharePicture" Background="#17443D" Foreground="#91F4D6" Visibility="Collapsed"/><Button Name="Practice" Foreground="#63E5C2"/><Button Name="Guide"/><Button Name="Done" IsCancel="True"/>
    </WrapPanel>
-   <StackPanel><TextBlock Name="Title" FontWeight="Bold" FontSize="23"/><TextBlock Name="Sub" Foreground="#A4BCCB" FontSize="13"/></StackPanel>
+   <StackPanel><TextBlock Name="Title" Foreground="#69E6C4" FontWeight="Bold" FontSize="23"/><TextBlock Name="Sub" Foreground="#A4BCCB" FontSize="13"/></StackPanel>
   </DockPanel>
   <Grid Grid.Row="1" Name="Work">
    <Grid.ColumnDefinitions><ColumnDefinition Width="35*" MinWidth="298"/><ColumnDefinition Width="65*"/></Grid.ColumnDefinitions>

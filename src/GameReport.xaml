@@ -20,7 +20,7 @@
         <Border Background="#6FE9CA" CornerRadius="12" Width="46" Height="46">
           <Path Stroke="#0B2532" StrokeThickness="2.5" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M0,11 H7 L11,2 16,20 20,7 24,11 H29"/>
         </Border>
-        <TextBlock Margin="13,0" FontSize="19" FontWeight="Bold" VerticalAlignment="Center" Foreground="#90F0DA" FlowDirection="LeftToRight" Text="MINT    /    GAME TEST     ·     1.2"/>
+        <TextBlock Margin="13,0" FontSize="19" FontWeight="Bold" VerticalAlignment="Center" Name="ReportTitle" Foreground="#69E6C4"/>
       </StackPanel>
     </DockPanel>
     <Border CornerRadius="20" BorderThickness="1" BorderBrush="#295656" Padding="26,21">

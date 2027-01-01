@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Mint · v1.2.0-beta.3 · Salman’s Unpaid IT Department" Width="1150" Height="802"
+        Title="Salman’s Unpaid IT Department · v1.2.0-beta.3" Width="1150" Height="802"
         MinWidth="760" MinHeight="525" WindowStartupLocation="CenterScreen"
         Background="#0A1420" Foreground="#F3F8FC" FontFamily="Segoe UI"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">

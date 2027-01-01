@@ -29,7 +29,7 @@ $v.Practice.Content=Get-Text 'Try example' 'جرّب المثال'
 $v.Guide.Content=Get-Text 'Pictures' 'الصور'
 $v.Done.Content=Get-Text 'Close' 'إغلاق'
 $v.Step1.Text=Get-Text '1   Pick your game' '١   اختر لعبتك'
-$v.GameHint.Text=Get-Text 'Enter a match, then refresh. Check the game name and process ID.' 'ادخل مباراة واضغط تحديث. تأكد من اسم اللعبة ورقم العملية.'
+$v.GameHint.Text=Get-Text 'Start a match. Press Alt + Tab to return here, then click Refresh.' 'ادخل مباراة. اضغط Alt + Tab عشان ترجع لهالنافذة، ثم اضغط تحديث.'
 $v.Refresh.Content=Get-Text 'Refresh' 'تحديث'
 $v.MonitorLabel.Text=Get-Text 'Screen you play on' 'الشاشة اللي تلعب عليها'
 $v.TargetLabel.Text=Get-Text 'Target FPS' 'هدف الإطارات'
@@ -491,7 +491,7 @@ function Show-CaptureError([string]$Message) {
         'NoOutput' {Get-Text 'No recording file was created. Open My recordings and check free space. You can use the in-game counter instead.' 'ما وصلنا ملف تسجيل. افتح تسجيلاتي وشيّك على المساحة. تقدر تستخدم عدّاد اللعبة.';break}
         'NoMatch' {Get-Text 'No frames matched the selected process. Enter a match, press Refresh and reselect the game. Leave protection on.' 'ما لقينا إطارات للعملية المختارة. ادخل مباراة واضغط تحديث واختر اللعبة من جديد. خلّ الحماية شغّالة.';break}
         'TooFewFrames' {Get-Text 'Under 30 usable frames. Enter a playable scene before recording. Switch back within 10 seconds and keep playing.' 'وصلنا أقل من ٣٠ إطار. ادخل اللعب قبل التسجيل وارجع للعبة خلال ١٠ ثواني وواصل اللعب.';break}
-        'RecorderResult' {Get-Text 'No usable result came back. Start a fresh copy of Mint from the extracted folder and try again.' 'ما وصلتنا نتيجة صالحة. افتح نسخة جديدة من المجلد المستخرج وجرّب مرة ثانية.';break}
+        'RecorderResult' {Get-Text 'No usable result came back. Reopen Game test from the extracted folder and try again.' 'ما وصلتنا نتيجة صالحة. افتح نسخة جديدة من المجلد المستخرج وجرّب مرة ثانية.';break}
         'NoFrames' {Get-Text 'No usable frames. Refresh inside a match, check the game process and leave Extra GPU timing off. For a manual comparison, open Higher FPS settings. Keep protection on.' 'ما وصلتنا إطارات صالحة. ادخل مباراة واضغط تحديث واختر اللعبة وطفّ توقيت الكرت الإضافي. للمقارنة اليدوية اختر إعدادات لرفع الإطارات وخلّ الحماية شغّالة.';break}
         'NoHelper|Download|Need64' {Get-Text 'Could not get PresentMon for Windows x64. Check your connection or import a local PresentMon CSV.' 'ما قدرنا نحمل أداة ويندوز x64. تأكد من الاتصال أو استورد ملف CSV محلي.';break}
         'Launch' {Get-Text 'Recording did not start. Windows approval may have been cancelled. You can use Import CSV.' 'ما بدأ التسجيل. يمكن ألغيت موافقة ويندوز. تقدر تستورد CSV.';break}
@@ -544,7 +544,7 @@ function Start-Recording {
     if ($g.A -and !$g.B -and $g.A.Setup.Game -ne $plan.Game) {
         $v.Status.Text=Get-Text 'Select the same game for B or click Start over to switch games.' 'اختر نفس اللعبة في B أو اضغط من جديد عشان تغيّر اللعبة.';return
     }
-    $msg=Get-Text 'Record {0} for {1} seconds? On first use, Mint downloads PresentMon 2.6.1 x64 from its official GitHub release and verifies the file. Windows may ask for permission to run PresentMon. Only performance data is saved locally, not video. After approval switch to the game within 10 seconds.' 'نسجّل أداء {0} لمدة {1} ثانية؟ أول مرة نحمّل PresentMon 2.6.1 x64 من إصداره الرسمي على جيت هب ونتحقق من الملف. ممكن يطلب ويندوز موافقتك لتشغيل الأداة. نحفظ قياسات محلية بدون فيديو. بعد الموافقة ارجع للعبة خلال عشر ثواني.'
+    $msg=Get-Text 'Record {0} for {1} seconds? On first use, the app downloads PresentMon 2.6.1 x64 from its official GitHub release and verifies the file. Windows may ask for permission to run PresentMon. Only performance data is saved locally, not video. After approval switch to the game within 10 seconds.' 'نسجّل أداء {0} لمدة {1} ثانية؟ أول مرة نحمّل PresentMon 2.6.1 x64 من إصداره الرسمي على جيت هب ونتحقق من الملف. ممكن يطلب ويندوز موافقتك لتشغيل الأداة. نحفظ قياسات محلية بدون فيديو. بعد الموافقة ارجع للعبة خلال عشر ثواني.'
     $msg=$msg -f ($plan.Game+' / PID '+$targetGame.Id),$plan.Length
     if ($g.B -and !$g.Demo) { $msg+=[Environment]::NewLine+(Get-Text 'A new pair will replace this comparison on screen. Saved files stay on your PC.' 'التجربة الجديدة بتستبدل المقارنة على الشاشة. الملفات المحفوظة تبقى بجهازك.') }
     if ([Windows.MessageBox]::Show($win,$msg,$win.Title,'YesNo','Question','No') -ne 'Yes') {return}
@@ -589,7 +589,7 @@ $v.SharePicture.Add_Click({
         $dialog.Filter='PNG  |*.png';$dialog.DefaultExt='.png';$dialog.AddExtension=$true
         $dialog.Title=Get-Text 'Save a new result picture on this PC' 'احفظ صورة جديدة للنتيجة على جهازك'
         $tag=if ($g.Demo) {'Example'} else {'Game-Test'}
-        $dialog.FileName='Mint-'+$tag+'-'+(Get-Date -Format 'yyyyMMdd-HHmmss')+'.png'
+        $dialog.FileName='Game-test-'+$tag+'-'+(Get-Date -Format 'yyyyMMdd-HHmmss')+'.png'
         $dialog.OverwritePrompt=$false
         if ($dialog.ShowDialog($win) -ne $true) {return}
         if ([IO.File]::Exists($dialog.FileName)) {
@@ -607,7 +607,7 @@ $v.SharePicture.Add_Click({
 # Display recommendations and optional typed averages never touch a game or a captured score.
 $v.FpsOpen.Content=$v.FpsTitle.Text=Get-Text 'Higher FPS settings' 'إعدادات لرفع الإطارات'
 $v.FpsBack.Content=Get-Text 'Back to game test' 'ارجع للاختبار'
-$v.FpsIntro.Text=Get-Text 'Change one option yourself in the game. Mint does not read or change your graphics settings.' 'غيّر خيار واحد بنفسك داخل اللعبة. مينت ما يقرأ إعدادات الرسوم ولا يغيّرها.'
+$v.FpsIntro.Text=Get-Text 'Change one option yourself in the game. The app does not read or change your graphics settings.' 'غيّر خيار واحد بنفسك داخل اللعبة. البرنامج ما يقرأ إعدادات الرسوم ولا يغيّرها.'
 $v.FpsChooseGame.Text=Get-Text '1   Choose your game' '١   اختَر لعبتك'
 $v.FpsChooseRes.Text=Get-Text '2   Match the resolution in your game' '٢   اختَر دقة العرض الموجودة في اللعبة'
 $v.FpsOutput.Text=Get-Text 'Output resolution' 'دقة العرض'

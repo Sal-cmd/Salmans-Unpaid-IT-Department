@@ -44,6 +44,7 @@ function New-GamePicture($A,$B,[string]$Family='Other',[int]$Target=120) {
         if (!$labels[$id]) {throw ('Missing card field '+$id)}
     }
     $labels.Sheet.FlowDirection=Get-Text 'LeftToRight' 'RightToLeft'
+    $labels.ReportTitle.Text=Get-Text "Salman’s Unpaid IT Department    /    Game test   ·   v1.2" 'قسم سلمان للدعم الفني بدون راتب    /    اختبار اللعب   ·   ١٫٢'
     $labels.Source.Text=switch ($A.Source) {
         Demo {Get-Text 'EXAMPLE ONLY' 'مثال فقط'}
         Capture {'PresentMon'}

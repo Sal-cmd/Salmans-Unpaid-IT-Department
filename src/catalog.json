@@ -84,8 +84,8 @@
         "ar": "اضغط إعدادات لرفع الإطارات لدقة 1080p أو 2K أو 4K. الدليل يشتغل بدون تسجيل أو تنزيل."
       },
       "after": {
-        "en": "Enter a match. Refresh and select the game. Choose Record A, review the prompt and return within 10 seconds. FPS appears in Mint after the run.",
-        "ar": "ادخل مباراة. اضغط تحديث واختر اللعبة ثم سجّل A. راجع الطلب وارجع للعبة خلال ١٠ ثواني. النتيجة تطلع في مينت بعد التسجيل."
+        "en": "Start a match. Press Alt + Tab to return to Game test. Click Refresh, select your game, then click Record A. Review the prompt. If you approve, switch back to the game within 10 seconds. When the timer ends, return to Game test to see your FPS.",
+        "ar": "ادخل مباراة. اضغط Alt + Tab عشان ترجع لنافذة اختبار اللعب. اضغط تحديث، اختر لعبتك ثم اضغط سجّل A. راجع الطلب. إذا وافقت، ارجع للعبة خلال ١٠ ثواني. إذا انتهى الوقت، ارجع لنافذة اختبار اللعب عشان تشوف معدل الإطارات."
       },
       "helpText": {
         "en": "No frames? Check the selected game process and leave Extra GPU timing off. Keep protection on. Compare by hand in Higher FPS settings or import a local PresentMon CSV.",

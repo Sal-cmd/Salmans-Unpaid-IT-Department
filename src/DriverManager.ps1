@@ -47,7 +47,7 @@ $poll.Interval=[timespan]::FromMilliseconds(250)
 $filterTimer=[Windows.Threading.DispatcherTimer]::new()
 $filterTimer.Interval=[timespan]::FromMilliseconds(220)
 $controls.Heading.Text=Get-DText 'Driver manager' 'إدارة التعريفات'
-$dialog.Title='Mint · v1.2.0-beta.3 · ' + $controls.Heading.Text
+$dialog.Title=$controls.Heading.Text + ' · v1.2.0-beta.3'
 $controls.TopLine.Text=Get-DText 'Apps & backups' 'البرامج والنسخ الاحتياطي'
 $controls.Intro.Text=Get-DText 'Scan your PC for missing drivers and Windows Update offers. You choose what to install after the scan.' 'نفحص جهازك للتعريفات الناقصة والتحديثات المتوفرة في ويندوز. بعد الفحص أنت تختار وش تثبّت.'
 $controls.CloseDriver.Content=Get-DText 'Close' 'إغلاق'
@@ -63,7 +63,7 @@ $controls.Tabs.Visibility='Collapsed'
 if ($adminReview) {
     $controls.TopLine.Text=$controls.Heading.Text
     $controls.Heading.Text=Get-DText 'Review your drivers' 'راجع التعريفات'
-    $dialog.Title='Mint · v1.2.0-beta.3 · ' + $controls.Heading.Text
+    $dialog.Title=$controls.Heading.Text + ' · v1.2.0-beta.3'
     $controls.CloseDriver.Content=Get-DText 'Cancel' 'إلغاء'
     $controls.Optional.Visibility='Collapsed'
     $controls.Primary.Content=Get-DText 'Back up & install' 'نسخ احتياطي وتثبيت'

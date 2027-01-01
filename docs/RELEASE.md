@@ -1,20 +1,20 @@
-# Mint v1.2.0-beta.3 · Gaming & Drivers Edition
+# Salman’s Unpaid IT Department v1.2.0-beta.3 · Gaming & Drivers Edition
 
 This is the third Windows 11 test build. Windows PowerShell 5.1 is built in. The app is unsigned. Review the source and follow your device policy. Use a new folder and keep the files together. Find [startup help](Startup-Help.html) and the [picture guide](First-Test.html) in docs.
 
 ## What changed in Beta 3
 
 - Fixed a startup failure after selecting a game. Record A and B now share their PowerShell entry point with the Windows integration test. The recorder checks the selected process before fetching the helper and again before launch.
-- Separate messages identify a closed game, missing output, helper failure, mismatched process or too few usable frames. Check the results in Mint after the timer ends.
+- Separate messages identify a closed game, missing output, helper failure, mismatched process or too few usable frames. When the timer ends, press **Alt + Tab** to see your FPS in **Game test**.
 - Higher FPS settings covers MW4 and Marvel Rivals at 1080p, 2K (1440p) and 4K. Choose one change in the game yourself. The matching offline guide works without a download.
 - Enter average FPS by hand if recording is unavailable. Each game and resolution keeps separate readings while this window is open. These entries never create recordings, frame charts or 1% lows.
 
 ## Carried over from Beta 2
 
 - Search all 18 tools from the main window, including English and Arabic game names. Press Enter to open instructions. Press Escape to clear the search.
-- **MW4** and **Marvel Rivals** have separate test routes. Select the game window before recording. Supported process names help identify the right window. Mint does not modify game files, attach to a game or turn off protection.
-- Compare average FPS, 1% low and the 99th percentile of frame time. Mint shows the time allowed for your target FPS and counts frames taking more than twice that long. A high average can hide uneven delivery.
-- Keep the target, route and frame generation state fixed between A and B. The profiles offer a manual change to test. Mint cannot check what you selected inside the game.
+- **MW4** and **Marvel Rivals** have separate test routes. Select the game window before recording. Supported process names help identify the right window. The app does not modify game files, attach to a game or turn off protection.
+- Compare average FPS, 1% low and the 99th percentile of frame time. **Game test** shows the time allowed for your target FPS and counts frames taking more than twice that long. A high average can hide uneven delivery.
+- Keep the target, route and frame generation state fixed between A and B. The profiles offer a manual change to test. The app cannot check what you selected inside the game.
 - Keep the matching **.mint.json** next to the CSV to restore the route, settings, note and readings. An altered CSV loses its automatic connection to those notes. Plain CSVs from other tools need an Application column for comparisons.
 - Use **Slowest frame in A** or **Slowest frame in B** to jump directly to a hitch. **Save result PNG** exports one picture with the profile, timing values and frame charts. Notes, process names, file paths and device identifiers are excluded. Demo pictures are marked **EXAMPLE ONLY**.
 - If B is cut short, A remains available. Settings stay locked during a pair, apart from your test goal, cap and notes. Keep the recording mode and ping option consistent. If only one file has matching settings, the app asks you to check the files.

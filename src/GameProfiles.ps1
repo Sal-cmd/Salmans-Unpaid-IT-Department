@@ -84,7 +84,7 @@ function Get-PairIssue($A,$B) {
         return (Get-Text 'Match the route, target and frame generation setting before comparing.' 'ثبّت المسار والهدف ووضع توليد الإطارات قبل المقارنة.')
     }
     if ($A.Source -eq 'File' -and [bool]$A.RecordedSetup -ne [bool]$B.RecordedSetup) {
-        return (Get-Text 'Only one file has saved settings. Keep each Mint CSV with its matching .mint.json file and try again.' 'ملف واحد بس معه الإعدادات. خلّ كل CSV بجانب ملف .mint.json المطابق وجرّب من جديد.')
+        return (Get-Text 'Only one file has saved settings. Keep each CSV with its matching .mint.json file and try again.' 'ملف واحد بس معه الإعدادات. خلّ كل CSV بجانب ملف .mint.json المطابق وجرّب من جديد.')
     }
     if (($A.Source -eq 'Capture' -or $A.RecordedSetup) -and
         ((Test-IncompleteRun $A.Stats $A.Setup) -or (Test-IncompleteRun $B.Stats $B.Setup) -or $A.Setup.Length -ne $B.Setup.Length -or

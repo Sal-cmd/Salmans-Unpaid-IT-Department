@@ -2,7 +2,7 @@
 
 *Ticket closed. Coffee pending.*
 
-[العربية](README.ar.md) · [Step-by-step guide](docs/Salmans-IT-Guide-Mint-v1.2.html) · [Testing](#testing) · [License](LICENSE)
+[العربية](README.ar.md) · [Step-by-step guide](docs/Salmans-IT-Guide-v1.2.html) · [Testing](#testing) · [License](LICENSE)
 
 One menu for 18 common gaming PC tasks on Windows 11. The app opens in English. Select **العربية** at the top for Arabic. You can switch back with **English**.
 
@@ -43,18 +43,18 @@ Select a picture to enlarge it. The Windows and app illustrations use sample dat
 **Preview download** — Use the ZIP above while v1.2 is in testing. The GitHub branch ZIP may have a different filename and an extra outer folder. Open the folder containing `START-HERE.cmd`.
 
 1. **If PowerShell says `HelpDesk.ps1` is not digitally signed**, review the files and their source first. Only if you trust the download and your device permits it, right-click the original ZIP in Downloads and open **Properties → General**. If **Unblock** appears, tick it, then choose **Apply → OK**. [See the picture](docs/walkthrough/Windows-ZIP-Help.png).
-2. Right-click **Salmans-Unpaid-IT-Department-Mint-v1.2-Beta-3.zip** and select **Extract All**. If you extracted it before, choose a **new folder**. Click **Extract**. Open the new folder and keep the files together.
+2. Right-click the downloaded ZIP (its name may vary) and select **Extract All**. If you extracted it before, choose a **new folder**. Click **Extract**. Open the new folder and keep the files together.
 3. Check the source and review the included scripts. Double-click **START-HERE.cmd** from your usual account. Windows may hide the extension and show **START-HERE**. Leave the black window open while using the app.
 4. Select **My PC specs** and click **Show my specs**. This displays information without changing your PC.
 5. Pick a different task from the side menu whenever you like. Selecting a task only shows its instructions. Read them before clicking the mint-colored action button.
 
-Open **[Salmans-IT-Guide-Mint-v1.2.html](docs/Salmans-IT-Guide-Mint-v1.2.html)** in your browser for the exact buttons to press. The guide works offline and cannot run anything on your computer.
+Open **[Salmans-IT-Guide-v1.2.html](docs/Salmans-IT-Guide-v1.2.html)** in your browser for the exact buttons to press. The guide works offline and cannot run anything on your computer.
 
 > This preview still needs hands-on testing on a Windows 11 PC. Keep an independent copy of important files. Check every backup before formatting a drive.
 
 ## Higher FPS settings and the recording fix
 
-Open **Game test → Open game test → Higher FPS settings**. Choose **MW4** or **Marvel Rivals**, then the resolution shown in the game. The selected Windows screen suggests a starting point. Mint cannot read or apply your game options. The [interactive guide](docs/First-Test.html#fps) also works offline after extraction.
+Open **Game test → Open game test → Higher FPS settings**. Choose **MW4** or **Marvel Rivals**, then the resolution shown in the game. The selected Windows screen suggests a starting point. The app cannot read or apply your game options. The [interactive guide](docs/First-Test.html#fps) also works offline after extraction.
 
 | Game output | MW4 | Marvel Rivals |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Open **Game test → Open game test → Higher FPS settings**. Choose **MW4** or
 
 Use a supported DLSS, FSR or XeSS mode where available. Skip missing options. Check the gameplay FPS limit first. Keep frame generation off in both runs when measuring base performance. Change one option at a time and undo it if it hurts clarity or smoothness. These suggestions are starting points, with no guaranteed FPS gain.
 
-**Selected a game but saw no frames in Beta 2?** Beta 3 fixes a recording startup error. Use a new folder, enter a playable scene and click **Refresh**. Select the game process. Leave **Extra GPU timing** off and pick **30 sec → Record A**. Review the PresentMon prompt. If approved, switch back to the game within 10 seconds. Play until the timer ends. Return to Mint for your average FPS and 1% low. There is no live overlay.
+**Selected a game but saw no frames in Beta 2?** Beta 3 fixes a recording startup error. Open **Game test** from a fresh copy of Beta 3 and start a match. Press **Alt + Tab** to return to the **Game test** window, then click **Refresh**. Select the game itself, skipping the launcher. Leave **Extra GPU timing** off and pick **30 sec → Record A**. Review the PresentMon prompt. If approved, switch back to the game within 10 seconds. Play until the timer ends. Press **Alt + Tab** to return to **Game test** for your average FPS and 1% low. There is no live overlay.
 
 If capture still fails, read the message at the bottom. Leave security and anti-cheat enabled. Try **Import CSV** with a local PresentMon recording. Alternatively, go to **Higher FPS settings** and type comparable before and after FPS readings. Manual entries stay in the window, separate from recordings.
 
@@ -97,7 +97,7 @@ Recordings can include your route, notes, game process and display settings. Kee
 
 After B, use **Slowest frame in A** and **Slowest frame in B** to inspect the worst seconds. **Save result PNG** saves one picture on your PC. It leaves out names of processes, notes, route details, computer identifiers and file paths. If you tried the demo, **Save example PNG** labels it as an example. Nothing is sent.
 
-A short or mismatched B leaves A in place. Record B again with the original duration, profile, display, route, frame generation and sensor settings. Keep your CSV files beside their matching **.mint.json** files. Two ordinary CSVs can show differences, but Mint cannot confirm their settings.
+A short or mismatched B leaves A in place. Record B again with the original duration, profile, display, route, frame generation and sensor settings. Keep your CSV files beside their matching **.mint.json** files. Two ordinary CSVs can show differences, but **Game test** cannot confirm their settings.
 
 ## Your first game test
 
@@ -112,7 +112,7 @@ A short or mismatched B leaves A in place. Record B again with the original dura
 
 **No frames?** Choose the actual game, leave **Extra GPU timing** off, and stay in the game throughout. Keep game protection on. You can use **Import CSV A** and **Import CSV B** offline with two different local PresentMon files. If the game blocks capture, stop there.
 
-**Reading the chart** — Click a bar in A or B. On the graph below, switch between CPU / GPU, Ping, VRAM and Disk activity. The dotted marker points to the same second. Extra GPU timing is optional and can be unavailable. Each bar shows the slowest frame in one second. Red marks frame times above 25 ms. The count includes every frame over that threshold, so a low FPS cap can also produce red bars. Average FPS uses the total time of valid intervals. The 1% low equals 1000 divided by the mean duration in milliseconds of the slowest 1% of frames, rounded up to a whole frame count. Mint uses the busiest process and swap chain in the chosen recording. Results describe application frame timing and can differ from displayed FPS or a game overlay. Match the route, display, duration, graphics mode and capture method.
+**Reading the chart** — Click a bar in A or B. On the graph below, switch between CPU / GPU, Ping, VRAM and Disk activity. The dotted marker points to the same second. Extra GPU timing is optional and can be unavailable. Each bar shows the slowest frame in one second. Red marks frame times above 25 ms. The count includes every frame over that threshold, so a low FPS cap can also produce red bars. Average FPS uses the total time of valid intervals. The 1% low equals 1000 divided by the mean duration in milliseconds of the slowest 1% of frames, rounded up to a whole frame count. **Game test** uses the busiest process and swap chain in the chosen recording. Results describe application frame timing and can differ from displayed FPS or a game overlay. Match the route, display, duration, graphics mode and capture method.
 
 **What stays here** — The app keeps frame data and available readings in `%LOCALAPPDATA%\SalmanIT\Runs`, local notes in `Profiles` and the verified recording helper in `Tools` under the same SalmanIT folder. **My recordings** opens Runs. A CSV contains process names and timing data. Screens and audio are never recorded. CPU and disk activity cover the whole PC. GPU 3D engine use and dedicated memory are for the selected process when available. Readings are sampled roughly once a second and may be missing. Optional ping checks your gateway and Cloudflare (1.1.1.1). A nearby spike is a clue. Only the game can show its own server latency.
 
@@ -120,8 +120,8 @@ A short or mismatched B leaves A in place. Record B again with the original dura
 
 **My devices** shows installed hardware. **Updates** lists Windows Update offers. **Needs attention** shows device errors. Choose **Audio**, **Bluetooth**, **Wi-Fi** or **Ethernet** to shorten the list. **Show all devices** brings back virtual and supporting components.
 
-- Open **Manufacturer**. Review the exact model. **Check ASUS** is available for ROG STRIX X870-A GAMING WIFI, X870-F GAMING WIFI and G614JV. After confirmation, Mint requests the public product page. It sends no hardware IDs or serial number. Only selected device families are matched. For another model or an unavailable listing, check your manufacturer's support site.
-- In Norton, open **View details** for one device. Use the **proposed driver version**. In Mint, pick the same device, type it in **Offered version**, then click **Compare**. If the proposed number is missing, leave it alone. Different numbering schemes, including some MediaTek packages, may be impossible to compare. A higher version number alone cannot confirm compatibility.
+- Open **Manufacturer**. Review the exact model. **Check ASUS** is available for ROG STRIX X870-A GAMING WIFI, X870-F GAMING WIFI and G614JV. After confirmation, **Driver manager** requests the public product page. It sends no hardware IDs or serial number. Only selected device families are matched. For another model or an unavailable listing, check your manufacturer's support site.
+- In Norton, open **View details** for one device. Use the **proposed driver version**. In **Driver manager**, pick the same device, type it in **Offered version**, then click **Compare**. If the proposed number is missing, leave it alone. Different numbering schemes, including some MediaTek packages, may be impossible to compare. A higher version number alone cannot confirm compatibility.
 - **AMD High Definition Audio Device** handles display audio. A Realtek audio package belongs to a different device. **MediaTek Bluetooth Adapter** and **MediaTek Wi-Fi 7 MT7925** have separate drivers. Compare each separately, even if the installed numbers look identical. Neither a manual comparison nor a manufacturer lookup queues an installation.
 
 ## Your free invoice
@@ -134,7 +134,7 @@ Each tool appears once per ticket. A tool name records a visit, not proof of a r
 
 ## More tools and startup help
 
-Open **Health & support** in the side menu. Pick a tool and press the mint button. Choosing a tool alone makes no changes.
+Open **Health & support** in the side menu. Pick a tool and press the mint-colored button. Choosing a tool alone makes no changes.
 
 - **PC health** shows free memory and Windows disk space, two common restart flags and the physical drive status Windows reports. General reminders turn yellow below 4 GiB of free RAM or 20 GiB of disk space, red below 1 GiB or 5 GiB. Grey means a reading is missing. Keep a separate backup even when the indicators are green.
 - **Gaming readiness** also checks power, reported refresh rates and three of the largest apps by memory in your session. A 60 Hz or lower reading is a reminder to check the right monitor. Nothing closes and no settings change.
